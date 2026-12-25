@@ -139,7 +139,7 @@ export function Header() {
           <button
             type="button"
             onClick={openDrawer}
-            className="relative inline-flex min-h-11 min-w-11 items-center justify-center text-ink"
+            className="relative inline-flex min-h-11 min-w-12 items-center justify-center pr-1 text-ink"
             aria-label={
               ready && itemCount > 0
                 ? `Bag, ${itemCount} items, ${formatNaira(subtotal)}`
@@ -151,7 +151,7 @@ export function Header() {
               {ready && itemCount > 0 ? (
                 <motion.span
                   key={lastAddedAt || itemCount}
-                  className="tabular-nums absolute right-0.5 top-0.5 inline-flex h-5 min-w-5 items-center justify-center bg-accent px-1 text-[11px] text-on-dark"
+                  className="tabular-nums absolute -right-0.5 -top-0.5 inline-flex h-5 min-w-5 items-center justify-center bg-accent px-1 text-[11px] text-on-dark"
                   initial={reduceMotion ? false : { scale: 0.6 }}
                   animate={{ scale: 1 }}
                   transition={{ type: "spring", stiffness: 520, damping: 22 }}

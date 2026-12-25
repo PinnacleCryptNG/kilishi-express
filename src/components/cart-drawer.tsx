@@ -148,6 +148,20 @@ export function CartDrawer() {
     value: CheckoutDetails[K],
   ) => {
     setDetails((current) => ({ ...current, [key]: value }));
+    setErrors((current) => {
+      if (!(key in current)) return current;
+      const text = String(value).trim();
+      const stillInvalid =
+        (key === "fullName" && text.length < 2) ||
+        (key === "phone" && digitsOnly(text).length < 10) ||
+        (key === "address" && text.length < 5) ||
+        (key === "cityState" && text.length < 2) ||
+        (key === "country" && text.length < 2);
+      if (stillInvalid) return current;
+      const next = { ...current };
+      delete next[key as keyof FieldErrors];
+      return next;
+    });
     setSent(false);
   };
 

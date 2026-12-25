@@ -104,17 +104,22 @@ function QuickViewDialog({ productId }: { productId: string }) {
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
-        <div className="grid flex-1 gap-4 overflow-y-auto p-4 md:grid-cols-2">
-          <div className="aspect-[4/5] overflow-hidden bg-surface">
+        <div className="flex flex-1 flex-col overflow-y-auto md:grid md:grid-cols-2 md:gap-4 md:p-4">
+          <div className="relative h-52 shrink-0 overflow-hidden bg-surface md:aspect-[4/5] md:h-auto">
             <Image
               src={product.image.src}
               alt={product.image.alt}
               width={product.image.width}
               height={product.image.height}
-              className="h-full w-full object-cover"
+              className="h-full w-full object-contain md:object-cover"
+              style={
+                product.image.objectPosition
+                  ? { objectPosition: product.image.objectPosition }
+                  : undefined
+              }
             />
           </div>
-          <div>
+          <div className="bg-bg p-4 md:p-0">
             <p className="text-muted">{product.summary}</p>
             {product.ingredients ? (
               <p className="mt-3 text-sm text-ink">Ingredients: {product.ingredients}</p>

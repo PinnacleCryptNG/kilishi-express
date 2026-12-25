@@ -4,10 +4,10 @@ import { Reveal } from "@/components/reveal";
 
 export function Story() {
   return (
-    <section id="story" className="scroll-mt-24 bg-bg px-4 py-20 sm:px-6 md:py-28">
-      <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
+    <section id="story" className="scroll-mt-24 bg-bg py-20 md:py-28">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
         <Reveal>
-          <div className="relative mx-auto aspect-[4/5] w-full max-w-md overflow-hidden bg-surface">
+          <div className="relative aspect-[4/5] w-full max-w-md overflow-hidden bg-surface">
             <Image
               src="/images/studio/founder-portrait.jpg"
               alt="Muhammad Kabir Adam, CEO of Kilishi Express"

@@ -10,8 +10,8 @@ export function WholesaleBanner() {
   const reduceMotion = useReducedMotion();
 
   return (
-    <section id="wholesale" className="scroll-mt-24 bg-surface px-4 py-20 sm:px-6 md:py-28">
-      <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-2 lg:gap-16">
+    <section id="wholesale" className="scroll-mt-24 bg-surface py-20 md:py-28">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
         <Reveal>
           <div className="relative aspect-[4/3] overflow-hidden bg-surface">
             <Image

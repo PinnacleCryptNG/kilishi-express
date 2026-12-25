@@ -10,6 +10,7 @@ export type ProductImage = {
   alt: string;
   width: number;
   height: number;
+  objectPosition?: string;
 };
 
 export type Choice = {
@@ -89,12 +90,14 @@ const studio = {
     alt: "Kilishi pile beside a 1kg Honey Beef Jerky box",
     width: 1600,
     height: 1200,
+    objectPosition: "0% 50%",
   },
-  hero: {
-    src: "/images/studio/hero-editorial.jpg",
-    alt: "Spiced Kilishi Express kilishi strip on charcoal slate",
-    width: 1920,
-    height: 1080,
+  craftPile: {
+    src: "/images/studio/editorial-craft.jpg",
+    alt: "Studio pile of spiced Kilishi Express kilishi",
+    width: 1600,
+    height: 1200,
+    objectPosition: "0% 55%",
   },
 } as const satisfies Record<string, ProductImage>;
 
@@ -328,7 +331,7 @@ export const products: Product[] = [
     name: "Kuli Kuli",
     summary: "Sold per kilogram.",
     unitNote: "Cart quantity is in kilograms.",
-    image: studio.hero,
+    image: studio.craftPile,
     basePrice: 6000,
     optionGroups: [],
     featuredRank: 13,

@@ -52,8 +52,8 @@ export function ProductGrid() {
   }, [filter, query, sort]);
 
   return (
-    <section id="shop" className="scroll-mt-24 bg-bg px-4 py-20 sm:px-6 md:py-28">
-      <div className="mx-auto max-w-6xl">
+    <section id="shop" className="scroll-mt-24 bg-bg py-20 md:py-28">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <Reveal>
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <h2 className="text-4xl text-ink md:text-5xl">Shop</h2>
@@ -73,7 +73,7 @@ export function ProductGrid() {
         </Reveal>
 
         <div
-          className="mt-8 flex gap-2 overflow-x-auto pb-1"
+          className="mt-8 flex flex-wrap gap-2"
           role="tablist"
           aria-label="Product categories"
         >

@@ -52,20 +52,25 @@ export function ProductCard({ product }: { product: Product }) {
           width={product.image.width}
           height={product.image.height}
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          style={
+            product.image.objectPosition
+              ? { objectPosition: product.image.objectPosition }
+              : undefined
+          }
           sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
         />
       </button>
 
       <div className="flex flex-1 flex-col pt-4">
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
           <button
             type="button"
             onClick={() => openQuickView(product.id)}
-            className="min-h-11 min-w-0 truncate text-left font-display text-lg leading-tight text-ink"
+            className="min-h-11 text-left font-display text-lg leading-tight text-ink"
           >
             {product.name}
           </button>
-          <p className="tabular-nums shrink-0 pt-1 text-base font-semibold text-ink">
+          <p className="tabular-nums shrink-0 text-base font-semibold text-ink">
             {formatNaira(price)}
             {product.category === "other" ? "/kg" : ""}
           </p>
