@@ -24,6 +24,8 @@ export type OptionGroup = {
   choices: Choice[];
 };
 
+export type ProductTag = "Best Seller" | "Halal" | "Wholesale";
+
 export type Product = {
   id: string;
   category: CategoryId;
@@ -35,14 +37,75 @@ export type Product = {
   labelImage?: ProductImage;
   basePrice?: number;
   optionGroups: OptionGroup[];
+  tags: ProductTag[];
+  featuredRank: number;
 };
 
+export type FilterId = "all" | CategoryId;
+
 export const categories: { id: CategoryId; label: string }[] = [
-  { id: "regular", label: "Regular Packages" },
-  { id: "wholesale", label: "Wholesale 1kg to 5kg" },
-  { id: "bundles", label: "Bundles and Unbranded" },
-  { id: "ram", label: "Ram and Mutton" },
-  { id: "other", label: "Other Products" },
+  { id: "regular", label: "Regular Packs" },
+  { id: "wholesale", label: "Wholesale" },
+  { id: "bundles", label: "10-in-1 & Unbranded" },
+  { id: "ram", label: "Ram / Mutton" },
+  { id: "other", label: "Floss & Spices" },
+];
+
+export const collections: {
+  id: CategoryId;
+  title: string;
+  image: ProductImage;
+}[] = [
+  {
+    id: "regular",
+    title: "Regular Packs",
+    image: {
+      src: "/images/spicy-pouches-trio-warm.jpg",
+      alt: "Gold pouches of regular Kilishi Express packs",
+      width: 810,
+      height: 1080,
+    },
+  },
+  {
+    id: "wholesale",
+    title: "Wholesale 1kg–5kg",
+    image: {
+      src: "/images/honey-box-and-kilishi-closeup.jpg",
+      alt: "1kg Honey Beef Jerky boxes for wholesale orders",
+      width: 810,
+      height: 1080,
+    },
+  },
+  {
+    id: "bundles",
+    title: "10-in-1 & Unbranded",
+    image: {
+      src: "/images/wholesale-unbranded-spicy-6pack.jpg",
+      alt: "Unbranded wholesale kilishi pouches",
+      width: 810,
+      height: 1080,
+    },
+  },
+  {
+    id: "ram",
+    title: "Ram / Mutton",
+    image: {
+      src: "/images/hero-kilishi-strip.jpg",
+      alt: "Spiced kilishi strip from Kilishi Express",
+      width: 810,
+      height: 1080,
+    },
+  },
+  {
+    id: "other",
+    title: "Floss & Spices",
+    image: {
+      src: "/images/beef-floss-stack-store.jpg",
+      alt: "Beef floss tubs from the Kaduna store",
+      width: 810,
+      height: 1080,
+    },
+  },
 ];
 
 const spicyIngredients = "Beef, Water, Sugar, Nut, Salt and All spices.";
@@ -91,6 +154,8 @@ export const products: Product[] = [
       },
       heatGroup,
     ],
+    tags: ["Best Seller", "Halal"],
+    featuredRank: 1,
   },
   {
     id: "tigernut-regular",
@@ -115,6 +180,8 @@ export const products: Product[] = [
         ],
       },
     ],
+    tags: ["Best Seller", "Halal"],
+    featuredRank: 3,
   },
   {
     id: "honey-regular",
@@ -145,6 +212,8 @@ export const products: Product[] = [
         ],
       },
     ],
+    tags: ["Best Seller", "Halal"],
+    featuredRank: 2,
   },
   {
     id: "spicy-wholesale",
@@ -172,6 +241,8 @@ export const products: Product[] = [
       },
       heatGroup,
     ],
+    tags: ["Wholesale", "Halal"],
+    featuredRank: 4,
   },
   {
     id: "tigernut-wholesale",
@@ -198,6 +269,8 @@ export const products: Product[] = [
         ],
       },
     ],
+    tags: ["Wholesale", "Halal"],
+    featuredRank: 6,
   },
   {
     id: "honey-wholesale",
@@ -224,6 +297,8 @@ export const products: Product[] = [
         ],
       },
     ],
+    tags: ["Wholesale", "Halal"],
+    featuredRank: 5,
   },
   {
     id: "bundle-spicy-10",
@@ -238,6 +313,8 @@ export const products: Product[] = [
     },
     basePrice: 16000,
     optionGroups: [heatGroup],
+    tags: ["Wholesale", "Halal"],
+    featuredRank: 7,
   },
   {
     id: "bundle-other-10",
@@ -261,6 +338,8 @@ export const products: Product[] = [
         ],
       },
     ],
+    tags: ["Wholesale", "Halal"],
+    featuredRank: 8,
   },
   {
     id: "unbranded-dozen",
@@ -277,6 +356,8 @@ export const products: Product[] = [
     },
     basePrice: 27500,
     optionGroups: [],
+    tags: ["Wholesale"],
+    featuredRank: 9,
   },
   {
     id: "ram-mutton",
@@ -294,6 +375,8 @@ export const products: Product[] = [
         ],
       },
     ],
+    tags: ["Halal"],
+    featuredRank: 10,
   },
   {
     id: "kuli-kuli",
@@ -303,6 +386,8 @@ export const products: Product[] = [
     unitNote: "Cart quantity is in kilograms.",
     basePrice: 6000,
     optionGroups: [],
+    tags: ["Halal"],
+    featuredRank: 13,
   },
   {
     id: "suya-spice",
@@ -312,6 +397,8 @@ export const products: Product[] = [
     unitNote: "Cart quantity is in kilograms.",
     basePrice: 20000,
     optionGroups: [],
+    tags: ["Halal"],
+    featuredRank: 14,
   },
   {
     id: "beef-floss",
@@ -327,6 +414,8 @@ export const products: Product[] = [
     },
     basePrice: 40000,
     optionGroups: [],
+    tags: ["Best Seller", "Halal"],
+    featuredRank: 11,
   },
   {
     id: "chicken-floss",
@@ -342,6 +431,8 @@ export const products: Product[] = [
     },
     basePrice: 50000,
     optionGroups: [],
+    tags: ["Halal"],
+    featuredRank: 12,
   },
 ];
 
@@ -388,3 +479,31 @@ export function lineId(
     .map((key) => `${key}=${selections[key]}`);
   return [productId, ...parts].join("|");
 }
+
+export function startingPrice(product: Product): number {
+  const priced = product.optionGroups
+    .flatMap((group) => group.choices)
+    .map((choice) => choice.price)
+    .filter((price): price is number => price != null);
+  if (priced.length > 0) return Math.min(...priced);
+  return product.basePrice ?? 0;
+}
+
+export function productMatchesQuery(product: Product, query: string): boolean {
+  const haystack = [
+    product.name,
+    product.summary,
+    product.ingredients ?? "",
+    product.category,
+    ...product.tags,
+  ]
+    .join(" ")
+    .toLowerCase();
+  return haystack.includes(query.trim().toLowerCase());
+}
+
+export const bestSellerIds = [
+  "spicy-regular",
+  "honey-regular",
+  "tigernut-regular",
+] as const;

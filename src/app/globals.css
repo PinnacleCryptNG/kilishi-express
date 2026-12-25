@@ -11,6 +11,7 @@
   --accent-hover: #0e3d21;
   --accent-soft: #e5f1e9;
   --danger: #b91c1c;
+  --card-line: #e2e8e4;
 }
 
 @theme inline {
@@ -30,6 +31,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

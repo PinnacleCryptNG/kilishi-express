@@ -1,17 +1,19 @@
 import { Hero } from "@/components/hero";
-import { ShopCatalog } from "@/components/shop-catalog";
-import { HowOrdering } from "@/components/how-ordering";
+import { CollectionStrip } from "@/components/collection-strip";
+import { ProductGrid } from "@/components/product-grid";
+import { WholesaleBanner } from "@/components/wholesale-banner";
 import { Story } from "@/components/story";
-import { Contact } from "@/components/contact";
+import { TrustBar } from "@/components/trust-bar";
 
 export default function Home() {
   return (
     <>
       <Hero />
-      <ShopCatalog />
-      <HowOrdering />
+      <CollectionStrip />
+      <ProductGrid />
+      <WholesaleBanner />
       <Story />
-      <Contact />
+      <TrustBar />
     </>
   );
 }
