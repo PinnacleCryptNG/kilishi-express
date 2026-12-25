@@ -1,14 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { motion } from "motion/react";
 import {
-  categories,
+  productInFilter,
   productMatchesQuery,
   products,
+  shopFilters,
   startingPrice,
   type FilterId,
 } from "@/lib/catalog";
 import { ProductCard } from "@/components/product-card";
+import { Reveal } from "@/components/reveal";
 import { useStorefront } from "@/components/storefront-context";
 
 type SortId = "featured" | "price-asc" | "price-desc";
@@ -33,7 +36,7 @@ export function ProductGrid() {
 
   const visible = useMemo(() => {
     const filtered = products.filter((product) => {
-      const inCategory = filter === "all" || product.category === filter;
+      const inCategory = productInFilter(product, filter);
       const inSearch = !query.trim() || productMatchesQuery(product, query);
       return inCategory && inSearch;
     });
@@ -49,82 +52,85 @@ export function ProductGrid() {
   }, [filter, query, sort]);
 
   return (
-    <section id="shop" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-12 sm:px-6">
-      <div className="flex flex-col gap-4 border-b border-line pb-4 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <h2 className="text-3xl text-ink">Shop Kilishi Express</h2>
-          <p className="tabular-nums mt-2 text-muted">
-            {visible.length} {visible.length === 1 ? "product" : "products"}
-          </p>
-        </div>
-        <label className="flex min-h-11 items-center gap-3 text-sm text-ink">
-          Sort
-          <select
-            value={sort}
-            onChange={(event) => setSort(event.target.value as SortId)}
-            className="min-h-11 border border-line bg-surface px-3"
-          >
-            <option value="featured">Featured</option>
-            <option value="price-asc">Price: Low to High</option>
-            <option value="price-desc">Price: High to Low</option>
-          </select>
-        </label>
-      </div>
+    <section id="shop" className="scroll-mt-24 bg-bg px-4 py-20 sm:px-6 md:py-28">
+      <div className="mx-auto max-w-6xl">
+        <Reveal>
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <h2 className="text-4xl text-ink md:text-5xl">Shop</h2>
+            <label className="flex min-h-11 items-center gap-3 text-sm text-ink">
+              Sort
+              <select
+                value={sort}
+                onChange={(event) => setSort(event.target.value as SortId)}
+                className="min-h-11 border border-line bg-bg px-3"
+              >
+                <option value="featured">Featured</option>
+                <option value="price-asc">Price: Low to High</option>
+                <option value="price-desc">Price: High to Low</option>
+              </select>
+            </label>
+          </div>
+        </Reveal>
 
-      <div
-        className="mt-4 flex gap-2 overflow-x-auto pb-2"
-        role="tablist"
-        aria-label="Product categories"
-      >
-        {([{ id: "all", label: "All" }, ...categories] as {
-          id: FilterId;
-          label: string;
-        }[]).map((item) => {
-          const selected = filter === item.id;
-          return (
+        <div
+          className="mt-8 flex gap-2 overflow-x-auto pb-1"
+          role="tablist"
+          aria-label="Product categories"
+        >
+          {shopFilters.map((item) => {
+            const selected = filter === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                className={`relative min-h-11 min-w-11 shrink-0 px-4 text-[15px] ${
+                  selected ? "text-on-dark" : "text-muted"
+                }`}
+                onClick={() => {
+                  setFilter(item.id as FilterId);
+                  setQuery("");
+                }}
+              >
+                {selected ? (
+                  <motion.span
+                    layoutId="category-pill"
+                    className="absolute inset-0 bg-accent"
+                    transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                  />
+                ) : null}
+                <span className="relative z-10">{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {query.trim() ? (
+          <p className="mt-4 text-muted">
+            Results for “{query.trim()}”.{" "}
             <button
-              key={item.id}
               type="button"
-              role="tab"
-              aria-selected={selected}
-              className={`min-h-11 min-w-11 shrink-0 border-b-2 px-3 text-[15px] ${
-                selected
-                  ? "border-accent text-ink"
-                  : "border-transparent text-muted"
-              }`}
-              onClick={() => {
-                setFilter(item.id);
-                setQuery("");
-              }}
+              className="text-ink underline"
+              onClick={() => setQuery("")}
             >
-              {item.label}
+              Clear
             </button>
-          );
-        })}
+          </p>
+        ) : null}
+
+        {visible.length === 0 ? (
+          <p className="mt-10 text-muted">No products match this filter.</p>
+        ) : (
+          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-3">
+            {visible.map((product, index) => (
+              <Reveal key={product.id} delay={(index % 3) * 0.045}>
+                <ProductCard product={product} />
+              </Reveal>
+            ))}
+          </div>
+        )}
       </div>
-
-      {query.trim() ? (
-        <p className="mt-4 text-muted">
-          Showing results for “{query.trim()}”.{" "}
-          <button
-            type="button"
-            className="text-ink underline"
-            onClick={() => setQuery("")}
-          >
-            Clear search
-          </button>
-        </p>
-      ) : null}
-
-      {visible.length === 0 ? (
-        <p className="mt-10 text-muted">No products match this filter.</p>
-      ) : (
-        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
-          {visible.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      )}
     </section>
   );
 }

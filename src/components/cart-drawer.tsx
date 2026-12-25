@@ -16,9 +16,9 @@ import {
 } from "@/lib/order";
 import { useCart } from "@/components/cart-context";
 import {
-  bestSellerIds,
   defaultSelections,
   describeSelections,
+  emptyBagQuickAdds,
   getProduct,
   lineId,
   resolvePrice,
@@ -158,7 +158,7 @@ export function CartDrawer() {
           <motion.button
             type="button"
             aria-label="Close cart"
-            className="absolute inset-0 bg-ink/40"
+            className="absolute inset-0 bg-surface-dark/50"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -169,15 +169,19 @@ export function CartDrawer() {
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-surface shadow-none"
-            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 16 }}
+            className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-bg"
+            initial={reduceMotion ? { opacity: 0 } : { x: "100%" }}
             animate={{ opacity: 1, x: 0 }}
-            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, x: 16 }}
-            transition={{ duration: reduceMotion ? 0 : 0.22 }}
+            exit={reduceMotion ? { opacity: 0 } : { x: "100%" }}
+            transition={
+              reduceMotion
+                ? { duration: 0 }
+                : { type: "spring", stiffness: 380, damping: 36 }
+            }
           >
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <h2 id={titleId} className="text-2xl text-ink">
-                Your bag
+                Bag
               </h2>
               <button
                 ref={closeRef}
@@ -195,66 +199,71 @@ export function CartDrawer() {
                 <EmptyBag />
               ) : (
                 <ul className="divide-y divide-line">
-                  {items.map((item) => (
-                    <li key={item.lineId} className="flex gap-3 py-4">
-                      {item.imageSrc ? (
-                        <Image
-                          src={item.imageSrc}
-                          alt={item.imageAlt ?? item.name}
-                          width={72}
-                          height={96}
-                          className="h-24 w-[72px] object-cover"
-                        />
-                      ) : null}
-                      <div className="min-w-0 flex-1">
-                        <p className="text-ink">{item.name}</p>
-                        {item.variantLabel ? (
-                          <p className="text-sm text-muted">{item.variantLabel}</p>
+                  {items.map((item) => {
+                    const product = getProduct(item.productId);
+                    const imageSrc = product?.image.src ?? item.imageSrc;
+                    const imageAlt = product?.image.alt ?? item.imageAlt ?? item.name;
+                    return (
+                      <li key={item.lineId} className="flex gap-3 py-4">
+                        {imageSrc ? (
+                          <Image
+                            src={imageSrc}
+                            alt={imageAlt}
+                            width={72}
+                            height={90}
+                            className="h-[90px] w-[72px] bg-surface object-cover"
+                          />
                         ) : null}
-                        <p className="tabular-nums mt-1 text-sm text-ink">
-                          {formatNaira(item.unitPrice)}
-                          {item.quantityUnit === "kg" ? " / kg" : ""}
-                        </p>
-                        <div className="mt-2 flex items-center gap-2">
-                          <button
-                            type="button"
-                            className="inline-flex min-h-11 min-w-11 items-center justify-center border border-line"
-                            aria-label={`Decrease quantity of ${item.name}`}
-                            onClick={() =>
-                              setQuantity(item.lineId, item.quantity - 1)
-                            }
-                          >
-                            <Minus className="h-4 w-4" aria-hidden="true" />
-                          </button>
-                          <span className="tabular-nums min-w-8 text-center">
-                            {item.quantity}
-                            {item.quantityUnit === "kg" ? " kg" : ""}
-                          </span>
-                          <button
-                            type="button"
-                            className="inline-flex min-h-11 min-w-11 items-center justify-center border border-line"
-                            aria-label={`Increase quantity of ${item.name}`}
-                            onClick={() =>
-                              setQuantity(item.lineId, item.quantity + 1)
-                            }
-                          >
-                            <Plus className="h-4 w-4" aria-hidden="true" />
-                          </button>
-                          <button
-                            type="button"
-                            className="ml-auto inline-flex min-h-11 min-w-11 items-center justify-center text-danger"
-                            aria-label={`Remove ${item.name}`}
-                            onClick={() => removeItem(item.lineId)}
-                          >
-                            <Trash2 className="h-4 w-4" aria-hidden="true" />
-                          </button>
+                        <div className="min-w-0 flex-1">
+                          <p className="text-ink">{item.name}</p>
+                          {item.variantLabel ? (
+                            <p className="text-sm text-muted">{item.variantLabel}</p>
+                          ) : null}
+                          <p className="tabular-nums mt-1 text-sm text-ink">
+                            {formatNaira(item.unitPrice)}
+                            {item.quantityUnit === "kg" ? " / kg" : ""}
+                          </p>
+                          <div className="mt-2 flex items-center gap-2">
+                            <button
+                              type="button"
+                              className="inline-flex min-h-11 min-w-11 items-center justify-center bg-surface"
+                              aria-label={`Decrease quantity of ${item.name}`}
+                              onClick={() =>
+                                setQuantity(item.lineId, item.quantity - 1)
+                              }
+                            >
+                              <Minus className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                            <span className="tabular-nums min-w-8 text-center">
+                              {item.quantity}
+                              {item.quantityUnit === "kg" ? " kg" : ""}
+                            </span>
+                            <button
+                              type="button"
+                              className="inline-flex min-h-11 min-w-11 items-center justify-center bg-surface"
+                              aria-label={`Increase quantity of ${item.name}`}
+                              onClick={() =>
+                                setQuantity(item.lineId, item.quantity + 1)
+                              }
+                            >
+                              <Plus className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                            <button
+                              type="button"
+                              className="ml-auto inline-flex min-h-11 min-w-11 items-center justify-center text-danger"
+                              aria-label={`Remove ${item.name}`}
+                              onClick={() => removeItem(item.lineId)}
+                            >
+                              <Trash2 className="h-4 w-4" aria-hidden="true" />
+                            </button>
+                          </div>
+                          <p className="tabular-nums mt-2 text-ink">
+                            {formatNaira(item.unitPrice * item.quantity)}
+                          </p>
                         </div>
-                        <p className="tabular-nums mt-2 text-ink">
-                          {formatNaira(item.unitPrice * item.quantity)}
-                        </p>
-                      </div>
-                    </li>
-                  ))}
+                      </li>
+                    );
+                  })}
                 </ul>
               )}
 
@@ -262,19 +271,15 @@ export function CartDrawer() {
                 <div className="mt-6 border-t border-line pt-5">
                   <p className="flex items-center justify-between text-ink">
                     <span>Subtotal</span>
-                    <span className="tabular-nums text-xl">
-                      {formatNaira(subtotal)}
-                    </span>
+                    <span className="tabular-nums text-xl">{formatNaira(subtotal)}</span>
                   </p>
 
                   <fieldset className="mt-5">
-                    <legend className="mb-2 text-sm text-muted">
-                      Fulfillment
-                    </legend>
+                    <legend className="mb-2 text-sm text-muted">Fulfillment</legend>
                     <div className="grid grid-cols-2 gap-2">
                       {(
                         [
-                          ["pickup", "Store Pickup"],
+                          ["pickup", "Pickup"],
                           ["delivery", "Delivery"],
                         ] as [Fulfillment, string][]
                       ).map(([value, label]) => (
@@ -282,10 +287,10 @@ export function CartDrawer() {
                           key={value}
                           type="button"
                           aria-pressed={details.fulfillment === value}
-                          className={`min-h-11 border px-3 ${
+                          className={`min-h-11 px-3 ${
                             details.fulfillment === value
-                              ? "border-accent bg-accent-soft"
-                              : "border-line"
+                              ? "bg-ink text-on-dark"
+                              : "bg-surface text-ink"
                           }`}
                           onClick={() => update("fulfillment", value)}
                         >
@@ -298,26 +303,20 @@ export function CartDrawer() {
                   {details.fulfillment === "pickup" ? (
                     <div className="mt-4 space-y-3 text-sm text-muted">
                       <p>
-                        Pickup address: {brand.shortAddress}. Hours:{" "}
-                        {brand.hours.pickupShort}.
+                        {brand.shortAddress}. {brand.hours.pickupShort}.
                       </p>
                       <fieldset>
-                        <legend className="mb-2 text-sm text-muted">
-                          Payment
-                        </legend>
+                        <legend className="mb-2 text-sm text-muted">Payment</legend>
                         <div className="space-y-2">
                           {(
                             [
                               ["pay-at-pickup", "Pay at pickup"],
-                              [
-                                "bank-transfer",
-                                "Bank transfer via WhatsApp (get account details)",
-                              ],
+                              ["bank-transfer", "Get account details on WhatsApp"],
                             ] as [PickupPayment, string][]
                           ).map(([value, label]) => (
                             <label
                               key={value}
-                              className="flex min-h-11 items-center gap-3 border border-line px-3"
+                              className="flex min-h-11 items-center gap-3 bg-surface px-3"
                             >
                               <input
                                 type="radio"
@@ -333,9 +332,8 @@ export function CartDrawer() {
                     </div>
                   ) : (
                     <p className="mt-4 text-sm text-muted">
-                      Delivery dispatch runs {brand.hours.deliveryShort}. The
-                      order goes to WhatsApp so the team can confirm the
-                      delivery fee and share bank transfer account details.
+                      Delivery runs {brand.hours.deliveryShort}. WhatsApp confirms
+                      the fee and shares bank transfer details.
                     </p>
                   )}
 
@@ -360,7 +358,7 @@ export function CartDrawer() {
                     {details.fulfillment === "pickup" ? (
                       <Field
                         id="pickupNote"
-                        label="Pickup note or preferred time (optional)"
+                        label="Pickup note (optional)"
                         value={details.pickupNote}
                         onChange={(value) => update("pickupNote", value)}
                       />
@@ -394,16 +392,15 @@ export function CartDrawer() {
                   </div>
 
                   {sent ? (
-                    <div className="mt-5 border border-line bg-accent-soft p-4">
+                    <div className="mt-5 bg-surface p-4">
                       <p className="text-ink">
                         WhatsApp should now be open with order {orderRef}. If it
-                        did not open, copy the summary and paste it into the
-                        chat.
+                        did not open, copy the summary into the chat.
                       </p>
                       <div className="mt-3 flex flex-col gap-2">
                         <button
                           type="button"
-                          className="inline-flex min-h-11 items-center justify-center border border-line bg-surface px-4"
+                          className="inline-flex min-h-11 items-center justify-center bg-bg px-4"
                           onClick={() => {
                             clearCart();
                             setSent(false);
@@ -411,7 +408,7 @@ export function CartDrawer() {
                             setDetails(emptyDetails);
                           }}
                         >
-                          Clear cart
+                          Clear bag
                         </button>
                         <button
                           type="button"
@@ -429,17 +426,18 @@ export function CartDrawer() {
 
             {items.length > 0 ? (
               <div className="border-t border-line p-4">
-                <button
+                <motion.button
                   type="button"
+                  whileTap={reduceMotion ? undefined : { scale: 0.98 }}
                   onClick={sendWhatsApp}
-                  className="inline-flex min-h-12 w-full items-center justify-center bg-accent px-4 text-white hover:bg-accent-hover"
+                  className="inline-flex min-h-12 w-full items-center justify-center bg-accent px-4 text-on-dark hover:bg-accent-hover"
                 >
                   Complete Order on WhatsApp
-                </button>
+                </motion.button>
                 <button
                   type="button"
                   onClick={copySummary}
-                  className="mt-2 inline-flex min-h-12 w-full items-center justify-center border border-line px-4 text-ink"
+                  className="mt-2 inline-flex min-h-12 w-full items-center justify-center bg-surface px-4 text-ink"
                 >
                   {copied ? "Order summary copied" : "Copy order summary"}
                 </button>
@@ -462,33 +460,38 @@ function EmptyBag() {
 
   return (
     <div>
-      <p className="text-muted">
-        Your bag is empty. Add a best seller to start an order.
-      </p>
-      <ul className="mt-4 divide-y divide-line border-y border-line">
-        {bestSellerIds.map((id) => {
-          const product = getProduct(id);
+      <p className="text-muted">Your bag is empty.</p>
+      <ul className="mt-4 divide-y divide-line">
+        {emptyBagQuickAdds.map((entry) => {
+          const product = getProduct(entry.productId);
           if (!product) return null;
-          const selections = defaultSelections(product);
+          const selections = { ...defaultSelections(product), size: entry.size };
           const price = resolvePrice(product, selections);
           return (
-            <li key={product.id} className="flex items-center justify-between gap-3 py-3">
-              <div>
-                <p className="text-ink">{product.name}</p>
-                <p className="tabular-nums text-sm text-muted">
-                  {formatNaira(price)}
-                </p>
+            <li key={entry.productId} className="flex items-center justify-between gap-3 py-3">
+              <div className="flex items-center gap-3">
+                <Image
+                  src={product.image.src}
+                  alt=""
+                  width={48}
+                  height={60}
+                  className="h-14 w-11 bg-surface object-cover"
+                />
+                <div>
+                  <p className="text-ink">{entry.label}</p>
+                  <p className="tabular-nums text-sm text-muted">{formatNaira(price)}</p>
+                </div>
               </div>
               <button
                 type="button"
-                className="inline-flex min-h-11 items-center justify-center bg-accent px-3 text-sm text-white"
+                className="inline-flex min-h-11 items-center justify-center bg-accent px-3 text-sm text-on-dark"
                 onClick={() =>
                   addItem({
                     lineId: lineId(product.id, selections),
                     productId: product.id,
                     name: product.name,
-                    imageSrc: product.image?.src,
-                    imageAlt: product.image?.alt,
+                    imageSrc: product.image.src,
+                    imageAlt: product.image.alt,
                     variantLabel: describeSelections(product, selections),
                     unitPrice: price,
                     quantityUnit: "pack",
@@ -535,7 +538,7 @@ function Field({
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
         onChange={(event) => onChange(event.target.value)}
-        className="min-h-12 w-full border border-line bg-surface px-3 text-ink"
+        className="min-h-12 w-full border border-line bg-bg px-3 text-ink"
       />
       {error ? (
         <p id={`${id}-error`} className="mt-1 text-sm text-danger">
