@@ -1,64 +1,50 @@
 import Image from "next/image";
 import { brand } from "@/lib/brand";
+import { Reveal } from "@/components/reveal";
 
 export function Story() {
   return (
-    <section id="story" className="mx-auto max-w-6xl scroll-mt-24 px-4 py-16 sm:px-6">
-      <h2 className="text-3xl text-ink sm:text-4xl">About Kilishi Express</h2>
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-        <figure className="border border-[#E2E8E4] bg-surface">
-          <Image
-            src="/images/ceo-muhammad-kabir-adam.jpg"
-            alt="Muhammad Kabir Adam, CEO of Kilishi Express"
-            width={810}
-            height={1080}
-            className="h-auto w-full"
-            sizes="(max-width: 1024px) 100vw, 40vw"
-          />
-          <figcaption className="p-4 text-sm text-muted">
-            {brand.ceo}, CEO of {brand.legalName}
-          </figcaption>
-        </figure>
-        <div>
-          <div className="measure space-y-4 text-muted">
-            <p>
-              {brand.ceo} runs Kilishi Express from No. S4 Jos Road by Ahmadu
-              Bello Way in Kaduna. The store packs spicy, tiger-nut, and honey
-              kilishi for walk-in customers, pickup, and WhatsApp orders.
-            </p>
-            <p>
-              Retail packs leave in gold pouches. Wholesale buyers can take 1kg
-              to 5kg weights, 10-in-1 bundles, or unbranded dozens. Beef floss
-              and chicken floss are weighed in the same shop.
-            </p>
-            <p>
-              Every labelled pack carries the Halal mark. The motto on the
-              counter is {brand.motto}.
-            </p>
+    <section id="story" className="scroll-mt-24 bg-bg py-20 md:py-28">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
+        <Reveal>
+          <div className="relative aspect-[4/5] w-full max-w-md overflow-hidden bg-surface">
+            <Image
+              src="/images/studio/founder-portrait.jpg"
+              alt="Muhammad Kabir Adam, CEO of Kilishi Express"
+              width={1200}
+              height={1500}
+              className="h-full w-full object-cover"
+              sizes="(max-width: 1024px) 100vw, 28rem"
+            />
           </div>
-          <div className="mt-8 grid gap-4 sm:grid-cols-2">
-            <figure className="border border-[#E2E8E4] bg-surface">
-              <Image
-                src="/images/influencer-holding-pouches.jpg"
-                alt="Brand ambassador holding Kilishi Express pouches in the Kaduna store"
-                width={810}
-                height={1080}
-                className="h-auto w-full"
-                sizes="(max-width: 640px) 100vw, 30vw"
-              />
-            </figure>
-            <figure className="border border-[#E2E8E4] bg-surface">
-              <Image
-                src="/images/influencer-back-qr-store.jpg"
-                alt="Brand ambassador at the Kaduna store display"
-                width={810}
-                height={1080}
-                className="h-auto w-full"
-                sizes="(max-width: 640px) 100vw, 30vw"
-              />
-            </figure>
-          </div>
-        </div>
+        </Reveal>
+        <Reveal delay={0.06}>
+          <h2 className="text-4xl text-ink md:text-5xl">
+            Made in Kaduna by Muhammad Kabir Adam.
+          </h2>
+          <p className="mt-5 max-w-md text-[17px] text-muted">
+            {brand.legalName} packs Fresh and Delightful kilishi in Kaduna.
+            Every labelled pack is 100% natural and Halal-certified.
+          </p>
+          <dl className="mt-8 space-y-3 text-[15px] text-ink">
+            <div>
+              <dt className="text-muted">Store</dt>
+              <dd>{brand.shortAddress}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">Online orders</dt>
+              <dd>Open 24/7</dd>
+            </div>
+            <div>
+              <dt className="text-muted">Store pickup</dt>
+              <dd>Monday–Sunday, 10am–7pm</dd>
+            </div>
+            <div>
+              <dt className="text-muted">Delivery</dt>
+              <dd>Monday–Saturday, 10am–7pm</dd>
+            </div>
+          </dl>
+        </Reveal>
       </div>
     </section>
   );

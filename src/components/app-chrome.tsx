@@ -1,13 +1,13 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { MotionConfig } from "motion/react";
 import { CartProvider, useCart } from "@/components/cart-context";
 import { StorefrontProvider } from "@/components/storefront-context";
 import { AnnouncementBar, Header } from "@/components/header";
 import { CartDrawer } from "@/components/cart-drawer";
 import { MobileCartBar } from "@/components/mobile-cart-bar";
 import { SiteFooter } from "@/components/site-footer";
-import { SearchModal } from "@/components/search-modal";
 import { QuickView } from "@/components/quick-view";
 
 function ChromeInner({ children }: { children: ReactNode }) {
@@ -27,7 +27,6 @@ function ChromeInner({ children }: { children: ReactNode }) {
       <SiteFooter />
       <CartDrawer />
       <MobileCartBar />
-      <SearchModal />
       <QuickView />
     </>
   );
@@ -35,10 +34,12 @@ function ChromeInner({ children }: { children: ReactNode }) {
 
 export function AppChrome({ children }: { children: ReactNode }) {
   return (
-    <CartProvider>
-      <StorefrontProvider>
-        <ChromeInner>{children}</ChromeInner>
-      </StorefrontProvider>
-    </CartProvider>
+    <MotionConfig reducedMotion="user">
+      <CartProvider>
+        <StorefrontProvider>
+          <ChromeInner>{children}</ChromeInner>
+        </StorefrontProvider>
+      </CartProvider>
+    </MotionConfig>
   );
 }

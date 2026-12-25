@@ -19,6 +19,7 @@ type CartContextValue = {
   itemCount: number;
   subtotal: number;
   drawerOpen: boolean;
+  lastAddedAt: number;
   openDrawer: () => void;
   closeDrawer: () => void;
   addItem: (item: Omit<CartItem, "quantity">, quantity?: number) => void;
@@ -104,6 +105,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
     getReadyServerSnapshot,
   );
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [lastAddedAt, setLastAddedAt] = useState(0);
 
   const addItem = useCallback(
     (item: Omit<CartItem, "quantity">, quantity = 1) => {
@@ -117,6 +119,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           )
         : [...current, { ...item, quantity }];
       writeCart(next);
+      setLastAddedAt(Date.now());
     },
     [],
   );
@@ -142,6 +145,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       itemCount: cartCount(items),
       subtotal: cartSubtotal(items),
       drawerOpen,
+      lastAddedAt,
       openDrawer: () => setDrawerOpen(true),
       closeDrawer: () => setDrawerOpen(false),
       addItem,
@@ -149,7 +153,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       removeItem,
       clearCart,
     }),
-    [items, ready, drawerOpen, addItem, setQuantity, removeItem, clearCart],
+    [items, ready, drawerOpen, lastAddedAt, addItem, setQuantity, removeItem, clearCart],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

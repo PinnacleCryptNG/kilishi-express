@@ -5,6 +5,7 @@ import "./globals.css";
 
 const newsreader = Newsreader({
   subsets: ["latin"],
+  weight: ["500", "600"],
   display: "swap",
   variable: "--font-newsreader",
 });
@@ -26,23 +27,23 @@ const siteUrl =
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Kilishi Express | Fresh and Delightful Kilishi from Kaduna",
+  title: "Kilishi Express | Kaduna kilishi, made fresh",
   description:
-    "Order Kilishi Express spicy, tiger-nut, and honey beef jerky from Kaduna. Store pickup, nationwide Nigeria delivery, and worldwide shipping. Online orders open 24/7.",
+    "100% natural, Halal-certified spiced beef jerky and meat floss from Kaduna. Order online 24/7.",
   applicationName: "Kilishi Express",
   icons: {
-    icon: "/images/logo-favicon.jpg",
+    icon: "/images/studio/logo-clean.png",
   },
   openGraph: {
     title: "Kilishi Express (kXPFOODS.NG®)",
     description:
-      "Fresh and Delightful. 100% Natural, Halal certified kilishi from Kaduna. Order online 24/7.",
+      "Kaduna kilishi, made fresh. 100% natural, Halal-certified spiced beef jerky and meat floss.",
     images: [
       {
-        url: "/images/hero-kilishi-strip.jpg",
-        width: 810,
+        url: "/images/studio/hero-editorial.jpg",
+        width: 1920,
         height: 1080,
-        alt: "Spiced Kilishi Express kilishi strip held in hand",
+        alt: "Spiced Kilishi Express kilishi strip on charcoal slate",
       },
     ],
     locale: "en_NG",
@@ -51,7 +52,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#F7FAF8",
+  themeColor: "#111714",
   width: "device-width",
   initialScale: 1,
 };

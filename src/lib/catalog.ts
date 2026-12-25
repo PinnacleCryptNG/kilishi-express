@@ -10,6 +10,7 @@ export type ProductImage = {
   alt: string;
   width: number;
   height: number;
+  objectPosition?: string;
 };
 
 export type Choice = {
@@ -24,8 +25,6 @@ export type OptionGroup = {
   choices: Choice[];
 };
 
-export type ProductTag = "Best Seller" | "Halal" | "Wholesale";
-
 export type Product = {
   id: string;
   category: CategoryId;
@@ -33,80 +32,74 @@ export type Product = {
   summary: string;
   ingredients?: string;
   unitNote?: string;
-  image?: ProductImage;
-  labelImage?: ProductImage;
+  image: ProductImage;
   basePrice?: number;
   optionGroups: OptionGroup[];
-  tags: ProductTag[];
   featuredRank: number;
 };
 
-export type FilterId = "all" | CategoryId;
+export type FilterId = "all" | "regular" | "wholesale" | "ram" | "other";
 
-export const categories: { id: CategoryId; label: string }[] = [
-  { id: "regular", label: "Regular Packs" },
+export const shopFilters: { id: FilterId; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "regular", label: "Kilishi" },
   { id: "wholesale", label: "Wholesale" },
-  { id: "bundles", label: "10-in-1 & Unbranded" },
-  { id: "ram", label: "Ram / Mutton" },
-  { id: "other", label: "Floss & Spices" },
+  { id: "ram", label: "Ram & Mutton" },
+  { id: "other", label: "Floss & Spice" },
 ];
 
-export const collections: {
-  id: CategoryId;
-  title: string;
-  image: ProductImage;
-}[] = [
-  {
-    id: "regular",
-    title: "Regular Packs",
-    image: {
-      src: "/images/spicy-pouches-trio-warm.jpg",
-      alt: "Gold pouches of regular Kilishi Express packs",
-      width: 810,
-      height: 1080,
-    },
+const studio = {
+  spicy: {
+    src: "/images/studio/product-spicy.jpg",
+    alt: "Kilishi Express Spicy Beef Jerky pouch",
+    width: 1200,
+    height: 1500,
   },
-  {
-    id: "wholesale",
-    title: "Wholesale 1kg–5kg",
-    image: {
-      src: "/images/honey-box-and-kilishi-closeup.jpg",
-      alt: "1kg Honey Beef Jerky boxes for wholesale orders",
-      width: 810,
-      height: 1080,
-    },
+  tigernut: {
+    src: "/images/studio/product-tigernut.jpg",
+    alt: "Kilishi Express Tiger-nut Beef Jerky pouch",
+    width: 1200,
+    height: 1500,
   },
-  {
-    id: "bundles",
-    title: "10-in-1 & Unbranded",
-    image: {
-      src: "/images/wholesale-unbranded-spicy-6pack.jpg",
-      alt: "Unbranded wholesale kilishi pouches",
-      width: 810,
-      height: 1080,
-    },
+  honey: {
+    src: "/images/studio/product-honey.jpg",
+    alt: "Kilishi Express Honey Beef Jerky pouch",
+    width: 1200,
+    height: 1500,
   },
-  {
-    id: "ram",
-    title: "Ram / Mutton",
-    image: {
-      src: "/images/hero-kilishi-strip.jpg",
-      alt: "Spiced kilishi strip from Kilishi Express",
-      width: 810,
-      height: 1080,
-    },
+  wholesale: {
+    src: "/images/studio/product-wholesale.jpg",
+    alt: "Six-pack stack of Kilishi Express wholesale pouches",
+    width: 1200,
+    height: 1500,
   },
-  {
-    id: "other",
-    title: "Floss & Spices",
-    image: {
-      src: "/images/beef-floss-stack-store.jpg",
-      alt: "Beef floss tubs from the Kaduna store",
-      width: 810,
-      height: 1080,
-    },
+  beefFloss: {
+    src: "/images/studio/product-beef-floss.jpg",
+    alt: "Kilishi Express beef floss in a clear tub",
+    width: 1200,
+    height: 1500,
   },
-];
+  chickenFloss: {
+    src: "/images/studio/product-chicken-floss.jpg",
+    alt: "Kilishi Express chicken floss in a clear tub",
+    width: 1200,
+    height: 1500,
+  },
+  craft: {
+    src: "/images/studio/editorial-craft.jpg",
+    alt: "Kilishi pile beside a 1kg Honey Beef Jerky box",
+    width: 1600,
+    height: 1200,
+    objectPosition: "0% 50%",
+  },
+  craftPile: {
+    src: "/images/studio/editorial-craft.jpg",
+    alt: "Studio pile of spiced Kilishi Express kilishi",
+    width: 1600,
+    height: 1200,
+    objectPosition: "0% 55%",
+  },
+} as const satisfies Record<string, ProductImage>;
 
 const spicyIngredients = "Beef, Water, Sugar, Nut, Salt and All spices.";
 const tigernutIngredients =
@@ -126,22 +119,10 @@ export const products: Product[] = [
   {
     id: "spicy-regular",
     category: "regular",
-    name: "Spicy Beef Jerky (Kilishi)",
-    summary:
-      "The house spicy kilishi, packed in gold pouches. Choose Hot or Extra Hot.",
+    name: "Spicy Flavor Kilishi",
+    summary: "House spicy kilishi. Choose Hot or Extra Hot.",
     ingredients: spicyIngredients,
-    image: {
-      src: "/images/spicy-pouches-trio-warm.jpg",
-      alt: "Three standing gold pouches of Kilishi Express Spicy Beef Jerky",
-      width: 810,
-      height: 1080,
-    },
-    labelImage: {
-      src: "/images/label-spicy-beef-jerky.jpg",
-      alt: "Official Spicy Beef Jerky label with ingredients and Halal mark",
-      width: 772,
-      height: 1080,
-    },
+    image: studio.spicy,
     optionGroups: [
       {
         id: "size",
@@ -154,53 +135,15 @@ export const products: Product[] = [
       },
       heatGroup,
     ],
-    tags: ["Best Seller", "Halal"],
     featuredRank: 1,
-  },
-  {
-    id: "tigernut-regular",
-    category: "regular",
-    name: "Tiger-nut Beef Jerky (Kilishi)",
-    summary: "Kilishi seasoned with date palm and tiger nut.",
-    ingredients: tigernutIngredients,
-    image: {
-      src: "/images/label-tigernut-beef-jerky.jpg",
-      alt: "Official Tiger-nut Beef Jerky artwork from Kilishi Express",
-      width: 772,
-      height: 1080,
-    },
-    optionGroups: [
-      {
-        id: "size",
-        label: "Size",
-        choices: [
-          { id: "100g", label: "100g", price: 3000 },
-          { id: "250g", label: "250g", price: 6000 },
-          { id: "500g", label: "500g", price: 12000 },
-        ],
-      },
-    ],
-    tags: ["Best Seller", "Halal"],
-    featuredRank: 3,
   },
   {
     id: "honey-regular",
     category: "regular",
-    name: "Honey Beef Jerky (Kilishi)",
-    summary: "Kilishi finished with honey, packed in gold pouches.",
+    name: "Honey Flavor Kilishi",
+    summary: "Kilishi finished with honey.",
     ingredients: honeyIngredients,
-    image: {
-      src: "/images/honey-pouches-shelf.jpg",
-      alt: "Six gold Honey Beef Jerky pouches on a shop shelf",
-      width: 810,
-      height: 1080,
-    },
-    labelImage: {
-      src: "/images/label-honey-beef-jerky.jpg",
-      alt: "Official Honey Beef Jerky label with ingredients and Halal mark",
-      width: 772,
-      height: 1080,
-    },
+    image: studio.honey,
     optionGroups: [
       {
         id: "size",
@@ -212,21 +155,35 @@ export const products: Product[] = [
         ],
       },
     ],
-    tags: ["Best Seller", "Halal"],
     featuredRank: 2,
+  },
+  {
+    id: "tigernut-regular",
+    category: "regular",
+    name: "Tiger-nut Flavor Kilishi",
+    summary: "Kilishi with date palm and tiger nut.",
+    ingredients: tigernutIngredients,
+    image: studio.tigernut,
+    optionGroups: [
+      {
+        id: "size",
+        label: "Size",
+        choices: [
+          { id: "100g", label: "100g", price: 3000 },
+          { id: "250g", label: "250g", price: 6000 },
+          { id: "500g", label: "500g", price: 12000 },
+        ],
+      },
+    ],
+    featuredRank: 3,
   },
   {
     id: "spicy-wholesale",
     category: "wholesale",
-    name: "Spicy Flavor Wholesale",
-    summary: "Bulk spicy kilishi from 1kg to 5kg. Choose Hot or Extra Hot.",
+    name: "Spicy Wholesale Kilishi",
+    summary: "Bulk spicy kilishi from 1kg to 5kg.",
     ingredients: spicyIngredients,
-    image: {
-      src: "/images/spicy-pouches-sunlight.jpg",
-      alt: "Spicy Beef Jerky pouches held up in sunlight",
-      width: 1080,
-      height: 808,
-    },
+    image: studio.spicy,
     optionGroups: [
       {
         id: "weight",
@@ -241,49 +198,15 @@ export const products: Product[] = [
       },
       heatGroup,
     ],
-    tags: ["Wholesale", "Halal"],
     featuredRank: 4,
-  },
-  {
-    id: "tigernut-wholesale",
-    category: "wholesale",
-    name: "Tiger-nut Flavor Wholesale",
-    summary: "Bulk tiger-nut kilishi from 1kg to 5kg.",
-    ingredients: tigernutIngredients,
-    image: {
-      src: "/images/label-tigernut-beef-jerky.jpg",
-      alt: "Official Tiger-nut Beef Jerky artwork used for wholesale packs",
-      width: 772,
-      height: 1080,
-    },
-    optionGroups: [
-      {
-        id: "weight",
-        label: "Weight",
-        choices: [
-          { id: "1kg", label: "1kg", price: 24000 },
-          { id: "2kg", label: "2kg", price: 48000 },
-          { id: "3kg", label: "3kg", price: 72000 },
-          { id: "4kg", label: "4kg", price: 96000 },
-          { id: "5kg", label: "5kg", price: 120000 },
-        ],
-      },
-    ],
-    tags: ["Wholesale", "Halal"],
-    featuredRank: 6,
   },
   {
     id: "honey-wholesale",
     category: "wholesale",
-    name: "Honey Flavor Wholesale",
-    summary: "Bulk honey kilishi from 1kg to 5kg, packed in branded boxes.",
+    name: "Honey Wholesale Kilishi",
+    summary: "Bulk honey kilishi from 1kg to 5kg.",
     ingredients: honeyIngredients,
-    image: {
-      src: "/images/honey-box-and-kilishi-closeup.jpg",
-      alt: "Glossy kilishi stack beside 1kg Honey Beef Jerky boxes",
-      width: 810,
-      height: 1080,
-    },
+    image: studio.honey,
     optionGroups: [
       {
         id: "weight",
@@ -297,36 +220,46 @@ export const products: Product[] = [
         ],
       },
     ],
-    tags: ["Wholesale", "Halal"],
     featuredRank: 5,
+  },
+  {
+    id: "tigernut-wholesale",
+    category: "wholesale",
+    name: "Tiger-nut Wholesale Kilishi",
+    summary: "Bulk tiger-nut kilishi from 1kg to 5kg.",
+    ingredients: tigernutIngredients,
+    image: studio.tigernut,
+    optionGroups: [
+      {
+        id: "weight",
+        label: "Weight",
+        choices: [
+          { id: "1kg", label: "1kg", price: 24000 },
+          { id: "2kg", label: "2kg", price: 48000 },
+          { id: "3kg", label: "3kg", price: 72000 },
+          { id: "4kg", label: "4kg", price: 96000 },
+          { id: "5kg", label: "5kg", price: 120000 },
+        ],
+      },
+    ],
+    featuredRank: 6,
   },
   {
     id: "bundle-spicy-10",
     category: "bundles",
-    name: "Wholesale 10-in-1 (Spicy Flavour)",
-    summary: "Ten spicy packs in one wholesale bundle. Choose Hot or Extra Hot.",
-    image: {
-      src: "/images/wholesale-unbranded-spicy-6pack.jpg",
-      alt: "Hand holding a wholesale pack of unbranded spicy kilishi pouches",
-      width: 810,
-      height: 1080,
-    },
+    name: "Wholesale 10-in-1 Spicy",
+    summary: "Ten spicy packs in one bundle.",
+    image: studio.wholesale,
     basePrice: 16000,
     optionGroups: [heatGroup],
-    tags: ["Wholesale", "Halal"],
     featuredRank: 7,
   },
   {
     id: "bundle-other-10",
     category: "bundles",
-    name: "Wholesale 10-in-1 (Other Flavours)",
-    summary: "Ten-pack wholesale bundle. Choose Honey or Tiger-nut.",
-    image: {
-      src: "/images/wholesale-unbranded-dark-6pack.jpg",
-      alt: "Wholesale pack of unbranded dark kilishi pouches",
-      width: 810,
-      height: 1080,
-    },
+    name: "Wholesale 10-in-1 Other Flavours",
+    summary: "Ten-pack bundle. Choose Honey or Tiger-nut.",
+    image: studio.wholesale,
     basePrice: 18000,
     optionGroups: [
       {
@@ -338,25 +271,17 @@ export const products: Product[] = [
         ],
       },
     ],
-    tags: ["Wholesale", "Halal"],
     featuredRank: 8,
   },
   {
     id: "unbranded-dozen",
     category: "bundles",
-    name: "100g Unbranded Package (Per Dozen)",
-    summary:
-      "Twelve 100g unbranded packs. Suited to resellers, events, and bulk gifting.",
-    unitNote: "Price is for one dozen, 12 packs.",
-    image: {
-      src: "/images/wholesale-unbranded-dark-6pack.jpg",
-      alt: "Unbranded kilishi pouches packed for wholesale and resale",
-      width: 810,
-      height: 1080,
-    },
+    name: "100g Unbranded Dozen",
+    summary: "Twelve 100g unbranded packs.",
+    unitNote: "Price is for one dozen.",
+    image: studio.wholesale,
     basePrice: 27500,
     optionGroups: [],
-    tags: ["Wholesale"],
     featuredRank: 9,
   },
   {
@@ -364,6 +289,7 @@ export const products: Product[] = [
     category: "ram",
     name: "Ram / Mutton Kilishi",
     summary: "Ram and mutton kilishi, packed by weight.",
+    image: studio.craft,
     optionGroups: [
       {
         id: "size",
@@ -375,69 +301,64 @@ export const products: Product[] = [
         ],
       },
     ],
-    tags: ["Halal"],
     featuredRank: 10,
-  },
-  {
-    id: "kuli-kuli",
-    category: "other",
-    name: "Kuli Kuli",
-    summary: "Sold per kilogram from the Kaduna store.",
-    unitNote: "Cart quantity is in kilograms.",
-    basePrice: 6000,
-    optionGroups: [],
-    tags: ["Halal"],
-    featuredRank: 13,
-  },
-  {
-    id: "suya-spice",
-    category: "other",
-    name: "Suya Spice",
-    summary: "Suya spice blend, sold per kilogram.",
-    unitNote: "Cart quantity is in kilograms.",
-    basePrice: 20000,
-    optionGroups: [],
-    tags: ["Halal"],
-    featuredRank: 14,
   },
   {
     id: "beef-floss",
     category: "other",
     name: "Beef Floss",
-    summary: "Beef floss packed in clear tubs at the Kaduna store.",
+    summary: "Sold per kilogram.",
     unitNote: "Cart quantity is in kilograms.",
-    image: {
-      src: "/images/beef-floss-stack-store.jpg",
-      alt: "Stack of Beef Floss containers in the Kilishi Express Kaduna store",
-      width: 810,
-      height: 1080,
-    },
+    image: studio.beefFloss,
     basePrice: 40000,
     optionGroups: [],
-    tags: ["Best Seller", "Halal"],
     featuredRank: 11,
   },
   {
     id: "chicken-floss",
     category: "other",
     name: "Chicken Floss",
-    summary: "Chicken floss packed in clear tubs, sold per kilogram.",
+    summary: "Sold per kilogram.",
     unitNote: "Cart quantity is in kilograms.",
-    image: {
-      src: "/images/chicken-floss-stack.jpg",
-      alt: "Stack of Chicken Floss containers held in the store",
-      width: 810,
-      height: 1080,
-    },
+    image: studio.chickenFloss,
     basePrice: 50000,
     optionGroups: [],
-    tags: ["Halal"],
     featuredRank: 12,
+  },
+  {
+    id: "kuli-kuli",
+    category: "other",
+    name: "Kuli Kuli",
+    summary: "Sold per kilogram.",
+    unitNote: "Cart quantity is in kilograms.",
+    image: studio.craftPile,
+    basePrice: 6000,
+    optionGroups: [],
+    featuredRank: 13,
+  },
+  {
+    id: "suya-spice",
+    category: "other",
+    name: "Suya Spice",
+    summary: "Sold per kilogram.",
+    unitNote: "Cart quantity is in kilograms.",
+    image: studio.craft,
+    basePrice: 20000,
+    optionGroups: [],
+    featuredRank: 14,
   },
 ];
 
 export function getProduct(id: string): Product | undefined {
   return products.find((product) => product.id === id);
+}
+
+export function productInFilter(product: Product, filter: FilterId): boolean {
+  if (filter === "all") return true;
+  if (filter === "wholesale") {
+    return product.category === "wholesale" || product.category === "bundles";
+  }
+  return product.category === filter;
 }
 
 export function defaultSelections(product: Product): Record<string, string> {
@@ -495,15 +416,13 @@ export function productMatchesQuery(product: Product, query: string): boolean {
     product.summary,
     product.ingredients ?? "",
     product.category,
-    ...product.tags,
   ]
     .join(" ")
     .toLowerCase();
   return haystack.includes(query.trim().toLowerCase());
 }
 
-export const bestSellerIds = [
-  "spicy-regular",
-  "honey-regular",
-  "tigernut-regular",
+export const emptyBagQuickAdds = [
+  { productId: "spicy-regular", size: "250g", label: "Spicy Beef Kilishi 250g" },
+  { productId: "honey-regular", size: "250g", label: "Honey Beef Kilishi 250g" },
 ] as const;

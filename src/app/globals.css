@@ -1,29 +1,30 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #f7faf8;
-  --surface: #ffffff;
-  --surface-alt: #edf3ee;
-  --text: #111914;
-  --text-muted: #46544b;
-  --line: #d4dfd7;
+  --bg: #ffffff;
+  --surface: #f2f5f3;
+  --surface-dark: #111714;
+  --text: #111714;
+  --text-muted: #4b5852;
+  --text-on-dark: #f7faf8;
+  --text-on-dark-muted: #b6c2bc;
+  --line: #dde5e0;
   --accent: #14532d;
-  --accent-hover: #0e3d21;
-  --accent-soft: #e5f1e9;
+  --accent-hover: #0f3f22;
   --danger: #b91c1c;
-  --card-line: #e2e8e4;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
-  --color-surface-alt: var(--surface-alt);
+  --color-surface-dark: var(--surface-dark);
   --color-ink: var(--text);
   --color-muted: var(--text-muted);
+  --color-on-dark: var(--text-on-dark);
+  --color-on-dark-muted: var(--text-on-dark-muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
-  --color-accent-soft: var(--accent-soft);
   --color-danger: var(--danger);
   --font-display: var(--font-newsreader), "Times New Roman", serif;
   --font-sans: var(--font-ibm-plex), "IBM Plex Sans", sans-serif;
@@ -31,7 +32,7 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
+  scroll-padding-top: 5.5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -57,7 +58,7 @@ body {
 }
 
 ::selection {
-  background: var(--accent-soft);
+  background: var(--surface);
   color: var(--text);
 }
 
@@ -70,17 +71,14 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  text-wrap: balance;
   font-weight: 500;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  text-wrap: balance;
 }
 
 p {
   text-wrap: pretty;
-}
-
-.measure {
-  max-width: 65ch;
 }
 
 .tabular-nums {
@@ -102,7 +100,7 @@ select {
   left: 12px;
   top: -48px;
   z-index: 80;
-  background: var(--surface);
+  background: var(--bg);
   color: var(--text);
   padding: 10px 14px;
   min-height: 44px;
