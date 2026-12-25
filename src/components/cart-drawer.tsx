@@ -15,6 +15,14 @@ import {
   type PickupPayment,
 } from "@/lib/order";
 import { useCart } from "@/components/cart-context";
+import {
+  bestSellerIds,
+  defaultSelections,
+  describeSelections,
+  getProduct,
+  lineId,
+  resolvePrice,
+} from "@/lib/catalog";
 
 type FieldErrors = Partial<
   Record<"fullName" | "phone" | "address" | "cityState" | "country", string>
@@ -169,7 +177,7 @@ export function CartDrawer() {
           >
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <h2 id={titleId} className="text-2xl text-ink">
-                Your order
+                Your bag
               </h2>
               <button
                 ref={closeRef}
@@ -184,9 +192,7 @@ export function CartDrawer() {
 
             <div className="flex-1 overflow-y-auto px-4 py-4">
               {items.length === 0 ? (
-                <p className="text-muted">
-                  Your cart is empty. Add packs from the shop to start an order.
-                </p>
+                <EmptyBag />
               ) : (
                 <ul className="divide-y divide-line">
                   {items.map((item) => (
@@ -428,7 +434,7 @@ export function CartDrawer() {
                   onClick={sendWhatsApp}
                   className="inline-flex min-h-12 w-full items-center justify-center bg-accent px-4 text-white hover:bg-accent-hover"
                 >
-                  Send order on WhatsApp
+                  Complete Order on WhatsApp
                 </button>
                 <button
                   type="button"
@@ -448,6 +454,54 @@ export function CartDrawer() {
         </div>
       ) : null}
     </AnimatePresence>
+  );
+}
+
+function EmptyBag() {
+  const { addItem } = useCart();
+
+  return (
+    <div>
+      <p className="text-muted">
+        Your bag is empty. Add a best seller to start an order.
+      </p>
+      <ul className="mt-4 divide-y divide-line border-y border-line">
+        {bestSellerIds.map((id) => {
+          const product = getProduct(id);
+          if (!product) return null;
+          const selections = defaultSelections(product);
+          const price = resolvePrice(product, selections);
+          return (
+            <li key={product.id} className="flex items-center justify-between gap-3 py-3">
+              <div>
+                <p className="text-ink">{product.name}</p>
+                <p className="tabular-nums text-sm text-muted">
+                  {formatNaira(price)}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="inline-flex min-h-11 items-center justify-center bg-accent px-3 text-sm text-white"
+                onClick={() =>
+                  addItem({
+                    lineId: lineId(product.id, selections),
+                    productId: product.id,
+                    name: product.name,
+                    imageSrc: product.image?.src,
+                    imageAlt: product.image?.alt,
+                    variantLabel: describeSelections(product, selections),
+                    unitPrice: price,
+                    quantityUnit: "pack",
+                  })
+                }
+              >
+                Add
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 

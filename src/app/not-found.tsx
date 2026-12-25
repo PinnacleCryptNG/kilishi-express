@@ -3,9 +3,9 @@ import Link from "next/link";
 export default function NotFound() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-      <h1 className="text-4xl text-ink">This page is not on the menu</h1>
+      <h1 className="text-4xl text-ink">This page is not in the shop</h1>
       <p className="measure mt-4 text-muted">
-        The link may be old, or the page may have moved. Return to the shop to
+        The link may be old, or the page may have moved. Return to the store to
         order kilishi, floss, and wholesale packs.
       </p>
       <Link

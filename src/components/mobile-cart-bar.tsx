@@ -18,7 +18,7 @@ export function MobileCartBar() {
         <span className="tabular-nums">
           {itemCount} {itemCount === 1 ? "item" : "items"}, {formatNaira(subtotal)}
         </span>
-        <span>Review order</span>
+        <span>View bag</span>
       </button>
     </div>
   );
