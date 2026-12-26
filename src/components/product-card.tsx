@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
 import {
   defaultSelections,
   describeSelections,
@@ -14,16 +13,30 @@ import {
 import { formatNaira } from "@/lib/format";
 import { useCart } from "@/components/cart-context";
 import { useStorefront } from "@/components/storefront-context";
-import { OptionPills } from "@/components/option-pills";
+import { VariantSelector } from "@/components/variant-selector";
+import { AddToCartButton } from "@/components/add-to-cart-button";
+
+function priceUnit(product: Product, selections: Record<string, string>) {
+  const sized = product.optionGroups.find(
+    (group) => group.id === "size" || group.id === "weight",
+  );
+  if (sized) {
+    const choice = sized.choices.find((item) => item.id === selections[sized.id]);
+    return choice ? `· ${choice.label}` : "";
+  }
+  if (product.category === "other") return "/ kg";
+  if (product.id === "unbranded-dozen") return "/ dozen";
+  return "";
+}
 
 export function ProductCard({ product }: { product: Product }) {
   const { addItem } = useCart();
   const { openQuickView } = useStorefront();
-  const reduceMotion = useReducedMotion();
   const [selections, setSelections] = useState(() => defaultSelections(product));
   const [added, setAdded] = useState(false);
   const price = resolvePrice(product, selections);
   const badge = productBadge(product);
+  const unit = priceUnit(product, selections);
 
   const addToCart = () => {
     addItem({
@@ -37,14 +50,11 @@ export function ProductCard({ product }: { product: Product }) {
       quantityUnit: product.category === "other" ? "kg" : "pack",
     });
     setAdded(true);
-    window.setTimeout(() => setAdded(false), 1200);
+    window.setTimeout(() => setAdded(false), 1300);
   };
 
   return (
-    <motion.article
-      className="flex h-full flex-col rounded-2xl border border-line bg-surface-card p-4 transition-all hover:shadow-md"
-      whileHover={reduceMotion ? undefined : { y: -4 }}
-    >
+    <article className="flex h-full flex-col rounded-2xl border border-line bg-surface-card p-4 transition-all duration-300 hover:-translate-y-1 hover:shadow-md">
       <button
         type="button"
         className="group relative block aspect-[4/5] overflow-hidden rounded-xl bg-photo"
@@ -56,7 +66,7 @@ export function ProductCard({ product }: { product: Product }) {
           alt={product.image.alt}
           width={product.image.width}
           height={product.image.height}
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           style={
             product.image.objectPosition
               ? { objectPosition: product.image.objectPosition }
@@ -76,18 +86,28 @@ export function ProductCard({ product }: { product: Product }) {
         <button
           type="button"
           onClick={() => openQuickView(product.id)}
-          className="mt-1 min-h-11 text-left font-display text-base font-semibold text-ink"
+          className="mt-1 line-clamp-2 text-left font-display text-[15px] font-semibold text-ink lg:truncate lg:text-[16px]"
         >
           {product.name}
         </button>
-        <p className="tabular-nums mt-1 text-lg font-bold text-ink">
-          {formatNaira(price)}
-          {product.category === "other" ? "/kg" : ""}
-        </p>
-        <p className="mt-1 text-xs text-accent">In stock · Fresh batch</p>
+
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <p className="min-w-0">
+            <span className="tabular-nums text-lg font-bold text-ink lg:text-xl">
+              {formatNaira(price)}
+            </span>
+            {unit ? (
+              <span className="ml-1 text-sm text-muted">{unit}</span>
+            ) : null}
+          </p>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent-soft px-2 py-1 text-[11px] font-semibold text-accent">
+            <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+            In stock
+          </span>
+        </div>
 
         <div className="mt-3">
-          <OptionPills
+          <VariantSelector
             groups={product.optionGroups}
             selections={selections}
             onChange={(groupId, choiceId) =>
@@ -97,16 +117,9 @@ export function ProductCard({ product }: { product: Product }) {
         </div>
 
         <div className="mt-auto pt-4">
-          <motion.button
-            type="button"
-            whileTap={reduceMotion ? undefined : { scale: 0.98 }}
-            onClick={addToCart}
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent py-3 font-semibold text-white hover:bg-accent-hover"
-          >
-            {added ? "Added ✓" : "Add to Cart"}
-          </motion.button>
+          <AddToCartButton added={added} onClick={addToCart} />
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 }
