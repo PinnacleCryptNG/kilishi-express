@@ -2,7 +2,7 @@
 
 import { formatNaira } from "@/lib/format";
 import type { OptionGroup } from "@/lib/catalog";
-import { FlameIcon } from "@/components/BrandIcons";
+import { FlameIcon } from "@/components/icons";
 
 export function VariantSelector({
   groups,

@@ -16,6 +16,26 @@ export type CheckoutDetails = {
   country: string;
 };
 
+export type OrderRequest = {
+  requestId: string;
+  name: string;
+  phone: string;
+  fulfilment: Fulfillment;
+  payment: PickupPayment;
+  note: string;
+  address: string;
+  cityState: string;
+  country: string;
+  expectedTotal: number;
+  items: { variantId: string; quantity: number }[];
+};
+
+export type PlacedOrder =
+  | { ok: true; ref: string; path: string }
+  | { ok: false; reason: "offline" | "price_changed" | "too_many" | "invalid" }
+  | { ok: false; reason: "sold_out"; name: string; left: number };
+
+/** Only for orders that could not be saved; saved ones get theirs from the database. */
 export function createOrderRef(): string {
   const n = Math.floor(1000 + Math.random() * 9000);
   return `KXP-${n}`;
@@ -33,9 +53,11 @@ export function buildOrderSummary(
   orderRef: string,
   items: CartItem[],
   details: CheckoutDetails,
+  invoiceUrl?: string,
 ): string {
   const lines = [
     `Kilishi Express order ${orderRef}`,
+    ...(invoiceUrl ? [`Invoice: ${invoiceUrl}`] : []),
     "",
     "Items:",
     ...items.map((item) => {
@@ -50,8 +72,8 @@ export function buildOrderSummary(
     `Subtotal: ${formatNaira(cartSubtotal(items))}`,
     "",
     details.fulfillment === "pickup"
-      ? "Fulfillment: Store Pickup (Kaduna)"
-      : "Fulfillment: Delivery (Nigeria and worldwide)",
+      ? "Pickup in Kaduna"
+      : "Delivery",
   ];
 
   if (details.fulfillment === "pickup") {

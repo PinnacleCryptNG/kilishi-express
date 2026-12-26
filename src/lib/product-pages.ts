@@ -1,0 +1,223 @@
+import type { FlavourId } from "@/lib/flavours";
+
+export type ProductPage = {
+  slug: string;
+  productId: string;
+  heading: string;
+  /** Set huge behind the pack. */
+  word: string;
+  /** Percent of the screen width per line of type, so any word fills the width. */
+  wordSize: number;
+  intro: string;
+  /** What Google shows. */
+  title: string;
+  description: string;
+  /** Large type under the pack: the printed ingredients, or how to eat it. */
+  big: { title: string; text: string; note: string };
+  photo?: { src: string; alt: string; width: number; height: number };
+  questions: { ask: string; answer: string }[];
+  bulk?: FlavourId;
+};
+
+const store = {
+  ask: "How should I store it?",
+  answer: "Keep it in a cool, dry place out of direct sunlight.",
+};
+const hasNut = {
+  ask: "Does it contain nuts?",
+  answer: "Yes, nut is one of the ingredients. If you have an allergy, please don’t order this one.",
+};
+const askUs = {
+  ask: "What if I have an allergy?",
+  answer:
+    "Message us on WhatsApp before you order and we’ll go through the ingredients with you. Some of what we make contains nuts.",
+};
+const onTheLabel = "That’s everything in it, as printed on the pack.";
+
+/** One page per thing on the shelf. Bulk sizes live on their flavour's page. */
+export const productPages: ProductPage[] = [
+  {
+    slug: "spicy-kilishi",
+    productId: "spicy-regular",
+    heading: "Spicy kilishi",
+    word: "Spicy",
+    wordSize: 34,
+    intro: "Our house kilishi. Thin beef, coated in spice and roasted. Take it hot, or extra hot if you mean it.",
+    title: "Spicy kilishi from Kaduna, hot or extra hot",
+    description:
+      "Order spicy beef kilishi from Kaduna in 100g, 250g and 500g packs, or by the kilo. Hot or extra hot, halal-certified, delivered across Nigeria and worldwide.",
+    big: { title: "What goes in", text: "Beef, water, sugar, nut, salt and all spices.", note: onTheLabel },
+    photo: {
+      src: "/images/spicy-pouches-sunlight.jpg",
+      alt: "Hands holding up four packs of Kilishi Express spicy beef jerky against the sky",
+      width: 1080,
+      height: 808,
+    },
+    questions: [hasNut, store],
+    bulk: "spicy",
+  },
+  {
+    slug: "honey-kilishi",
+    productId: "honey-regular",
+    heading: "Honey kilishi",
+    word: "Honey",
+    wordSize: 30,
+    intro: "Sweet first, then the spice catches up. Thin roasted beef, finished with honey.",
+    title: "Honey kilishi from Kaduna",
+    description:
+      "Order honey beef kilishi from Kaduna in 100g, 250g and 500g packs, or by the kilo. Halal-certified, delivered across Nigeria and worldwide.",
+    big: { title: "What goes in", text: "Beef, water, sugar, nut, honey, salt and all spices.", note: onTheLabel },
+    photo: {
+      src: "/images/honey-box-and-kilishi-closeup.jpg",
+      alt: "Sheets of honey kilishi piled beside two Kilishi Express honey beef jerky boxes",
+      width: 810,
+      height: 1080,
+    },
+    questions: [hasNut, store],
+    bulk: "honey",
+  },
+  {
+    slug: "tiger-nut-kilishi",
+    productId: "tigernut-regular",
+    heading: "Tiger nut kilishi",
+    word: "Tiger nut",
+    wordSize: 22,
+    intro: "Thin roasted beef with tiger nut and date palm, the two things that go into a good cup of kunun aya.",
+    title: "Tiger nut kilishi from Kaduna",
+    description:
+      "Order tiger nut beef kilishi from Kaduna, made with date palm, in 100g, 250g and 500g packs or by the kilo. Halal-certified, delivered across Nigeria and worldwide.",
+    big: {
+      title: "What goes in",
+      text: "Beef, water, sugar, date palm, tiger nut, salt and all spices.",
+      note: onTheLabel,
+    },
+    photo: {
+      src: "/images/hero-kilishi-strip.jpg",
+      alt: "A hand holding up a sheet of kilishi with light showing through the gaps",
+      width: 810,
+      height: 1080,
+    },
+    questions: [
+      {
+        ask: "Is a tiger nut a nut?",
+        answer:
+          "No, it’s a small root vegetable. Our spicy and honey kilishi do contain nut though, so message us before you order if you have an allergy.",
+      },
+      store,
+    ],
+    bulk: "tigernut",
+  },
+  {
+    slug: "ram-and-mutton-kilishi",
+    productId: "ram-mutton",
+    heading: "Ram and mutton kilishi",
+    word: "Ram",
+    wordSize: 38,
+    intro: "The same idea as our beef kilishi, made with ram and mutton. Packed by weight, from half a kilo.",
+    title: "Ram and mutton kilishi from Kaduna",
+    description:
+      "Order ram and mutton kilishi from Kaduna in 500g, 1kg and 2kg packs. Halal-certified, delivered across Nigeria and worldwide.",
+    big: {
+      title: "Not beef this time",
+      text: "Ram and mutton, for the ones who always ask what else you have.",
+      note: "Half a kilo is the smallest pack, so there’s enough to pass round.",
+    },
+    questions: [askUs],
+  },
+  {
+    slug: "beef-floss",
+    productId: "beef-floss",
+    heading: "Beef floss",
+    word: "Floss",
+    wordSize: 34,
+    intro: "Beef worked into fine, dry threads. Sold by the kilo and packed in clear tubs.",
+    title: "Beef floss by the kilo",
+    description:
+      "Order beef floss (dambun nama) by the kilo from Kilishi Express in Kaduna. Halal-certified, delivered across Nigeria and worldwide.",
+    big: {
+      title: "Put it on",
+      text: "Rice, bread, noodles, yam or a clean spoon.",
+      note: "You may know it as dambun nama.",
+    },
+    photo: {
+      src: "/images/beef-floss-stack-store.jpg",
+      alt: "Eight clear tubs of beef floss stacked in the Kilishi Express shop",
+      width: 810,
+      height: 1080,
+    },
+    questions: [askUs],
+  },
+  {
+    slug: "chicken-floss",
+    productId: "chicken-floss",
+    heading: "Chicken floss",
+    word: "Chicken",
+    wordSize: 24,
+    intro: "Chicken worked into light, fluffy threads. Sold by the kilo and packed in clear tubs.",
+    title: "Chicken floss by the kilo",
+    description:
+      "Order chicken floss (dambun kaza) by the kilo from Kilishi Express in Kaduna. Halal-certified, delivered across Nigeria and worldwide.",
+    big: {
+      title: "Put it in",
+      text: "Sandwiches, fried rice, lunch boxes and midnight.",
+      note: "You may know it as dambun kaza.",
+    },
+    photo: {
+      src: "/images/chicken-floss-stack.jpg",
+      alt: "A hand holding a tall stack of chicken floss tubs in the Kilishi Express shop",
+      width: 810,
+      height: 1080,
+    },
+    questions: [askUs],
+  },
+  {
+    slug: "kuli-kuli",
+    productId: "kuli-kuli",
+    heading: "Kuli kuli",
+    word: "Kuli kuli",
+    wordSize: 23,
+    intro: "Crunchy groundnut sticks and rings. Sold by the kilo.",
+    title: "Kuli kuli by the kilo",
+    description:
+      "Order crunchy kuli kuli by the kilo from Kilishi Express in Kaduna. Halal-certified, delivered across Nigeria and worldwide.",
+    big: {
+      title: "Good with",
+      text: "Garri, cold water and nowhere to be.",
+      note: "Or straight from the bowl.",
+    },
+    questions: [
+      {
+        ask: "Does it contain nuts?",
+        answer: "Yes, kuli kuli is made from groundnuts. If you have an allergy, please don’t order this one.",
+      },
+    ],
+  },
+  {
+    slug: "suya-spice",
+    productId: "suya-spice",
+    heading: "Suya spice",
+    word: "Suya",
+    wordSize: 36,
+    intro: "Ground spice for suya at home. Sold by the kilo.",
+    title: "Suya spice by the kilo",
+    description:
+      "Order ground suya spice by the kilo from Kilishi Express in Kaduna. Halal-certified, delivered across Nigeria and worldwide.",
+    big: {
+      title: "Shake it on",
+      text: "Beef, chicken, fish, chips or a boiled egg.",
+      note: "Rub it on before the fire, then add a little more after.",
+    },
+    questions: [askUs],
+  },
+];
+
+export const pageBySlug = (slug: string) => productPages.find((page) => page.slug === slug);
+
+/** Where a product can be read about and ordered. */
+export function productHref(productId: string): string {
+  const own = productPages.find((page) => page.productId === productId);
+  if (own) return `/shop/${own.slug}`;
+  const flavour = /^(spicy|honey|tigernut)-wholesale$/.exec(productId)?.[1];
+  const page = productPages.find((entry) => entry.bulk && entry.bulk === flavour);
+  return page ? `/shop/${page.slug}#bulk` : "/#wholesale";
+}

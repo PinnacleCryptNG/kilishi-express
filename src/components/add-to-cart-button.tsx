@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { CheckIcon } from "@/components/BrandIcons";
+import { CheckIcon } from "@/components/icons";
 
 export function AddToCartButton({
   added,

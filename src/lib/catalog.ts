@@ -39,7 +39,20 @@ export type Product = {
   optionGroups: OptionGroup[];
   tags: ProductTag[];
   featuredRank: number;
+  /** Line ids the shop has run out of. */
+  soldOut?: string[];
+  /** A photo uploaded from the dashboard, used instead of the built-in one. */
+  photo?: string;
 };
+
+/** What the shop can change from the dashboard. */
+export type LiveCatalogue = {
+  prices: { productId: string; choiceId: string; price: number }[];
+  soldOut: string[];
+  photos: Record<string, string>;
+};
+
+export const emptyLive: LiveCatalogue = { prices: [], soldOut: [], photos: {} };
 
 export type FilterId =
   | "all"
@@ -52,25 +65,10 @@ export type FilterId =
 
 export const shopFilters: { id: FilterId; label: string }[] = [
   { id: "all", label: "All" },
-  { id: "regular", label: "Regular Kilishi" },
-  { id: "wholesale", label: "Wholesale" },
-  { id: "bundles", label: "10-in-1 & Unbranded" },
+  { id: "regular", label: "Beef Kilishi" },
   { id: "ram", label: "Ram & Mutton" },
   { id: "floss", label: "Meat Floss" },
   { id: "pantry", label: "Kuli Kuli & Spice" },
-];
-
-export const categoryCards: {
-  id: FilterId;
-  title: string;
-  subtitle: string;
-}[] = [
-  { id: "regular", title: "Regular Kilishi", subtitle: "100g, 250g & 500g" },
-  { id: "wholesale", title: "Wholesale (1–5kg)", subtitle: "Bulk flavour packs" },
-  { id: "bundles", title: "10-in-1 & Unbranded", subtitle: "Reseller bundles" },
-  { id: "ram", title: "Ram & Mutton", subtitle: "500g, 1kg & 2kg" },
-  { id: "floss", title: "Meat Floss", subtitle: "Beef & Chicken" },
-  { id: "pantry", title: "Kuli Kuli & Spice", subtitle: "Pantry essentials" },
 ];
 
 const studio = {
@@ -122,11 +120,29 @@ const studio = {
     width: 1024,
     height: 1024,
   },
-  kulikuliSpice: {
-    src: "/images/studio/product-kulikuli-spice.jpg",
-    alt: "Kuli kuli and suya spice with dried peppers",
-    width: 1024,
-    height: 1024,
+  kuliKuli: {
+    src: "/images/studio/product-kuli-kuli.jpg",
+    alt: "Glass bowl of kuli kuli",
+    width: 600,
+    height: 600,
+  },
+  suyaSpice: {
+    src: "/images/studio/product-suya-spice.jpg",
+    alt: "Bowl of ground suya spice with dried peppers",
+    width: 500,
+    height: 500,
+  },
+  honeyShelf: {
+    src: "/images/honey-pouches-shelf.jpg",
+    alt: "Honey kilishi pouches on the shop shelf",
+    width: 810,
+    height: 1080,
+  },
+  unbranded: {
+    src: "/images/wholesale-unbranded-dark-6pack.jpg",
+    alt: "Clear bag of unbranded gold kilishi packs",
+    width: 810,
+    height: 1080,
   },
 } as const satisfies Record<string, ProductImage>;
 
@@ -148,7 +164,7 @@ export const products: Product[] = [
   {
     id: "spicy-regular",
     category: "regular",
-    name: "Spicy Flavor Kilishi",
+    name: "Spicy Kilishi",
     summary: "House spicy kilishi. Choose Hot or Extra Hot.",
     ingredients: spicyIngredients,
     image: studio.spicy,
@@ -170,7 +186,7 @@ export const products: Product[] = [
   {
     id: "honey-regular",
     category: "regular",
-    name: "Honey Flavor Kilishi",
+    name: "Honey Kilishi",
     summary: "Kilishi finished with honey.",
     ingredients: honeyIngredients,
     image: studio.honey,
@@ -191,7 +207,7 @@ export const products: Product[] = [
   {
     id: "tigernut-regular",
     category: "regular",
-    name: "Tiger-nut Flavor Kilishi",
+    name: "Tiger Nut Kilishi",
     summary: "Kilishi with date palm and tiger nut.",
     ingredients: tigernutIngredients,
     image: studio.tigernut,
@@ -295,7 +311,7 @@ export const products: Product[] = [
     category: "bundles",
     name: "Wholesale 10-in-1 Other Flavours",
     summary: "Ten-pack bundle. Choose Honey or Tiger-nut.",
-    image: studio.tenInOne,
+    image: studio.honeyShelf,
     basePrice: 18000,
     optionGroups: [
       {
@@ -316,7 +332,7 @@ export const products: Product[] = [
     name: "100g Unbranded Dozen",
     summary: "Twelve 100g unbranded packs.",
     unitNote: "Price is for one dozen.",
-    image: studio.tenInOne,
+    image: studio.unbranded,
     basePrice: 27500,
     optionGroups: [],
     tags: ["Bulk"],
@@ -325,7 +341,7 @@ export const products: Product[] = [
   {
     id: "ram-mutton",
     category: "ram",
-    name: "Ram / Mutton Kilishi",
+    name: "Ram and Mutton Kilishi",
     summary: "Ram and mutton kilishi, packed by weight.",
     image: studio.ramMutton,
     optionGroups: [
@@ -372,7 +388,7 @@ export const products: Product[] = [
     name: "Kuli Kuli",
     summary: "Sold per kilogram.",
     unitNote: "Cart quantity is in kilograms.",
-    image: studio.kulikuliSpice,
+    image: studio.kuliKuli,
     basePrice: 6000,
     optionGroups: [],
     tags: ["Halal"],
@@ -384,13 +400,36 @@ export const products: Product[] = [
     name: "Suya Spice",
     summary: "Sold per kilogram.",
     unitNote: "Cart quantity is in kilograms.",
-    image: studio.kulikuliSpice,
+    image: studio.suyaSpice,
     basePrice: 20000,
     optionGroups: [],
     tags: ["Halal"],
     featuredRank: 14,
   },
 ];
+
+export function mergeCatalogue(live: LiveCatalogue): Product[] {
+  const priceOf = new Map(live.prices.map((row) => [`${row.productId}|${row.choiceId}`, row.price]));
+  return products.map((product) => {
+    const photo = live.photos[product.id];
+    return {
+      ...product,
+      photo,
+      image: photo ? { ...product.image, src: photo } : product.image,
+      basePrice:
+        product.basePrice == null ? undefined : (priceOf.get(`${product.id}|`) ?? product.basePrice),
+      optionGroups: product.optionGroups.map((group) => ({
+        ...group,
+        choices: group.choices.map((choice) =>
+          choice.price == null
+            ? choice
+            : { ...choice, price: priceOf.get(`${product.id}|${choice.id}`) ?? choice.price },
+        ),
+      })),
+      soldOut: live.soldOut.filter((id) => id === product.id || id.startsWith(`${product.id}|`)),
+    };
+  });
+}
 
 export function getProduct(id: string): Product | undefined {
   return products.find((product) => product.id === id);
@@ -414,8 +453,8 @@ export function productBadge(product: Product): ProductTag {
 }
 
 export function filterHeading(filter: FilterId): string {
-  if (filter === "all") return "Shop kilishi";
-  return shopFilters.find((item) => item.id === filter)?.label ?? "Shop kilishi";
+  if (filter === "all") return "Pick your pack";
+  return shopFilters.find((item) => item.id === filter)?.label ?? "Pick your pack";
 }
 
 export function defaultSelections(product: Product): Record<string, string> {
@@ -456,6 +495,11 @@ export function lineId(
     .sort()
     .map((key) => `${key}=${selections[key]}`);
   return [productId, ...parts].join("|");
+}
+
+/** The reverse of lineId. */
+export function selectionsFrom(id: string): Record<string, string> {
+  return Object.fromEntries(id.split("|").slice(1).map((part) => part.split("=")));
 }
 
 export function hasPackChoices(product: Product): boolean {

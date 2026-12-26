@@ -1,25 +1,27 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { X } from "lucide-react";
 import { brand } from "@/lib/brand";
 import { BrandLogo } from "@/components/brand-logo";
+import { Tear } from "@/components/tear";
 import {
+  CloseIcon,
   EmailIcon,
   InstagramIcon,
   PhoneIcon,
   TikTokIcon,
   WhatsAppIcon,
-} from "@/components/BrandIcons";
+} from "@/components/icons";
 import { useStorefront } from "@/components/storefront-context";
 
 const links = [
   { label: "Shop", action: "shop" as const },
   { label: "Wholesale", href: "/#wholesale" },
-  { label: "Our Story", href: "/#story" },
-  { label: "Contact", href: "/#contact" },
+  { label: "Our kilishi", href: "/#story" },
+  { label: "Visit us", href: "/#contact" },
 ];
 
 const contacts = [
@@ -74,7 +76,7 @@ export function MobileNav({
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            className="absolute inset-y-0 left-0 flex h-dvh w-full max-w-sm flex-col bg-bg pb-[env(safe-area-inset-bottom)]"
+            className="absolute inset-y-0 left-0 flex h-dvh w-full max-w-md flex-col overflow-x-hidden overflow-y-auto overscroll-contain bg-sheet text-on-sheet pb-[env(safe-area-inset-bottom)]"
             initial={reduceMotion ? { opacity: 0 } : { x: "-100%" }}
             animate={{ opacity: 1, x: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { x: "-100%" }}
@@ -84,8 +86,8 @@ export function MobileNav({
                 : { type: "spring", stiffness: 380, damping: 36 }
             }
           >
-            <div className="flex items-center justify-between px-4 py-3">
-              <BrandLogo variant="light" />
+            <div className="sticky top-0 z-10 flex h-[4.5rem] shrink-0 items-center justify-between bg-bg px-4 text-ink">
+              <BrandLogo />
               <button
                 ref={closeRef}
                 type="button"
@@ -93,18 +95,29 @@ export function MobileNav({
                 className="inline-flex h-11 w-11 items-center justify-center rounded-xl"
                 aria-label="Close menu"
               >
-                <X className="h-5 w-5" aria-hidden="true" />
+                <CloseIcon className="h-6 w-6" aria-hidden="true" />
               </button>
+              <div className="absolute inset-x-0 top-full">
+                <Tear side="top" seed={11} fibre={false} className="text-bg" />
+              </div>
             </div>
 
-            <nav className="flex-1 overflow-y-auto px-4 py-4" aria-label="Mobile">
+            <Image
+              src="/images/cutout/honey.webp"
+              alt=""
+              width={586}
+              height={902}
+              sizes="220px"
+              className="absolute top-[16rem] -right-8 h-[19rem] w-auto rotate-12 [@media(max-height:36rem)]:top-24 [@media(max-height:36rem)]:h-[15rem]"
+            />
+            <nav className="relative flex-1 px-5 pt-14 pb-4" aria-label="Mobile">
               <ul className="space-y-1">
                 {links.map((link) => (
                   <li key={link.label}>
                     {link.href ? (
                       <Link
                         href={link.href}
-                        className="flex min-h-12 items-center font-display text-2xl font-semibold text-ink"
+                        className="flex min-h-14 items-center font-display text-[2.6rem] leading-none"
                         onClick={onClose}
                       >
                         {link.label}
@@ -112,7 +125,7 @@ export function MobileNav({
                     ) : (
                       <button
                         type="button"
-                        className="flex min-h-12 w-full items-center text-left font-display text-2xl font-semibold text-ink"
+                        className="flex min-h-14 w-full items-center text-left font-display text-[2.6rem] leading-none"
                         onClick={() => {
                           browseCollection("all");
                           onClose();
@@ -126,19 +139,19 @@ export function MobileNav({
               </ul>
             </nav>
 
-            <div className="border-t border-line px-4 py-4">
+            <div className="relative px-5 pb-5 text-lg">
               <ul className="space-y-1">
                 {contacts.map((item) => (
-                  <li key={item.value}>
+                  <li key={item.href}>
                     <a
                       href={item.href}
                       aria-label={item.label}
                       target={item.external ? "_blank" : undefined}
                       rel={item.external ? "noreferrer" : undefined}
-                      className="flex min-h-11 items-center gap-3 text-ink"
+                      className="flex min-h-11 items-center gap-3"
                       onClick={onClose}
                     >
-                      <item.icon className="h-5 w-5 text-muted" />
+                      <item.icon className="h-5 w-5" />
                       <span>{item.value}</span>
                     </a>
                   </li>

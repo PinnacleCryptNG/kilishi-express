@@ -1,0 +1,177 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { before, test } from "node:test";
+import { callLocal, localPeople, openLocalDb } from "../src/lib/server/local-db.ts";
+
+/* eslint-disable @typescript-eslint/no-explicit-any */
+let db: Awaited<ReturnType<typeof openLocalDb>>;
+const shop = (name: string, args: object = {}): Promise<any> => callLocal(db, { role: "service_role" }, name, args);
+const as = (who: "owner" | "staff") => (name: string, args: object = {}): Promise<any> =>
+  callLocal(db, { role: "authenticated", userId: localPeople[who].id }, name, args);
+const owner = as("owner");
+const staff = as("staff");
+
+const order = (over: object = {}) => ({
+  requestId: randomUUID(), name: "Ada Test", phone: "0803 000 " + Math.floor(1000 + Math.random() * 9000),
+  fulfilment: "pickup", payment: "pay-at-pickup", expectedTotal: 11000,
+  items: [{ variantId: "spicy-regular|heat=hot|size=250g", quantity: 1 }, { variantId: "honey-regular|size=250g", quantity: 1 }],
+  ...over,
+});
+const place = async (over: object = {}) => {
+  const made = await shop("shop_create_order", order(over));
+  assert.equal(made.error, undefined, made.error);
+  const id = (await db.query<{ id: string }>("select id from orders where token = $1", [made.token])).rows[0].id;
+  return { ...made, id };
+};
+
+before(async () => { db = await openLocalDb(); });
+
+test("prices come from the database, not the browser", async () => {
+  const made = await place();
+  assert.equal(made.total, 11000);
+  assert.match(made.ref, /^KXP-[2-9A-Y]{6}$/);
+  assert.match(made.token, /^[0-9a-f]{32}$/);
+  assert.equal((await shop("shop_create_order", order({ expectedTotal: 1 }))).error, "price_changed");
+});
+
+test("a double tap makes one order", async () => {
+  const same = order();
+  const a = await shop("shop_create_order", same);
+  const b = await shop("shop_create_order", same);
+  assert.equal(a.token, b.token);
+});
+
+test("bad orders are refused", async () => {
+  for (const over of [
+    { name: "" }, { phone: "123" }, { items: [] }, { fulfilment: "drone" },
+    { fulfilment: "delivery", address: "" }, { items: [{ variantId: "nope", quantity: 1 }] },
+    { items: [{ variantId: "suya-spice", quantity: -2 }] }, { items: [{ variantId: "suya-spice", quantity: 0 }] },
+  ]) assert.equal((await shop("shop_create_order", order(over))).error, "invalid", JSON.stringify(over));
+});
+
+test("one phone number cannot flood the shop", async () => {
+  const phone = "08099998888";
+  for (let i = 0; i < 8; i++) await place({ phone });
+  assert.equal((await shop("shop_create_order", order({ phone }))).error, "too_many");
+});
+
+test("the invoice hides the phone number and needs the exact link", async () => {
+  const made = await place();
+  const invoice = await shop("shop_invoice", { token: made.token });
+  assert.equal(invoice.ref, made.ref);
+  assert.ok(!("phone" in invoice));
+  assert.equal(await shop("shop_invoice", { token: made.ref }), null);
+  assert.equal(await shop("shop_invoice", {}), null);
+});
+
+test("visitors and strangers reach nothing", async () => {
+  const tables = ["orders", "order_items", "staff", "prices", "products", "variants", "activity"];
+  for (const role of ["anon", "authenticated"]) {
+    for (const table of tables) {
+      await assert.rejects(db.transaction(async (tx) => { await tx.exec(`set local role ${role}`); await tx.query(`select * from public.${table}`); }), /permission denied/);
+    }
+    for (const name of ["shop_create_order", "shop_invoice", "shop_catalogue"]) {
+      await assert.rejects(db.transaction(async (tx) => { await tx.exec(`set local role ${role}`); await tx.query(`select public.${name}('{}'::jsonb)`); }), /permission denied/);
+    }
+  }
+  const stranger = { role: "authenticated", userId: randomUUID() } as const;
+  assert.equal(await callLocal(db, stranger, "staff_me", {}), null);
+  const names = (await db.query<{ proname: string }>("select proname from pg_proc where proname like 'staff\\_%'")).rows.map((r) => r.proname);
+  assert.ok(names.length >= 10);
+  for (const name of names.filter((n) => n !== "staff_me")) {
+    await assert.rejects(callLocal(db, stranger, name, {}), /not_allowed/, name);
+    await assert.rejects(db.transaction(async (tx) => { await tx.exec("set local role anon"); await tx.query(`select public.${name}('{}'::jsonb)`); }), /permission denied/, name);
+  }
+  await assert.rejects(db.transaction(async (tx) => { await tx.exec("set local role authenticated"); await tx.query("select private.make_owner('a','b')"); }), /permission denied/);
+});
+
+test("staff cannot see sales, change prices or manage people", async () => {
+  for (const [name, args] of [
+    ["staff_sales", {}], ["staff_people", {}], ["staff_set_price", { productId: "suya-spice", choiceId: "", price: 5 }],
+    ["staff_set_photo", { productId: "suya-spice", photo: "x" }], ["staff_save_person", { userId: localPeople.staff.id, role: "manager" }],
+  ] as const) await assert.rejects(staff(name, args), /not_allowed/, name);
+  assert.ok((await staff("staff_orders")).orders.length > 0);
+});
+
+test("removed people lose access at once; nobody can remove or make an owner", async () => {
+  const person = { userId: localPeople.staff.id, email: localPeople.staff.email, name: "Test staff", role: "staff" };
+  await owner("staff_save_person", { ...person, active: false });
+  await assert.rejects(staff("staff_orders"), /not_allowed/);
+  assert.equal(await staff("staff_me"), null);
+  await owner("staff_save_person", { ...person, active: true });
+  assert.equal((await staff("staff_me")).role, "staff");
+  await assert.rejects(owner("staff_save_person", { ...person, role: "owner" }), /not_allowed/);
+  await assert.rejects(owner("staff_save_person", { ...person, userId: localPeople.owner.id }), /not_yourself/);
+});
+
+test("stock drops on confirm, returns on cancel, and blocks overselling", async () => {
+  const id = "beef-floss";
+  await staff("staff_set_stock", { id, stock: 3 });
+  const buy = { items: [{ variantId: id, quantity: 2 }], expectedTotal: 80000 };
+  const stock = async () => (await db.query<{ stock: number }>("select stock from variants where id = $1", [id])).rows[0].stock;
+  const a = await place(buy);
+  const b = await place(buy);
+  assert.equal(await stock(), 3);
+  await staff("staff_update_order", { id: a.id, change: "status", value: "confirmed" });
+  assert.equal(await stock(), 1);
+  await staff("staff_update_order", { id: a.id, change: "status", value: "ready" });
+  assert.equal(await stock(), 1);
+  await assert.rejects(staff("staff_update_order", { id: b.id, change: "status", value: "confirmed" }), /not_enough_stock:1:Beef Floss/);
+  const refused = await shop("shop_create_order", order(buy));
+  assert.deepEqual([refused.error, refused.left], ["sold_out", 1]);
+  await staff("staff_update_order", { id: a.id, change: "status", value: "cancelled" });
+  assert.equal(await stock(), 3);
+  await staff("staff_set_stock", { id, stock: 0 });
+  assert.deepEqual((await shop("shop_catalogue")).soldOut, [id]);
+  await staff("staff_set_stock", { id, stock: null });
+});
+
+test("delivery needs a fee before it can be paid, and paid totals are fixed", async () => {
+  const made = await place({ fulfilment: "delivery", address: "1 Test Street", cityState: "Lagos", country: "Nigeria" });
+  assert.equal(made.payment, "bank-transfer");
+  await assert.rejects(staff("staff_update_order", { id: made.id, change: "paid", value: true }), /fee_first/);
+  await staff("staff_update_order", { id: made.id, change: "fee", value: 3500 });
+  const paid = await staff("staff_update_order", { id: made.id, change: "paid", value: true });
+  assert.deepEqual([paid.total, paid.status, Boolean(paid.paidAt)], [14500, "confirmed", true]);
+  await assert.rejects(staff("staff_update_order", { id: made.id, change: "fee", value: 1 }), /already_paid/);
+  assert.equal((await shop("shop_invoice", { token: made.token })).total, 14500);
+  const sales = await owner("staff_sales", { days: 7 });
+  assert.deepEqual([sales.total, sales.orders, sales.days.length, sales.delivery], [14500, 1, 7, 3500]);
+  assert.ok(sales.products[0].variantId && sales.products[0].productId);
+});
+
+test("a new price reaches the shop but not old invoices", async () => {
+  const old = await place();
+  await owner("staff_set_price", { productId: "honey-regular", choiceId: "250g", price: 6500 });
+  assert.equal((await shop("shop_invoice", { token: old.token })).total, 11000);
+  assert.equal((await shop("shop_create_order", order())).error, "price_changed");
+  assert.equal((await place({ expectedTotal: 11500 })).total, 11500);
+  await assert.rejects(owner("staff_set_price", { productId: "honey-regular", choiceId: "250g", price: 0 }));
+});
+
+test("search finds an order by reference, name or phone", async () => {
+  const made = await place({ name: "Zainab Search", phone: "08031234567", expectedTotal: 11500 });
+  for (const search of [made.ref.toLowerCase(), "zainab", "0803 123", "+234 803".replace("+234 ", "0")]) {
+    const found = await staff("staff_orders", { search });
+    const row = found.orders.find((o: any) => o.ref === made.ref);
+    assert.ok(row, search);
+    assert.ok(row.items[0].variantId && row.items[0].quantity);
+  }
+});
+
+test("setup can run twice without losing anything", async () => {
+  const { readFileSync } = await import("node:fs");
+  await db.exec(readFileSync("supabase/schema.sql", "utf8") + readFileSync("supabase/seed.sql", "utf8"));
+  const price = await db.query<{ price: number }>("select price from prices where product_id = 'honey-regular' and choice_id = '250g'");
+  assert.equal(price.rows[0].price, 6500);
+});
+
+test("setup.sql is up to date and runs whole", async () => {
+  const { readFileSync } = await import("node:fs");
+  const setup = readFileSync("supabase/setup.sql", "utf8");
+  assert.ok(setup.includes(readFileSync("supabase/schema.sql", "utf8")), "run npm run setup-sql");
+  await db.exec("create schema storage; create table storage.buckets (id text primary key, name text, public boolean)");
+  await db.exec(setup);
+  const made = await db.query<{ said: string }>("select private.make_owner('nobody@kilishi.test', 'X') as said");
+  assert.match(made.rows[0].said, /No user with that email/);
+});

@@ -6,7 +6,7 @@ import {
   PhoneIcon,
   TikTokIcon,
   WhatsAppIcon,
-} from "@/components/BrandIcons";
+} from "@/components/icons";
 
 const links = [
   {

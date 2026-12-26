@@ -9,6 +9,9 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from "react";
+import { useCatalogue } from "@/components/catalogue-context";
+import { toCartItem } from "@/lib/cart-item";
+import { selectionsFrom } from "@/lib/catalog";
 import { CART_STORAGE_KEY } from "@/lib/brand";
 import type { CartItem } from "@/lib/cart-types";
 import { cartCount, cartSubtotal } from "@/lib/order";
@@ -98,7 +101,19 @@ function getReadyServerSnapshot() {
 }
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const items = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const stored = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const { getProduct } = useCatalogue();
+  // A saved cart can be days old, so names and prices always come from today's shop.
+  const items = useMemo(
+    () =>
+      stored.flatMap((item) => {
+        const product = getProduct(item.productId);
+        return product
+          ? [{ ...toCartItem(product, selectionsFrom(item.lineId)), quantity: item.quantity }]
+          : [];
+      }),
+    [stored, getProduct],
+  );
   const ready = useSyncExternalStore(
     subscribeReady,
     getReadySnapshot,

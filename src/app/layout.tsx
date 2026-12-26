@@ -1,35 +1,33 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans, Sora } from "next/font/google";
-import { AppChrome } from "@/components/app-chrome";
+import { Alegreya_Sans, Sansita } from "next/font/google";
+import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
-const sora = Sora({
+// Heavy and slanted, like the lettering of the Kilishi Express logo.
+const sansita = Sansita({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: "900",
+  style: "italic",
   display: "swap",
-  variable: "--font-sora",
+  variable: "--font-sansita",
 });
 
-const ibmPlexSans = IBM_Plex_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+// latin-ext carries the naira sign.
+const alegreya = Alegreya_Sans({
+  subsets: ["latin", "latin-ext"],
+  weight: ["500", "800"],
   display: "swap",
-  variable: "--font-ibm-plex",
+  variable: "--font-alegreya",
 });
-
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : process.env.VERCEL_URL
-      ? `https://${process.env.VERCEL_URL}`
-      : "http://localhost:3000");
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Kilishi Express | Kaduna kilishi, packed fresh to order",
+  title: {
+    default: "Kilishi Express | Kaduna kilishi, packed fresh to order",
+    template: "%s | Kilishi Express",
+  },
   description:
-    "Spiced beef, honey-glazed, tigernut, and mutton kilishi from Kaduna. Halal-certified and shipped across Nigeria and worldwide.",
+    "Order spicy, honey and tiger nut kilishi from Kaduna, plus ram, mutton, meat floss and suya spice. Halal-certified, delivered across Nigeria and worldwide.",
   applicationName: "Kilishi Express",
   icons: {
     icon: [
@@ -39,24 +37,17 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-icon.png", sizes: "180x180" }],
   },
   openGraph: {
-    title: "Kilishi Express",
-    description:
-      "Kaduna’s finest kilishi, packed fresh to order.",
-    images: [
-      {
-        url: "/images/studio/hero-editorial.jpg",
-        width: 1152,
-        height: 864,
-        alt: "Kilishi Express spicy, honey, and tigernut pouches with kilishi",
-      },
-    ],
+    siteName: "Kilishi Express",
+    title: "Kilishi Express | Kaduna kilishi, packed fresh to order",
+    description: "Spicy, honey and tiger nut kilishi from Kaduna. Delivered across Nigeria and worldwide.",
     locale: "en_NG",
     type: "website",
   },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0F6D3E",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
 };
@@ -65,10 +56,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${sora.variable} ${ibmPlexSans.variable} h-full antialiased`}
+      data-flavour="spicy"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+      className={`${sansita.variable} ${alegreya.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-bg font-sans text-ink">
-        <AppChrome>{children}</AppChrome>
+        {children}
       </body>
     </html>
   );

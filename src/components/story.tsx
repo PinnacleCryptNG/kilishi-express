@@ -1,41 +1,75 @@
+"use client";
+
 import Image from "next/image";
-import { brand } from "@/lib/brand";
-import { ScrollReveal } from "@/components/scroll-reveal";
+import { useEffect, useRef, useState } from "react";
+import { useStorefront } from "@/components/storefront-context";
+import { Tear } from "@/components/tear";
 
 export function Story() {
+  const { browseCollection } = useStorefront();
+  const sheet = useRef<HTMLButtonElement>(null);
+  const [torn, setTorn] = useState(false);
+
+  // Tears by itself the first time it is properly in view; after that it's theirs.
+  useEffect(() => {
+    if (!sheet.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setTorn(true);
+        observer.disconnect();
+      },
+      { threshold: 0.6 },
+    );
+    observer.observe(sheet.current);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section id="story" className="bg-bg py-16 lg:py-20">
-      <ScrollReveal className="mx-auto grid max-w-6xl items-center gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
-        <div data-reveal className="relative aspect-[3/4] overflow-hidden rounded-3xl bg-surface">
-          <Image
-            src="/images/studio/founder-portrait.jpg"
-            alt="Muhammad Kabir Adam, Founder and CEO of Kilishi Express"
-            width={864}
-            height={1152}
-            className="h-full w-full object-cover object-top"
-            sizes="(max-width: 1024px) 100vw, 28rem"
-          />
+    <section id="story" className="relative overflow-x-clip bg-brand text-white">
+      <Tear side="top" seed={31} className="text-field" />
+      <div className="mx-auto grid max-w-7xl items-center gap-x-12 px-4 pt-28 pb-24 sm:px-6 lg:grid-cols-[1fr_1fr] lg:pt-36 lg:pb-32">
+        <div className="relative">
+          <h2 className="text-6xl text-field sm:text-7xl lg:text-8xl">Tear a piece. Pass it on.</h2>
+          <p className="mt-6 max-w-lg text-xl sm:text-2xl">
+            Kilishi starts as beef, cut into sheets so thin you can see light
+            through the gaps. It’s dried, covered in spice and roasted.
+          </p>
+          <p className="mt-4 max-w-lg text-xl sm:text-2xl">
+            Then it goes round the room, everybody tears some, and the pack
+            finishes faster than you planned.
+          </p>
+          <button
+            type="button"
+            onClick={() => browseCollection("all")}
+            className="mt-8 min-h-14 rounded-xl bg-field px-7 text-xl font-extrabold text-ink hover:bg-white"
+          >
+            Get a pack
+          </button>
         </div>
-        <div data-reveal>
-          <h2 className="font-display text-3xl font-bold text-ink md:text-4xl">
-            Muhammad Kabir Adam
-          </h2>
-          <p className="mt-2 text-base font-medium text-muted">
-            Founder & CEO, Kilishi Express
-          </p>
-          <p className="mt-6 max-w-md text-muted">
-            Kilishi Express packs kilishi in Kaduna the way the city has always
-            made it: thin beef, a dry spice coat, and a careful roast. Every
-            labelled pack is Halal-certified.
-          </p>
-          <p className="mt-4 max-w-md text-muted">
-            Customers collect from the Jos Road shop, or we send pouches and
-            wholesale boxes across Nigeria and abroad. The same kitchen serves
-            both.
-          </p>
-          <p className="mt-6 text-sm text-ink">{brand.shortAddress}</p>
-        </div>
-      </ScrollReveal>
+
+        <button
+          ref={sheet}
+          type="button"
+          aria-pressed={torn}
+          aria-label={torn ? "Put the kilishi back together" : "Tear the kilishi"}
+          onClick={() => setTorn((now) => !now)}
+          className="sheet-meat"
+        >
+          {["top", "bottom"].map((half) => (
+            <Image
+              key={half}
+              src="/images/cutout/sheet.webp"
+              alt=""
+              width={642}
+              height={907}
+              sizes="(max-width: 1023px) 80vw, 520px"
+              className={`sheet-meat-${half}`}
+            />
+          ))}
+        </button>
+      </div>
+      <Tear side="bottom" seed={17} fibre={false} className="text-accent" />
     </section>
   );
 }
