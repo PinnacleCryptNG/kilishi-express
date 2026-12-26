@@ -25,14 +25,14 @@ export function CategoryGrid() {
   const { browseCollection } = useStorefront();
 
   return (
-    <section id="categories" className="bg-bg py-16">
+    <section id="categories" className="bg-bg py-14">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <ScrollReveal>
           <div data-reveal>
-            <h2 className="font-display text-3xl font-bold text-ink">Shop by Category</h2>
-            <p className="mt-2 text-muted">Find the pack size and flavour you want.</p>
+            <h2 className="font-display text-3xl font-bold text-ink">Shop by pack</h2>
+            <p className="mt-2 text-muted">Pick a size, flavour, or bulk box.</p>
           </div>
-          <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <div className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-3">
             {categoryCards.map((card) => {
               const Icon = icons[card.id as Exclude<FilterId, "all">];
               return (
@@ -41,12 +41,12 @@ export function CategoryGrid() {
                   type="button"
                   data-reveal
                   onClick={() => browseCollection(card.id)}
-                  className="flex h-full w-full flex-col rounded-2xl border border-line bg-surface-card p-5 text-left transition-all duration-300 hover:-translate-y-1 hover:border-accent hover:shadow-sm"
+                  className="flex h-full w-full flex-col rounded-2xl border border-line bg-surface-card p-4 text-left"
                 >
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-accent-soft text-accent">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-surface text-ink">
                     <Icon className="h-6 w-6" aria-hidden="true" />
                   </span>
-                  <span className="mt-4 font-display text-base font-semibold text-ink">
+                  <span className="mt-3 font-display text-base font-semibold text-ink">
                     {card.title}
                   </span>
                   <span className="mt-1 text-sm text-muted">{card.subtitle}</span>

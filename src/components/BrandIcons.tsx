@@ -25,7 +25,7 @@ export function BrandEmblem({ className }: { className?: string }) {
       aria-hidden="true"
       fill="none"
     >
-      <rect width="48" height="48" rx="12" fill="#15803D" />
+      <rect width="48" height="48" rx="12" fill="#0F6D3E" />
       <path
         d="M16 13.5h4.2v21H16v-21Zm4.2 9.2 10.4-9.2H36L24.8 24 36.4 34.5h-5.6L20.2 24.8v-2.1Z"
         fill="#fff"
@@ -43,13 +43,13 @@ export function HalalLeafShieldIcon(props: IconProps) {
       <path
         d="M12 3.2 19.2 6v5.4c0 4.4-2.9 7.5-7.2 9.4-4.3-1.9-7.2-5-7.2-9.4V6L12 3.2Z"
         fill="#DCFCE7"
-        stroke="#15803D"
+        stroke="#0F6D3E"
         strokeWidth="1.6"
         strokeLinejoin="round"
       />
       <path
         d="M12 16.4c2.6-1.7 4-3.6 4-5.8-2.2.2-3.6 1.2-4 2.8-.4-1.6-1.8-2.6-4-2.8 0 2.2 1.4 4.1 4 5.8Z"
-        fill="#15803D"
+        fill="#0F6D3E"
       />
     </Svg>
   );
@@ -58,8 +58,8 @@ export function HalalLeafShieldIcon(props: IconProps) {
 export function ExpressClockIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <circle cx="12" cy="12" r="8.2" fill="#DCFCE7" stroke="#15803D" strokeWidth="1.6" />
-      <path d="M12 7.6v4.6l3.1 1.8" stroke="#15803D" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="12" cy="12" r="8.2" fill="#DCFCE7" stroke="#0F6D3E" strokeWidth="1.6" />
+      <path d="M12 7.6v4.6l3.1 1.8" stroke="#0F6D3E" strokeWidth="1.6" strokeLinecap="round" />
     </Svg>
   );
 }
@@ -70,11 +70,11 @@ export function KadunaStoreIcon(props: IconProps) {
       <path
         d="M4.4 10.2 12 4.6l7.6 5.6v9.2H4.4v-9.2Z"
         fill="#DCFCE7"
-        stroke="#15803D"
+        stroke="#0F6D3E"
         strokeWidth="1.6"
         strokeLinejoin="round"
       />
-      <path d="M9.2 19.4v-5.2h5.6v5.2" stroke="#15803D" strokeWidth="1.6" />
+      <path d="M9.2 19.4v-5.2h5.6v5.2" stroke="#0F6D3E" strokeWidth="1.6" />
     </Svg>
   );
 }
@@ -82,10 +82,10 @@ export function KadunaStoreIcon(props: IconProps) {
 export function WorldwideGlobeIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <circle cx="12" cy="12" r="8.2" fill="#DCFCE7" stroke="#15803D" strokeWidth="1.6" />
+      <circle cx="12" cy="12" r="8.2" fill="#DCFCE7" stroke="#0F6D3E" strokeWidth="1.6" />
       <path
         d="M4.2 12h15.6M12 3.8c2.2 2.4 3.3 5.1 3.3 8.2S14.2 17.8 12 20.2C9.8 17.8 8.7 15.1 8.7 12S9.8 6.2 12 3.8Z"
-        stroke="#15803D"
+        stroke="#0F6D3E"
         strokeWidth="1.5"
       />
     </Svg>
@@ -95,8 +95,8 @@ export function WorldwideGlobeIcon(props: IconProps) {
 export function BeefPackIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <rect x="5" y="4.2" width="14" height="15.6" rx="2.2" fill="#DCFCE7" stroke="#15803D" strokeWidth="1.6" />
-      <path d="M8.2 9.2h7.6M8.2 12.2h7.6M8.2 15.2h4.8" stroke="#15803D" strokeWidth="1.5" strokeLinecap="round" />
+      <rect x="5" y="4.2" width="14" height="15.6" rx="2.2" fill="#DCFCE7" stroke="#0F6D3E" strokeWidth="1.6" />
+      <path d="M8.2 9.2h7.6M8.2 12.2h7.6M8.2 15.2h4.8" stroke="#0F6D3E" strokeWidth="1.5" strokeLinecap="round" />
     </Svg>
   );
 }
@@ -107,11 +107,11 @@ export function BulkCrateIcon(props: IconProps) {
       <path
         d="M4.4 8.2 12 4.6l7.6 3.6v8.8L12 20.6 4.4 17V8.2Z"
         fill="#DCFCE7"
-        stroke="#15803D"
+        stroke="#0F6D3E"
         strokeWidth="1.6"
         strokeLinejoin="round"
       />
-      <path d="M12 4.6v16M4.4 8.2 12 12l7.6-3.8" stroke="#15803D" strokeWidth="1.5" />
+      <path d="M12 4.6v16M4.4 8.2 12 12l7.6-3.8" stroke="#0F6D3E" strokeWidth="1.5" />
     </Svg>
   );
 }
@@ -119,8 +119,8 @@ export function BulkCrateIcon(props: IconProps) {
 export function ResellerBundleIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <rect x="4.2" y="7.2" width="10.4" height="12.2" rx="1.8" fill="#DCFCE7" stroke="#15803D" strokeWidth="1.6" />
-      <rect x="9.4" y="4.6" width="10.4" height="12.2" rx="1.8" fill="#ECFDF5" stroke="#15803D" strokeWidth="1.6" />
+      <rect x="4.2" y="7.2" width="10.4" height="12.2" rx="1.8" fill="#DCFCE7" stroke="#0F6D3E" strokeWidth="1.6" />
+      <rect x="9.4" y="4.6" width="10.4" height="12.2" rx="1.8" fill="#ECFDF5" stroke="#0F6D3E" strokeWidth="1.6" />
     </Svg>
   );
 }
@@ -131,11 +131,11 @@ export function MuttonCutIcon(props: IconProps) {
       <path
         d="M7.2 15.8c-1.8-1.8-1.6-4.8.4-6.6 1.6-1.5 4-1.6 5.7-.4l3.8-3.8 2.1 2.1-3.8 3.8c1.2 1.7 1.1 4.1-.4 5.7-1.8 2-4.8 2.2-6.6.4Z"
         fill="#DCFCE7"
-        stroke="#15803D"
+        stroke="#0F6D3E"
         strokeWidth="1.6"
         strokeLinejoin="round"
       />
-      <circle cx="9.4" cy="14.4" r="1.1" fill="#15803D" />
+      <circle cx="9.4" cy="14.4" r="1.1" fill="#0F6D3E" />
     </Svg>
   );
 }
@@ -143,9 +143,9 @@ export function MuttonCutIcon(props: IconProps) {
 export function FlossJarIcon(props: IconProps) {
   return (
     <Svg {...props}>
-      <path d="M8 4.6h8v2.2H8V4.6Z" fill="#15803D" />
-      <rect x="6.2" y="6.8" width="11.6" height="12.6" rx="2.2" fill="#DCFCE7" stroke="#15803D" strokeWidth="1.6" />
-      <path d="M8.4 12.4c1.2-.8 2.2.8 3.6 0s2.4.8 3.6 0" stroke="#15803D" strokeWidth="1.5" strokeLinecap="round" />
+      <path d="M8 4.6h8v2.2H8V4.6Z" fill="#0F6D3E" />
+      <rect x="6.2" y="6.8" width="11.6" height="12.6" rx="2.2" fill="#DCFCE7" stroke="#0F6D3E" strokeWidth="1.6" />
+      <path d="M8.4 12.4c1.2-.8 2.2.8 3.6 0s2.4.8 3.6 0" stroke="#0F6D3E" strokeWidth="1.5" strokeLinecap="round" />
     </Svg>
   );
 }
@@ -156,11 +156,11 @@ export function SpiceMortarIcon(props: IconProps) {
       <path
         d="M5.2 11.2h13.6c-.4 4.4-3.2 7.4-6.8 7.4s-6.4-3-6.8-7.4Z"
         fill="#DCFCE7"
-        stroke="#15803D"
+        stroke="#0F6D3E"
         strokeWidth="1.6"
         strokeLinejoin="round"
       />
-      <path d="M14.8 5.2 11 11.2" stroke="#15803D" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M14.8 5.2 11 11.2" stroke="#0F6D3E" strokeWidth="1.6" strokeLinecap="round" />
     </Svg>
   );
 }

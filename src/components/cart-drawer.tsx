@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Minus, Plus, Trash2, X } from "lucide-react";
 import { brand } from "@/lib/brand";
@@ -42,6 +42,7 @@ const emptyDetails: CheckoutDetails = {
 export function CartDrawer() {
   const {
     items,
+    itemCount,
     subtotal,
     drawerOpen,
     closeDrawer,
@@ -55,7 +56,6 @@ export function CartDrawer() {
   const [details, setDetails] = useState<CheckoutDetails>(emptyDetails);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [orderRef, setOrderRef] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
   const [sent, setSent] = useState(false);
 
   useEffect(() => {
@@ -73,29 +73,16 @@ export function CartDrawer() {
     };
   }, [drawerOpen, closeDrawer]);
 
-  const summary = useMemo(() => {
-    if (!orderRef) return "";
-    return buildOrderSummary(orderRef, items, details);
-  }, [orderRef, items, details]);
-
   const validate = (): boolean => {
     const next: FieldErrors = {};
-    if (details.fullName.trim().length < 2) {
-      next.fullName = "Enter your full name.";
-    }
+    if (details.fullName.trim().length < 2) next.fullName = "Enter your full name.";
     if (digitsOnly(details.phone).length < 10) {
       next.phone = "Enter a phone number with at least 10 digits.";
     }
     if (details.fulfillment === "delivery") {
-      if (details.address.trim().length < 5) {
-        next.address = "Enter the delivery address.";
-      }
-      if (details.cityState.trim().length < 2) {
-        next.cityState = "Enter the city and state.";
-      }
-      if (details.country.trim().length < 2) {
-        next.country = "Enter the country.";
-      }
+      if (details.address.trim().length < 5) next.address = "Enter the delivery address.";
+      if (details.cityState.trim().length < 2) next.cityState = "Enter the city and state.";
+      if (details.country.trim().length < 2) next.country = "Enter the country.";
     }
     setErrors(next);
     const firstInvalid = (
@@ -103,44 +90,20 @@ export function CartDrawer() {
     ).find((key) => next[key]);
     if (firstInvalid) {
       window.requestAnimationFrame(() => {
-        const field = document.getElementById(firstInvalid);
-        field?.focus();
-        field?.scrollIntoView({
-          block: "center",
-          behavior: reduceMotion ? "auto" : "smooth",
-        });
+        document.getElementById(firstInvalid)?.focus();
       });
     }
     return Object.keys(next).length === 0;
   };
 
-  const ensureRef = () => {
-    const ref = orderRef ?? createOrderRef();
-    setOrderRef(ref);
-    return ref;
-  };
-
   const sendWhatsApp = () => {
     if (items.length === 0) return;
     if (!validate()) return;
-    const ref = ensureRef();
+    const ref = orderRef ?? createOrderRef();
+    setOrderRef(ref);
     const text = buildOrderSummary(ref, items, details);
     window.open(whatsappOrderUrl(text), "_blank", "noopener,noreferrer");
     setSent(true);
-  };
-
-  const copySummary = async () => {
-    if (items.length === 0) return;
-    if (!validate()) return;
-    const ref = ensureRef();
-    const text = buildOrderSummary(ref, items, details);
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      setCopied(false);
-    }
   };
 
   const update = <K extends keyof CheckoutDetails>(
@@ -183,7 +146,7 @@ export function CartDrawer() {
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-bg"
+            className="absolute inset-y-0 right-0 flex h-dvh w-full max-w-md flex-col bg-bg pb-[env(safe-area-inset-bottom)]"
             initial={reduceMotion ? { opacity: 0 } : { x: "100%" }}
             animate={{ opacity: 1, x: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { x: "100%" }}
@@ -194,14 +157,19 @@ export function CartDrawer() {
             }
           >
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
-              <h2 id={titleId} className="text-2xl text-ink">
-                Cart
-              </h2>
+              <div>
+                <h2 id={titleId} className="font-display text-xl text-ink">
+                  Your Order
+                </h2>
+                <p className="tabular-nums text-sm text-muted">
+                  {itemCount} {itemCount === 1 ? "item" : "items"}
+                </p>
+              </div>
               <button
                 ref={closeRef}
                 type="button"
                 onClick={closeDrawer}
-                className="inline-flex min-h-11 min-w-11 items-center justify-center"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl"
                 aria-label="Close cart"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -212,39 +180,40 @@ export function CartDrawer() {
               {items.length === 0 ? (
                 <EmptyBag />
               ) : (
-                <ul className="divide-y divide-line">
+                <ul className="flex flex-col gap-4">
                   {items.map((item) => {
                     const product = getProduct(item.productId);
                     const imageSrc = product?.image.src ?? item.imageSrc;
                     const imageAlt = product?.image.alt ?? item.imageAlt ?? item.name;
                     return (
-                      <li key={item.lineId} className="flex gap-3 py-4">
+                      <li key={item.lineId} className="flex gap-3">
                         {imageSrc ? (
                           <Image
                             src={imageSrc}
                             alt={imageAlt}
-                            width={72}
-                            height={90}
-                            className="h-[90px] w-[72px] rounded-xl bg-photo object-cover"
+                            width={64}
+                            height={64}
+                            className="h-16 w-16 shrink-0 rounded-xl bg-photo object-cover"
                           />
                         ) : null}
                         <div className="min-w-0 flex-1">
-                          <p className="text-ink">{item.name}</p>
-                          {item.variantLabel ? (
-                            <p className="text-sm text-muted">{item.variantLabel}</p>
-                          ) : null}
-                          <p className="tabular-nums mt-1 text-sm text-ink">
-                            {formatNaira(item.unitPrice)}
-                            {item.quantityUnit === "kg" ? " / kg" : ""}
-                          </p>
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0">
+                              <p className="text-ink">{item.name}</p>
+                              {item.variantLabel ? (
+                                <p className="text-sm text-muted">{item.variantLabel}</p>
+                              ) : null}
+                            </div>
+                            <p className="tabular-nums shrink-0 text-sm font-semibold text-ink">
+                              {formatNaira(item.unitPrice * item.quantity)}
+                            </p>
+                          </div>
                           <div className="mt-2 flex items-center gap-2">
                             <button
                               type="button"
-                              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-surface"
+                              className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-surface"
                               aria-label={`Decrease quantity of ${item.name}`}
-                              onClick={() =>
-                                setQuantity(item.lineId, item.quantity - 1)
-                              }
+                              onClick={() => setQuantity(item.lineId, item.quantity - 1)}
                             >
                               <Minus className="h-4 w-4" aria-hidden="true" />
                             </button>
@@ -254,26 +223,21 @@ export function CartDrawer() {
                             </span>
                             <button
                               type="button"
-                              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-surface"
+                              className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-surface"
                               aria-label={`Increase quantity of ${item.name}`}
-                              onClick={() =>
-                                setQuantity(item.lineId, item.quantity + 1)
-                              }
+                              onClick={() => setQuantity(item.lineId, item.quantity + 1)}
                             >
                               <Plus className="h-4 w-4" aria-hidden="true" />
                             </button>
                             <button
                               type="button"
-                              className="ml-auto inline-flex min-h-11 min-w-11 items-center justify-center text-danger"
+                              className="ml-auto inline-flex h-11 w-11 items-center justify-center text-danger"
                               aria-label={`Remove ${item.name}`}
                               onClick={() => removeItem(item.lineId)}
                             >
                               <Trash2 className="h-4 w-4" aria-hidden="true" />
                             </button>
                           </div>
-                          <p className="tabular-nums mt-2 text-ink">
-                            {formatNaira(item.unitPrice * item.quantity)}
-                          </p>
                         </div>
                       </li>
                     );
@@ -282,26 +246,21 @@ export function CartDrawer() {
               )}
 
               {items.length > 0 ? (
-                <div className="mt-6 border-t border-line pt-5">
-                  <p className="flex items-center justify-between text-ink">
-                    <span>Subtotal</span>
-                    <span className="tabular-nums text-xl">{formatNaira(subtotal)}</span>
-                  </p>
-
-                  <fieldset className="mt-5">
+                <div className="mt-6 space-y-4">
+                  <fieldset>
                     <legend className="mb-2 text-sm text-muted">Fulfillment</legend>
                     <div className="grid grid-cols-2 gap-2">
                       {(
                         [
-                          ["pickup", "Pickup"],
                           ["delivery", "Delivery"],
+                          ["pickup", "Kaduna Pickup"],
                         ] as [Fulfillment, string][]
                       ).map(([value, label]) => (
                         <button
                           key={value}
                           type="button"
                           aria-pressed={details.fulfillment === value}
-                          className={`min-h-11 rounded-xl px-3 font-medium ${
+                          className={`min-h-11 rounded-xl px-3 text-sm font-medium ${
                             details.fulfillment === value
                               ? "bg-accent text-white"
                               : "bg-surface text-ink"
@@ -315,123 +274,108 @@ export function CartDrawer() {
                   </fieldset>
 
                   {details.fulfillment === "pickup" ? (
-                    <div className="mt-4 space-y-3 text-sm text-muted">
-                      <p>
-                        {brand.shortAddress}. {brand.hours.pickupShort}.
-                      </p>
-                      <fieldset>
-                        <legend className="mb-2 text-sm text-muted">Payment</legend>
-                        <div className="space-y-2">
-                          {(
-                            [
-                              ["pay-at-pickup", "Pay at pickup"],
-                              ["bank-transfer", "Get account details on WhatsApp"],
-                            ] as [PickupPayment, string][]
-                          ).map(([value, label]) => (
-                            <label
-                              key={value}
-                              className="flex min-h-11 items-center gap-3 rounded-xl bg-surface px-3"
-                            >
+                    <fieldset>
+                      <legend className="mb-2 text-sm text-muted">Payment</legend>
+                      <div className="space-y-2">
+                        {(
+                          [
+                            ["pay-at-pickup", "Pay at Pickup"],
+                            ["bank-transfer", "Transfer via WhatsApp"],
+                          ] as [PickupPayment, string][]
+                        ).map(([value, label]) => (
+                          <label
+                            key={value}
+                            className="flex min-h-11 items-center gap-3 rounded-xl bg-surface px-3"
+                          >
                               <input
                                 type="radio"
                                 name="payment"
                                 checked={details.payment === value}
                                 onChange={() => update("payment", value)}
+                                className="accent-accent"
                               />
-                              <span className="text-ink">{label}</span>
-                            </label>
-                          ))}
-                        </div>
-                      </fieldset>
-                    </div>
+                            <span className="text-ink">{label}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
                   ) : (
-                    <p className="mt-4 text-sm text-muted">
-                      Delivery runs {brand.hours.deliveryShort}. WhatsApp confirms
-                      the fee and shares bank transfer details.
+                    <p className="text-sm text-muted">
+                      Delivery runs {brand.hours.deliveryShort}. The fee is confirmed
+                      in chat.
                     </p>
                   )}
 
-                  <div className="mt-5 space-y-4">
+                  <Field
+                    id="fullName"
+                    label="Full name"
+                    value={details.fullName}
+                    error={errors.fullName}
+                    onChange={(value) => update("fullName", value)}
+                    autoComplete="name"
+                  />
+                  <Field
+                    id="phone"
+                    label="Phone number"
+                    value={details.phone}
+                    error={errors.phone}
+                    onChange={(value) => update("phone", value)}
+                    autoComplete="tel"
+                    inputMode="tel"
+                  />
+                  {details.fulfillment === "pickup" ? (
                     <Field
-                      id="fullName"
-                      label="Full name"
-                      value={details.fullName}
-                      error={errors.fullName}
-                      onChange={(value) => update("fullName", value)}
-                      autoComplete="name"
+                      id="pickupNote"
+                      label="Pickup note (optional)"
+                      value={details.pickupNote}
+                      onChange={(value) => update("pickupNote", value)}
                     />
-                    <Field
-                      id="phone"
-                      label="Phone number"
-                      value={details.phone}
-                      error={errors.phone}
-                      onChange={(value) => update("phone", value)}
-                      autoComplete="tel"
-                      inputMode="tel"
-                    />
-                    {details.fulfillment === "pickup" ? (
+                  ) : (
+                    <>
                       <Field
-                        id="pickupNote"
-                        label="Pickup note (optional)"
-                        value={details.pickupNote}
-                        onChange={(value) => update("pickupNote", value)}
+                        id="address"
+                        label="Delivery address"
+                        value={details.address}
+                        error={errors.address}
+                        onChange={(value) => update("address", value)}
+                        autoComplete="street-address"
                       />
-                    ) : (
-                      <>
-                        <Field
-                          id="address"
-                          label="Delivery address"
-                          value={details.address}
-                          error={errors.address}
-                          onChange={(value) => update("address", value)}
-                          autoComplete="street-address"
-                        />
-                        <Field
-                          id="cityState"
-                          label="City / State"
-                          value={details.cityState}
-                          error={errors.cityState}
-                          onChange={(value) => update("cityState", value)}
-                        />
-                        <Field
-                          id="country"
-                          label="Country"
-                          value={details.country}
-                          error={errors.country}
-                          onChange={(value) => update("country", value)}
-                          autoComplete="country-name"
-                        />
-                      </>
-                    )}
-                  </div>
+                      <Field
+                        id="cityState"
+                        label="City / State"
+                        value={details.cityState}
+                        error={errors.cityState}
+                        onChange={(value) => update("cityState", value)}
+                      />
+                      <Field
+                        id="country"
+                        label="Country"
+                        value={details.country}
+                        error={errors.country}
+                        onChange={(value) => update("country", value)}
+                        autoComplete="country-name"
+                      />
+                    </>
+                  )}
 
                   {sent ? (
-                    <div className="mt-5 rounded-2xl bg-surface p-4">
+                    <div className="rounded-2xl bg-surface p-4">
                       <p className="text-ink">
-                        WhatsApp should now be open with order {orderRef}. If it
-                        did not open, copy the summary into the chat.
+                        WhatsApp should open with order {orderRef}. If it did not,
+                        send the same details in chat.
                       </p>
-                      <div className="mt-3 flex flex-col gap-2">
-                        <button
-                          type="button"
-                          className="inline-flex min-h-11 items-center justify-center rounded-xl bg-bg px-4"
-                          onClick={() => {
-                            clearCart();
-                            setSent(false);
-                            setOrderRef(null);
-                            setDetails(emptyDetails);
-                          }}
-                        >
-                          Clear bag
-                        </button>
-                        <button
-                          type="button"
-                          className="inline-flex min-h-11 items-center justify-center px-4 text-ink"
-                          onClick={closeDrawer}
-                        >
-                          Keep shopping
-                        </button>
-                      </div>
+                      <button
+                        type="button"
+                        className="mt-3 inline-flex min-h-11 items-center text-ink"
+                        onClick={() => {
+                          clearCart();
+                          setSent(false);
+                          setOrderRef(null);
+                          setDetails(emptyDetails);
+                        }}
+                      >
+                        Clear order
+                      </button>
                     </div>
                   ) : null}
                 </div>
@@ -440,26 +384,19 @@ export function CartDrawer() {
 
             {items.length > 0 ? (
               <div className="border-t border-line p-4">
-                <motion.button
+                <p className="mb-3 flex items-center justify-between text-ink">
+                  <span>Total</span>
+                  <span className="tabular-nums text-xl font-semibold">
+                    {formatNaira(subtotal)}
+                  </span>
+                </p>
+                <button
                   type="button"
-                  whileTap={reduceMotion ? undefined : { scale: 0.98 }}
                   onClick={sendWhatsApp}
                   className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-4 font-semibold text-white hover:bg-accent-hover"
                 >
-                  Complete Order on WhatsApp
-                </motion.button>
-                <button
-                  type="button"
-                  onClick={copySummary}
-                  className="mt-2 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-surface px-4 font-medium text-ink"
-                >
-                  {copied ? "Order summary copied" : "Copy order summary"}
+                  Order on WhatsApp
                 </button>
-                {summary ? (
-                  <p className="sr-only" aria-live="polite">
-                    Order summary ready for {orderRef}
-                  </p>
-                ) : null}
               </div>
             ) : null}
           </motion.aside>
@@ -474,22 +411,22 @@ function EmptyBag() {
 
   return (
     <div>
-      <p className="text-muted">Your cart is empty.</p>
-      <ul className="mt-4 divide-y divide-line">
+      <p className="text-muted">Your order is empty.</p>
+      <ul className="mt-4 flex flex-col gap-3">
         {emptyBagQuickAdds.map((entry) => {
           const product = getProduct(entry.productId);
           if (!product) return null;
           const selections = { ...defaultSelections(product), size: entry.size };
           const price = resolvePrice(product, selections);
           return (
-            <li key={entry.productId} className="flex items-center justify-between gap-3 py-3">
+            <li key={entry.productId} className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <Image
                   src={product.image.src}
                   alt=""
                   width={48}
-                  height={60}
-                  className="h-14 w-11 rounded-lg bg-photo object-cover"
+                  height={48}
+                  className="h-12 w-12 rounded-lg bg-photo object-cover"
                 />
                 <div>
                   <p className="text-ink">{entry.label}</p>

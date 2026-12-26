@@ -14,8 +14,6 @@ import {
 import { formatNaira } from "@/lib/format";
 import { useCart } from "@/components/cart-context";
 import { useStorefront } from "@/components/storefront-context";
-import { VariantSelector } from "@/components/variant-selector";
-import { AddToCartButton } from "@/components/add-to-cart-button";
 
 export function QuickView() {
   const { quickViewId, closeQuickView } = useStorefront();
@@ -37,14 +35,14 @@ export function QuickView() {
 
   return (
     <AnimatePresence>
-      {product ? <QuickViewDialog key={product.id} productId={product.id} /> : null}
+      {product ? <ProductSheet key={product.id} productId={product.id} /> : null}
     </AnimatePresence>
   );
 }
 
-function QuickViewDialog({ productId }: { productId: string }) {
+function ProductSheet({ productId }: { productId: string }) {
   const product = getProduct(productId)!;
-  const { addItem, openDrawer } = useCart();
+  const { addItem } = useCart();
   const { closeQuickView } = useStorefront();
   const reduceMotion = useReducedMotion();
   const [selections, setSelections] = useState(() => defaultSelections(product));
@@ -53,7 +51,7 @@ function QuickViewDialog({ productId }: { productId: string }) {
   const price = resolvePrice(product, selections);
   const lineTotal = useMemo(() => price * quantity, [price, quantity]);
 
-  const addToBag = () => {
+  const addToCart = () => {
     addItem(
       {
         lineId: lineId(product.id, selections),
@@ -68,6 +66,7 @@ function QuickViewDialog({ productId }: { productId: string }) {
       quantity,
     );
     setAdded(true);
+    window.setTimeout(() => setAdded(false), 1400);
   };
 
   return (
@@ -75,7 +74,7 @@ function QuickViewDialog({ productId }: { productId: string }) {
       <motion.button
         type="button"
         className="absolute inset-0 bg-surface-dark/50"
-        aria-label="Close quick view"
+        aria-label="Close product details"
         onClick={closeQuickView}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -85,65 +84,83 @@ function QuickViewDialog({ productId }: { productId: string }) {
       <motion.div
         role="dialog"
         aria-modal="true"
-        aria-labelledby="quick-view-title"
-        className="absolute inset-0 flex flex-col overflow-hidden bg-bg sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[90vh] sm:w-[min(100%-32px,880px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:border sm:border-line"
-        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+        aria-labelledby="product-sheet-title"
+        className="absolute inset-x-0 bottom-0 flex max-h-[92dvh] flex-col overflow-hidden rounded-t-3xl bg-bg pb-[env(safe-area-inset-bottom)] md:inset-auto md:left-1/2 md:top-1/2 md:max-h-[90vh] md:w-[min(100%-32px,880px)] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-3xl md:border md:border-line"
+        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
         transition={{ duration: reduceMotion ? 0 : 0.22 }}
       >
         <div className="flex items-center justify-between px-4 py-3">
-          <h2 id="quick-view-title" className="text-2xl text-ink">
+          <h2 id="product-sheet-title" className="pr-3 font-display text-xl text-ink">
             {product.name}
           </h2>
           <button
             type="button"
             onClick={closeQuickView}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center"
-            aria-label="Close quick view"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl"
+            aria-label="Close product details"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
-        <div className="flex flex-1 flex-col overflow-y-auto md:grid md:grid-cols-2 md:gap-4 md:p-4">
-          <div className="relative h-52 shrink-0 overflow-hidden rounded-none bg-photo md:aspect-[4/5] md:h-auto md:rounded-2xl">
+
+        <div className="flex-1 overflow-y-auto px-4 pb-4 md:grid md:grid-cols-2 md:gap-6">
+          <div className="relative aspect-square overflow-hidden rounded-2xl bg-photo">
             <Image
               src={product.image.src}
               alt={product.image.alt}
               width={product.image.width}
               height={product.image.height}
-              className="h-full w-full object-contain md:object-cover"
-              style={
-                product.image.objectPosition
-                  ? { objectPosition: product.image.objectPosition }
-                  : undefined
-              }
+              className="h-full w-full object-cover"
             />
           </div>
-          <div className="bg-bg p-4 md:p-0">
+
+          <div className="pt-4 md:pt-0">
             <p className="text-muted">{product.summary}</p>
             {product.ingredients ? (
               <p className="mt-3 text-sm text-ink">Ingredients: {product.ingredients}</p>
             ) : null}
-            <p className="mt-3 text-sm text-muted">
-              Store in a cool dry place out of direct sunlight.
-            </p>
-            <p className="mt-2 text-sm text-ink">Halal certified. 100% natural.</p>
 
-            <div className="mt-5">
-              <VariantSelector
-                groups={product.optionGroups}
-                selections={selections}
-                onChange={(groupId, choiceId) =>
-                  setSelections((current) => ({ ...current, [groupId]: choiceId }))
-                }
-              />
+            <div className="mt-5 space-y-4">
+              {product.optionGroups.map((group) => (
+                <fieldset key={group.id}>
+                  <legend className="mb-2 text-sm font-medium text-ink">{group.label}</legend>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                    {group.choices.map((choice) => {
+                      const selected = selections[group.id] === choice.id;
+                      return (
+                        <button
+                          key={choice.id}
+                          type="button"
+                          aria-pressed={selected}
+                          className={`min-h-11 rounded-xl px-3 text-sm font-medium ${
+                            selected
+                              ? "bg-accent text-white"
+                              : "bg-surface text-ink"
+                          }`}
+                          onClick={() =>
+                            setSelections((current) => ({
+                              ...current,
+                              [group.id]: choice.id,
+                            }))
+                          }
+                        >
+                          {choice.price
+                            ? `${choice.label} — ${formatNaira(choice.price)}`
+                            : choice.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              ))}
             </div>
 
             <div className="mt-5 flex items-center gap-2">
               <button
                 type="button"
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-surface"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-surface"
                 aria-label="Decrease quantity"
                 onClick={() => setQuantity((value) => Math.max(1, value - 1))}
               >
@@ -155,7 +172,7 @@ function QuickViewDialog({ productId }: { productId: string }) {
               </span>
               <button
                 type="button"
-                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-surface"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-surface"
                 aria-label="Increase quantity"
                 onClick={() => setQuantity((value) => value + 1)}
               >
@@ -164,21 +181,17 @@ function QuickViewDialog({ productId }: { productId: string }) {
             </div>
           </div>
         </div>
+
         <div className="border-t border-line p-4">
-          <p className="tabular-nums mb-3 text-2xl text-ink">{formatNaira(lineTotal)}</p>
-          <AddToCartButton added={added} onClick={addToBag} />
-          {added ? (
-            <button
-              type="button"
-              className="mt-2 inline-flex min-h-11 w-full items-center justify-center text-ink"
-              onClick={() => {
-                closeQuickView();
-                openDrawer();
-              }}
-            >
-              View cart
-            </button>
-          ) : null}
+          <button
+            type="button"
+            onClick={addToCart}
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-4 font-semibold text-white hover:bg-accent-hover"
+          >
+            {added
+              ? "Added to cart"
+              : `Add to Cart — ${formatNaira(lineTotal)}`}
+          </button>
         </div>
       </motion.div>
     </div>

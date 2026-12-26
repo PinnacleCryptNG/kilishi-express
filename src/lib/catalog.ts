@@ -77,52 +77,56 @@ const studio = {
   spicy: {
     src: "/images/studio/product-spicy.jpg",
     alt: "Kilishi Express Spicy Beef Jerky pouch",
-    width: 1200,
-    height: 1500,
+    width: 1024,
+    height: 1024,
   },
   tigernut: {
     src: "/images/studio/product-tigernut.jpg",
     alt: "Kilishi Express Tiger-nut Beef Jerky pouch",
-    width: 1200,
-    height: 1500,
+    width: 1024,
+    height: 1024,
   },
   honey: {
     src: "/images/studio/product-honey.jpg",
     alt: "Kilishi Express Honey Beef Jerky pouch",
-    width: 1200,
-    height: 1500,
+    width: 1024,
+    height: 1024,
   },
   wholesale: {
     src: "/images/studio/product-wholesale.jpg",
-    alt: "Six-pack stack of Kilishi Express wholesale pouches",
-    width: 1200,
-    height: 1500,
+    alt: "1kg Honey Beef Jerky box beside a pile of kilishi",
+    width: 1024,
+    height: 1024,
+  },
+  tenInOne: {
+    src: "/images/studio/product-10in1.jpg",
+    alt: "Stack of Kilishi Express spicy beef jerky pouches",
+    width: 1024,
+    height: 1024,
   },
   beefFloss: {
     src: "/images/studio/product-beef-floss.jpg",
     alt: "Kilishi Express beef floss in a clear tub",
-    width: 1200,
-    height: 1500,
+    width: 1024,
+    height: 1024,
   },
   chickenFloss: {
     src: "/images/studio/product-chicken-floss.jpg",
     alt: "Kilishi Express chicken floss in a clear tub",
-    width: 1200,
-    height: 1500,
+    width: 1024,
+    height: 1024,
   },
-  craft: {
-    src: "/images/studio/editorial-craft.jpg",
-    alt: "Kilishi pile beside a 1kg Honey Beef Jerky box",
-    width: 1600,
-    height: 1200,
-    objectPosition: "0% 50%",
+  ramMutton: {
+    src: "/images/studio/product-ram-mutton.jpg",
+    alt: "Plate of ram and mutton kilishi",
+    width: 1024,
+    height: 1024,
   },
-  craftPile: {
-    src: "/images/studio/editorial-craft.jpg",
-    alt: "Studio pile of spiced Kilishi Express kilishi",
-    width: 1600,
-    height: 1200,
-    objectPosition: "0% 55%",
+  kulikuliSpice: {
+    src: "/images/studio/product-kulikuli-spice.jpg",
+    alt: "Kuli kuli and suya spice with dried peppers",
+    width: 1024,
+    height: 1024,
   },
 } as const satisfies Record<string, ProductImage>;
 
@@ -235,7 +239,7 @@ export const products: Product[] = [
     name: "Honey Wholesale Kilishi",
     summary: "Bulk honey kilishi from 1kg to 5kg.",
     ingredients: honeyIngredients,
-    image: studio.honey,
+    image: studio.wholesale,
     optionGroups: [
       {
         id: "weight",
@@ -280,7 +284,7 @@ export const products: Product[] = [
     category: "bundles",
     name: "Wholesale 10-in-1 Spicy",
     summary: "Ten spicy packs in one bundle.",
-    image: studio.wholesale,
+    image: studio.tenInOne,
     basePrice: 16000,
     optionGroups: [heatGroup],
     tags: ["Bulk", "Halal"],
@@ -291,7 +295,7 @@ export const products: Product[] = [
     category: "bundles",
     name: "Wholesale 10-in-1 Other Flavours",
     summary: "Ten-pack bundle. Choose Honey or Tiger-nut.",
-    image: studio.wholesale,
+    image: studio.tenInOne,
     basePrice: 18000,
     optionGroups: [
       {
@@ -312,7 +316,7 @@ export const products: Product[] = [
     name: "100g Unbranded Dozen",
     summary: "Twelve 100g unbranded packs.",
     unitNote: "Price is for one dozen.",
-    image: studio.wholesale,
+    image: studio.tenInOne,
     basePrice: 27500,
     optionGroups: [],
     tags: ["Bulk"],
@@ -323,7 +327,7 @@ export const products: Product[] = [
     category: "ram",
     name: "Ram / Mutton Kilishi",
     summary: "Ram and mutton kilishi, packed by weight.",
-    image: studio.craft,
+    image: studio.ramMutton,
     optionGroups: [
       {
         id: "size",
@@ -368,7 +372,7 @@ export const products: Product[] = [
     name: "Kuli Kuli",
     summary: "Sold per kilogram.",
     unitNote: "Cart quantity is in kilograms.",
-    image: studio.craftPile,
+    image: studio.kulikuliSpice,
     basePrice: 6000,
     optionGroups: [],
     tags: ["Halal"],
@@ -380,7 +384,7 @@ export const products: Product[] = [
     name: "Suya Spice",
     summary: "Sold per kilogram.",
     unitNote: "Cart quantity is in kilograms.",
-    image: studio.craft,
+    image: studio.kulikuliSpice,
     basePrice: 20000,
     optionGroups: [],
     tags: ["Halal"],
@@ -410,8 +414,8 @@ export function productBadge(product: Product): ProductTag {
 }
 
 export function filterHeading(filter: FilterId): string {
-  if (filter === "all") return "Featured Products";
-  return shopFilters.find((item) => item.id === filter)?.label ?? "Featured Products";
+  if (filter === "all") return "Shop kilishi";
+  return shopFilters.find((item) => item.id === filter)?.label ?? "Shop kilishi";
 }
 
 export function defaultSelections(product: Product): Record<string, string> {
@@ -452,6 +456,24 @@ export function lineId(
     .sort()
     .map((key) => `${key}=${selections[key]}`);
   return [productId, ...parts].join("|");
+}
+
+export function hasPackChoices(product: Product): boolean {
+  return product.optionGroups.length > 0;
+}
+
+export function cardPriceLabel(
+  product: Product,
+  format: (amount: number) => string,
+): string {
+  const start = startingPrice(product);
+  const multiSize = product.optionGroups.some(
+    (group) => group.id === "size" || group.id === "weight",
+  );
+  if (multiSize) return `From ${format(start)}`;
+  if (product.category === "other") return `${format(start)} / kg`;
+  if (product.id === "unbranded-dozen") return `${format(start)} / dozen`;
+  return format(start);
 }
 
 export function startingPrice(product: Product): number {

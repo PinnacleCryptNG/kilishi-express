@@ -62,7 +62,7 @@ export function ProductGrid() {
                 {filterHeading(filter)}
               </h2>
               <p className="mt-2 text-muted">
-                Popular packs worth taking a closer look at.
+                Choose a pack, then add it to your order.
               </p>
             </div>
             <label className="flex min-h-11 items-center gap-3 text-sm text-ink">
