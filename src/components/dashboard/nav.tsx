@@ -9,7 +9,7 @@ const places = [
   { href: "/dashboard", label: "Orders", icon: OrdersIcon, roles: ["owner", "manager", "staff"] },
   { href: "/dashboard/products", label: "Products", icon: PouchIcon, roles: ["owner", "manager", "staff"] },
   { href: "/dashboard/sales", label: "Sales", icon: SalesIcon, roles: ["owner", "manager"] },
-  { href: "/dashboard/people", label: "People", icon: PeopleIcon, roles: ["owner"] },
+  { href: "/dashboard/staff", label: "Staff", icon: PeopleIcon, roles: ["owner"] },
 ];
 
 /** Down the side on a computer, under the thumb on a phone or tablet. */

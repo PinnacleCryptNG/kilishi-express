@@ -17,7 +17,7 @@ export function PeopleEditor({ people }: { people: Person[] }) {
         {people.map((person) => <PersonRow key={`${person.userId}-${person.role}-${person.active}`} person={person} />)}
       </ul>
       <section className={`${card} min-w-0`}>
-        <h2 className="flex items-center gap-3 text-3xl"><AddPersonIcon className="h-8 w-8 shrink-0 text-accent" />Add someone</h2>
+        <h2 className="flex items-center gap-3 text-3xl"><AddPersonIcon className="h-8 w-8 shrink-0 text-accent" />Add staff</h2>
         <form action={add} className="mt-5 grid gap-4">
           <label className="text-lg font-extrabold">Name<input name="name" required autoComplete="off" className={input} /></label>
           <label className="text-lg font-extrabold">Email<input name="email" type="email" required autoComplete="off" className={input} /></label>

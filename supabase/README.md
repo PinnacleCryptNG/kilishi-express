@@ -20,7 +20,7 @@ everything runs in practice mode with made-up orders.
    Vercel under **Settings, Environment Variables**, then redeploy.
 7. Open `/dashboard` on the live site and sign in.
 
-He adds everyone else himself on the **People** page. It gives him a one-time link
+He adds everyone else himself on the **Staff** page. It gives him a one-time link
 to send on WhatsApp, so no email service is needed.
 
 ## Good to know

@@ -158,7 +158,7 @@ export async function addPerson(_before: PersonResult, form: FormData): Promise<
   try {
     const people = await staffCall<Person[]>("staff_people"); // owners only
     if (people.some((person) => person.email === email)) return { error: "They’re already on the list below." };
-    if (!supabaseReady) return { error: "Adding people works once Supabase is connected." };
+    if (!supabaseReady) return { error: "Adding staff works once Supabase is connected." };
     const { error } = await adminClient().auth.admin.createUser({ email, email_confirm: true });
     if (error && error.code !== "email_exists") throw error;
     const { userId, link } = await signInLink(email);
