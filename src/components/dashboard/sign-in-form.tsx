@@ -23,7 +23,7 @@ export function SignInForm() {
       <label className="text-lg font-extrabold">Password<input name="password" type="password" required autoComplete="current-password" className={input} /></label>
       {state.error ? <p role="alert" className="font-extrabold text-danger">{state.error}</p> : null}
       <button type="submit" disabled={busy || state.signedIn} className={button.main}>{busy ? "Signing in…" : "Sign in"}</button>
-      <p className="text-muted">Forgot your password? Ask the owner for a new sign-in link.</p>
+      <p className="text-muted">First time here, or forgot your password? Ask the owner for a sign-in link. It lets you choose a password.</p>
     </form>
   );
 }
