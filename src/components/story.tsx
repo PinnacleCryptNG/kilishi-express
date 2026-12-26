@@ -1,24 +1,24 @@
 import Image from "next/image";
 import { brand } from "@/lib/brand";
-import { Reveal } from "@/components/reveal";
+import { ScrollReveal } from "@/components/scroll-reveal";
+import { SocialLinks } from "@/components/social-links";
+import { PhoneIcon, WhatsAppIcon } from "@/components/BrandIcons";
 
 export function Story() {
   return (
     <section id="story" className="bg-bg py-20">
-      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
-        <Reveal>
-          <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-surface">
-            <Image
-              src="/images/studio/founder-portrait.jpg"
-              alt="Muhammad Kabir Adam, CEO of Kilishi Express"
-              width={1200}
-              height={1500}
-              className="h-full w-full object-cover"
-              sizes="(max-width: 1024px) 100vw, 28rem"
-            />
-          </div>
-        </Reveal>
-        <Reveal delay={0.06}>
+      <ScrollReveal className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
+        <div data-reveal className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-surface">
+          <Image
+            src="/images/studio/founder-portrait.jpg"
+            alt="Muhammad Kabir Adam, CEO of Kilishi Express"
+            width={1200}
+            height={1500}
+            className="h-full w-full object-cover"
+            sizes="(max-width: 1024px) 100vw, 28rem"
+          />
+        </div>
+        <div data-reveal>
           <p className="text-xs font-semibold tracking-wider text-accent uppercase">
             Our Story
           </p>
@@ -52,19 +52,24 @@ export function Story() {
               href={brand.whatsappUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-accent px-6 font-semibold text-white hover:bg-accent-hover"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-accent px-6 font-semibold text-white hover:bg-accent-hover"
             >
+              <WhatsAppIcon className="h-5 w-5" />
               Order on WhatsApp
             </a>
             <a
               href={brand.callUrl}
-              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-line-strong px-6 font-semibold text-ink hover:border-accent"
+              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-line-strong px-6 font-semibold text-ink hover:border-accent"
             >
+              <PhoneIcon className="h-5 w-5" />
               Call {brand.callLocal}
             </a>
           </div>
-        </Reveal>
-      </div>
+          <div className="mt-5">
+            <SocialLinks />
+          </div>
+        </div>
+      </ScrollReveal>
     </section>
   );
 }

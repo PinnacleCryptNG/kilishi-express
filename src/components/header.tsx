@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Menu, Search, ShoppingBag, X } from "lucide-react";
 import { formatNaira } from "@/lib/format";
+import { brand } from "@/lib/brand";
 import {
   productMatchesQuery,
   products,
@@ -14,6 +15,9 @@ import {
 } from "@/lib/catalog";
 import { useCart } from "@/components/cart-context";
 import { useStorefront } from "@/components/storefront-context";
+import { BrandLogo } from "@/components/brand-logo";
+import { WhatsAppIcon } from "@/components/BrandIcons";
+import { IconLink } from "@/components/social-links";
 
 const nav: { label: string; href?: string; filter?: FilterId; target?: string }[] = [
   { label: "Shop", filter: "all" },
@@ -171,15 +175,9 @@ export function Header() {
         <Link
           href="/"
           className="absolute left-1/2 flex min-h-11 -translate-x-1/2 items-center lg:static lg:mr-2 lg:translate-x-0"
+          aria-label="Kilishi Express home"
         >
-          <Image
-            src="/images/studio/logo-clean.png"
-            alt="Kilishi Express"
-            width={883}
-            height={456}
-            className="h-9 w-auto"
-            preload
-          />
+          <BrandLogo variant="light" />
         </Link>
 
         <nav className="hidden items-center gap-1 lg:flex" aria-label="Primary">
@@ -209,10 +207,14 @@ export function Header() {
           <SearchField />
         </div>
 
+        <div className="ml-auto flex items-center lg:ml-2">
+          <IconLink href={brand.whatsappUrl} label="Order on WhatsApp" external>
+            <WhatsAppIcon className="h-5 w-5" />
+          </IconLink>
         <button
           type="button"
           onClick={openDrawer}
-          className="relative ml-auto inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-ink lg:ml-2"
+          className="relative inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-ink"
           aria-label={
             ready && itemCount > 0
               ? `Cart, ${itemCount} items, ${formatNaira(subtotal)}`
@@ -235,6 +237,7 @@ export function Header() {
             ) : null}
           </AnimatePresence>
         </button>
+        </div>
       </div>
 
       <div className="border-t border-line px-4 py-2 lg:hidden">

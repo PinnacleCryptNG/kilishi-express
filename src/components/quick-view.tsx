@@ -14,7 +14,8 @@ import {
 import { formatNaira } from "@/lib/format";
 import { useCart } from "@/components/cart-context";
 import { useStorefront } from "@/components/storefront-context";
-import { OptionPills } from "@/components/option-pills";
+import { VariantSelector } from "@/components/variant-selector";
+import { AddToCartButton } from "@/components/add-to-cart-button";
 
 export function QuickView() {
   const { quickViewId, closeQuickView } = useStorefront();
@@ -130,7 +131,7 @@ function QuickViewDialog({ productId }: { productId: string }) {
             <p className="mt-2 text-sm text-ink">Halal certified. 100% natural.</p>
 
             <div className="mt-5">
-              <OptionPills
+              <VariantSelector
                 groups={product.optionGroups}
                 selections={selections}
                 onChange={(groupId, choiceId) =>
@@ -165,14 +166,7 @@ function QuickViewDialog({ productId }: { productId: string }) {
         </div>
         <div className="border-t border-line p-4">
           <p className="tabular-nums mb-3 text-2xl text-ink">{formatNaira(lineTotal)}</p>
-          <motion.button
-            type="button"
-            whileTap={reduceMotion ? undefined : { scale: 0.98 }}
-            onClick={addToBag}
-            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-4 font-semibold text-white hover:bg-accent-hover"
-          >
-            {added ? "Added ✓" : "Add to Cart"}
-          </motion.button>
+          <AddToCartButton added={added} onClick={addToBag} />
           {added ? (
             <button
               type="button"
