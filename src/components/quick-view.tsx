@@ -85,7 +85,7 @@ function QuickViewDialog({ productId }: { productId: string }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="quick-view-title"
-        className="absolute inset-0 flex flex-col overflow-hidden bg-bg sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[90vh] sm:w-[min(100%-32px,880px)] sm:-translate-x-1/2 sm:-translate-y-1/2"
+        className="absolute inset-0 flex flex-col overflow-hidden bg-bg sm:inset-auto sm:left-1/2 sm:top-1/2 sm:max-h-[90vh] sm:w-[min(100%-32px,880px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-3xl sm:border sm:border-line"
         initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
@@ -105,7 +105,7 @@ function QuickViewDialog({ productId }: { productId: string }) {
           </button>
         </div>
         <div className="flex flex-1 flex-col overflow-y-auto md:grid md:grid-cols-2 md:gap-4 md:p-4">
-          <div className="relative h-52 shrink-0 overflow-hidden bg-surface md:aspect-[4/5] md:h-auto">
+          <div className="relative h-52 shrink-0 overflow-hidden rounded-none bg-photo md:aspect-[4/5] md:h-auto md:rounded-2xl">
             <Image
               src={product.image.src}
               alt={product.image.alt}
@@ -142,7 +142,7 @@ function QuickViewDialog({ productId }: { productId: string }) {
             <div className="mt-5 flex items-center gap-2">
               <button
                 type="button"
-                className="inline-flex min-h-11 min-w-11 items-center justify-center bg-surface"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-surface"
                 aria-label="Decrease quantity"
                 onClick={() => setQuantity((value) => Math.max(1, value - 1))}
               >
@@ -154,7 +154,7 @@ function QuickViewDialog({ productId }: { productId: string }) {
               </span>
               <button
                 type="button"
-                className="inline-flex min-h-11 min-w-11 items-center justify-center bg-surface"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-surface"
                 aria-label="Increase quantity"
                 onClick={() => setQuantity((value) => value + 1)}
               >
@@ -169,9 +169,9 @@ function QuickViewDialog({ productId }: { productId: string }) {
             type="button"
             whileTap={reduceMotion ? undefined : { scale: 0.98 }}
             onClick={addToBag}
-            className="inline-flex min-h-12 w-full items-center justify-center bg-accent px-4 text-on-dark hover:bg-accent-hover"
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-4 font-semibold text-white hover:bg-accent-hover"
           >
-            {added ? "Added" : "Add to bag"}
+            {added ? "Added ✓" : "Add to Cart"}
           </motion.button>
           {added ? (
             <button
@@ -182,7 +182,7 @@ function QuickViewDialog({ productId }: { productId: string }) {
                 openDrawer();
               }}
             >
-              View bag
+              View cart
             </button>
           ) : null}
         </div>

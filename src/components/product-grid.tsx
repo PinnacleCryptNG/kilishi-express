@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { motion } from "motion/react";
 import {
+  filterHeading,
   productInFilter,
   productMatchesQuery,
   products,
@@ -52,17 +53,24 @@ export function ProductGrid() {
   }, [filter, query, sort]);
 
   return (
-    <section id="shop" className="scroll-mt-24 bg-bg py-20 md:py-28">
+    <section id="shop" className="bg-surface py-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <Reveal>
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <h2 className="text-4xl text-ink md:text-5xl">Shop</h2>
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+            <div>
+              <h2 className="font-display text-3xl font-bold text-ink">
+                {filterHeading(filter)}
+              </h2>
+              <p className="mt-2 text-muted">
+                Popular packs worth taking a closer look at.
+              </p>
+            </div>
             <label className="flex min-h-11 items-center gap-3 text-sm text-ink">
               Sort
               <select
                 value={sort}
                 onChange={(event) => setSort(event.target.value as SortId)}
-                className="min-h-11 border border-line bg-bg px-3"
+                className="min-h-11 rounded-xl border border-line bg-surface-card px-3"
               >
                 <option value="featured">Featured</option>
                 <option value="price-asc">Price: Low to High</option>
@@ -72,11 +80,7 @@ export function ProductGrid() {
           </div>
         </Reveal>
 
-        <div
-          className="mt-8 flex flex-wrap gap-2"
-          role="tablist"
-          aria-label="Product categories"
-        >
+        <div className="mt-6 flex flex-wrap gap-2" role="tablist" aria-label="Product categories">
           {shopFilters.map((item) => {
             const selected = filter === item.id;
             return (
@@ -85,8 +89,8 @@ export function ProductGrid() {
                 type="button"
                 role="tab"
                 aria-selected={selected}
-                className={`relative min-h-11 min-w-11 shrink-0 px-4 text-[15px] ${
-                  selected ? "text-on-dark" : "text-muted"
+                className={`relative min-h-11 rounded-full px-4 text-sm font-medium ${
+                  selected ? "text-white" : "bg-surface-card text-ink"
                 }`}
                 onClick={() => {
                   setFilter(item.id as FilterId);
@@ -96,7 +100,7 @@ export function ProductGrid() {
                 {selected ? (
                   <motion.span
                     layoutId="category-pill"
-                    className="absolute inset-0 bg-accent"
+                    className="absolute inset-0 rounded-full bg-accent"
                     transition={{ type: "spring", stiffness: 420, damping: 34 }}
                   />
                 ) : null}
@@ -111,7 +115,7 @@ export function ProductGrid() {
             Results for “{query.trim()}”.{" "}
             <button
               type="button"
-              className="text-ink underline"
+              className="font-medium text-ink underline"
               onClick={() => setQuery("")}
             >
               Clear
@@ -122,9 +126,9 @@ export function ProductGrid() {
         {visible.length === 0 ? (
           <p className="mt-10 text-muted">No products match this filter.</p>
         ) : (
-          <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-3">
+          <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
             {visible.map((product, index) => (
-              <Reveal key={product.id} delay={(index % 3) * 0.045}>
+              <Reveal key={product.id} delay={(index % 4) * 0.045}>
                 <ProductCard product={product} />
               </Reveal>
             ))}

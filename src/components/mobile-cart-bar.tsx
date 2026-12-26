@@ -16,12 +16,12 @@ export function MobileCartBar() {
         type="button"
         whileTap={reduceMotion ? undefined : { scale: 0.98 }}
         onClick={openDrawer}
-        className="flex min-h-12 w-full items-center justify-between bg-accent px-4 text-on-dark"
+        className="flex min-h-12 w-full items-center justify-between rounded-xl bg-accent px-4 font-semibold text-white"
       >
         <span className="tabular-nums">
           {itemCount} {itemCount === 1 ? "item" : "items"}, {formatNaira(subtotal)}
         </span>
-        <span>View bag</span>
+        <span>View cart</span>
       </motion.button>
     </div>
   );

@@ -2,37 +2,51 @@
 
 :root {
   --bg: #ffffff;
-  --surface: #f2f5f3;
-  --surface-dark: #111714;
-  --text: #111714;
-  --text-muted: #4b5852;
+  --surface: #f4f7f5;
+  --surface-card: #ffffff;
+  --surface-dark: #0f1713;
+  --text: #0f1713;
+  --text-muted: #52615a;
   --text-on-dark: #f7faf8;
   --text-on-dark-muted: #b6c2bc;
-  --line: #dde5e0;
-  --accent: #14532d;
-  --accent-hover: #0f3f22;
+  --line: #e5ece8;
+  --line-strong: #d8e2dc;
+  --accent: #15803d;
+  --accent-hover: #166534;
+  --accent-soft: #ecfdf5;
   --danger: #b91c1c;
+  --photo: #f2f5f3;
 }
 
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-surface-card: var(--surface-card);
   --color-surface-dark: var(--surface-dark);
   --color-ink: var(--text);
   --color-muted: var(--text-muted);
   --color-on-dark: var(--text-on-dark);
   --color-on-dark-muted: var(--text-on-dark-muted);
   --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
   --color-accent: var(--accent);
   --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
   --color-danger: var(--danger);
-  --font-display: var(--font-newsreader), "Times New Roman", serif;
+  --color-photo: var(--photo);
+  --font-display: var(--font-sora), "Sora", sans-serif;
   --font-sans: var(--font-ibm-plex), "IBM Plex Sans", sans-serif;
 }
 
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 5.5rem;
+}
+
+@media (max-width: 1023px) {
+  html {
+    scroll-padding-top: 9rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -58,7 +72,7 @@ body {
 }
 
 ::selection {
-  background: var(--surface);
+  background: var(--accent-soft);
   color: var(--text);
 }
 
@@ -71,8 +85,8 @@ h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.025em;
+  font-weight: 700;
+  letter-spacing: -0.03em;
   line-height: 1.08;
   text-wrap: balance;
 }
@@ -104,6 +118,7 @@ select {
   color: var(--text);
   padding: 10px 14px;
   min-height: 44px;
+  border-radius: 12px;
 }
 
 .skip-link:focus {

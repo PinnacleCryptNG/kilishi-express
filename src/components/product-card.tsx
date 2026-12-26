@@ -7,6 +7,7 @@ import {
   defaultSelections,
   describeSelections,
   lineId,
+  productBadge,
   resolvePrice,
   type Product,
 } from "@/lib/catalog";
@@ -22,8 +23,9 @@ export function ProductCard({ product }: { product: Product }) {
   const [selections, setSelections] = useState(() => defaultSelections(product));
   const [added, setAdded] = useState(false);
   const price = resolvePrice(product, selections);
+  const badge = productBadge(product);
 
-  const addToBag = () => {
+  const addToCart = () => {
     addItem({
       lineId: lineId(product.id, selections),
       productId: product.id,
@@ -39,10 +41,13 @@ export function ProductCard({ product }: { product: Product }) {
   };
 
   return (
-    <article className="flex h-full flex-col">
+    <motion.article
+      className="flex h-full flex-col rounded-2xl border border-line bg-surface-card p-4 transition-all hover:shadow-md"
+      whileHover={reduceMotion ? undefined : { y: -4 }}
+    >
       <button
         type="button"
-        className="group relative block aspect-[4/5] overflow-hidden bg-surface"
+        className="group relative block aspect-[4/5] overflow-hidden rounded-xl bg-photo"
         onClick={() => openQuickView(product.id)}
         aria-label={`Quick view ${product.name}`}
       >
@@ -51,30 +56,35 @@ export function ProductCard({ product }: { product: Product }) {
           alt={product.image.alt}
           width={product.image.width}
           height={product.image.height}
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
           style={
             product.image.objectPosition
               ? { objectPosition: product.image.objectPosition }
               : undefined
           }
-          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 33vw"
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
         />
+        <span className="absolute top-2 left-2 rounded-full bg-accent px-2 py-1 text-[11px] font-semibold text-white">
+          {badge}
+        </span>
       </button>
 
       <div className="flex flex-1 flex-col pt-4">
-        <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
-          <button
-            type="button"
-            onClick={() => openQuickView(product.id)}
-            className="min-h-11 text-left font-display text-lg leading-tight text-ink"
-          >
-            {product.name}
-          </button>
-          <p className="tabular-nums shrink-0 text-base font-semibold text-ink">
-            {formatNaira(price)}
-            {product.category === "other" ? "/kg" : ""}
-          </p>
-        </div>
+        <p className="text-[11px] font-semibold tracking-wider text-muted uppercase">
+          Kilishi Express
+        </p>
+        <button
+          type="button"
+          onClick={() => openQuickView(product.id)}
+          className="mt-1 min-h-11 text-left font-display text-base font-semibold text-ink"
+        >
+          {product.name}
+        </button>
+        <p className="tabular-nums mt-1 text-lg font-bold text-ink">
+          {formatNaira(price)}
+          {product.category === "other" ? "/kg" : ""}
+        </p>
+        <p className="mt-1 text-xs text-accent">In stock · Fresh batch</p>
 
         <div className="mt-3">
           <OptionPills
@@ -90,13 +100,13 @@ export function ProductCard({ product }: { product: Product }) {
           <motion.button
             type="button"
             whileTap={reduceMotion ? undefined : { scale: 0.98 }}
-            onClick={addToBag}
-            className="inline-flex min-h-12 w-full items-center justify-center bg-accent px-4 text-on-dark hover:bg-accent-hover"
+            onClick={addToCart}
+            className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent py-3 font-semibold text-white hover:bg-accent-hover"
           >
-            {added ? "Added" : "Add to bag"}
+            {added ? "Added ✓" : "Add to Cart"}
           </motion.button>
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }
