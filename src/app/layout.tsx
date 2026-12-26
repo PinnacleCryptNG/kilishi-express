@@ -1,20 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { IBM_Plex_Sans, Sora } from "next/font/google";
 import { AppChrome } from "@/components/app-chrome";
 import "./globals.css";
 
-const spaceGrotesk = Space_Grotesk({
+const sora = Sora({
   subsets: ["latin"],
   weight: ["500", "600", "700"],
   display: "swap",
-  variable: "--font-space-grotesk",
+  variable: "--font-sora",
 });
 
-const inter = Inter({
+const ibmPlexSans = IBM_Plex_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
   display: "swap",
-  variable: "--font-inter",
+  variable: "--font-ibm-plex",
 });
 
 const siteUrl =
@@ -27,9 +27,9 @@ const siteUrl =
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Kilishi Express | Fresh Kaduna Kilishi, Delivered Worldwide",
+  title: "Kilishi Express | Kaduna kilishi, packed fresh to order",
   description:
-    "100% natural, Halal-certified spiced beef jerky, mutton kilishi, and meat floss from Kaduna. Order online 24/7.",
+    "Spiced beef, honey-glazed, tigernut, and mutton kilishi from Kaduna. Halal-certified and shipped across Nigeria and worldwide.",
   applicationName: "Kilishi Express",
   icons: {
     icon: [
@@ -39,15 +39,15 @@ export const metadata: Metadata = {
     apple: [{ url: "/apple-icon.png", sizes: "180x180" }],
   },
   openGraph: {
-    title: "Kilishi Express (kXPFOODS.NG®)",
+    title: "Kilishi Express",
     description:
-      "Fresh Kaduna kilishi, delivered worldwide. 100% natural, Halal-certified.",
+      "Kaduna’s finest kilishi, packed fresh to order.",
     images: [
       {
-        url: "/images/studio/product-spicy.jpg",
-        width: 1200,
-        height: 1500,
-        alt: "Kilishi Express Spicy Beef Jerky pouch",
+        url: "/images/studio/hero-editorial.jpg",
+        width: 1152,
+        height: 864,
+        alt: "Kilishi Express spicy, honey, and tigernut pouches with kilishi",
       },
     ],
     locale: "en_NG",
@@ -56,7 +56,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#15803D",
+  themeColor: "#0F6D3E",
   width: "device-width",
   initialScale: 1,
 };
@@ -65,7 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${spaceGrotesk.variable} ${inter.variable} h-full antialiased`}
+      className={`${sora.variable} ${ibmPlexSans.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-bg font-sans text-ink">
         <AppChrome>{children}</AppChrome>

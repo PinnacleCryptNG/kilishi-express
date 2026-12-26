@@ -4,9 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Menu, Search, ShoppingBag, X } from "lucide-react";
+import { Menu, Search, ShoppingBag } from "lucide-react";
 import { formatNaira } from "@/lib/format";
-import { brand } from "@/lib/brand";
 import {
   productMatchesQuery,
   products,
@@ -16,31 +15,26 @@ import {
 import { useCart } from "@/components/cart-context";
 import { useStorefront } from "@/components/storefront-context";
 import { BrandLogo } from "@/components/brand-logo";
-import { WhatsAppIcon } from "@/components/BrandIcons";
-import { IconLink } from "@/components/social-links";
+import { MobileNav } from "@/components/mobile-nav";
 
-const nav: { label: string; href?: string; filter?: FilterId; target?: string }[] = [
+const nav: { label: string; href?: string; filter?: FilterId }[] = [
   { label: "Shop", filter: "all" },
-  { label: "Categories", target: "categories" },
   { label: "Wholesale", href: "/#wholesale" },
   { label: "Our Story", href: "/#story" },
+  { label: "Contact", href: "/#contact" },
 ];
 
 export function AnnouncementBar() {
   return (
     <div className="bg-surface-dark text-on-dark">
       <p className="mx-auto flex h-9 max-w-6xl items-center justify-center px-3 text-center text-[11px] leading-none sm:px-6 sm:text-sm">
-        Fresh and Delightful. Open 24/7 — Worldwide Delivery from Kaduna.
+        Open 24/7. Packed in Kaduna and shipped worldwide.
       </p>
     </div>
   );
 }
 
-function SearchField({
-  compact = false,
-}: {
-  compact?: boolean;
-}) {
+function SearchField({ compact = false }: { compact?: boolean }) {
   const { openQuickView, setFilter, setQuery } = useStorefront();
   const reduceMotion = useReducedMotion();
   const [draft, setDraft] = useState("");
@@ -86,7 +80,7 @@ function SearchField({
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
-          placeholder="Search kilishi, floss, wholesale..."
+          placeholder="Search kilishi, floss, wholesale"
           className="min-h-11 w-full bg-transparent text-sm text-ink outline-none placeholder:text-muted"
           aria-label="Search products"
         />
@@ -117,8 +111,8 @@ function SearchField({
                       src={product.image.src}
                       alt=""
                       width={40}
-                      height={50}
-                      className="h-12 w-10 rounded-lg bg-photo object-cover"
+                      height={40}
+                      className="h-10 w-10 rounded-lg bg-photo object-cover"
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm font-medium text-ink">
@@ -146,18 +140,6 @@ export function Header() {
   const reduceMotion = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const go = (item: (typeof nav)[number]) => {
-    if (item.filter) {
-      browseCollection(item.filter);
-      return;
-    }
-    if (item.target) {
-      document.getElementById(item.target)?.scrollIntoView({
-        behavior: reduceMotion ? "auto" : "smooth",
-      });
-    }
-  };
-
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-bg">
       <div className="relative mx-auto flex h-[4.5rem] max-w-6xl items-center gap-3 px-4 sm:px-6">
@@ -166,10 +148,10 @@ export function Header() {
           className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-ink lg:hidden"
           aria-expanded={menuOpen}
           aria-controls="mobile-nav"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-          onClick={() => setMenuOpen((open) => !open)}
+          aria-label="Open menu"
+          onClick={() => setMenuOpen(true)}
         >
-          {menuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          <Menu className="h-5 w-5" />
         </button>
 
         <Link
@@ -195,7 +177,7 @@ export function Header() {
                 key={item.label}
                 type="button"
                 className="inline-flex min-h-11 items-center px-3 text-sm font-medium text-ink"
-                onClick={() => go(item)}
+                onClick={() => browseCollection(item.filter ?? "all")}
               >
                 {item.label}
               </button>
@@ -207,14 +189,10 @@ export function Header() {
           <SearchField />
         </div>
 
-        <div className="ml-auto flex items-center lg:ml-2">
-          <IconLink href={brand.whatsappUrl} label="Order on WhatsApp" external>
-            <WhatsAppIcon className="h-5 w-5" />
-          </IconLink>
         <button
           type="button"
           onClick={openDrawer}
-          className="relative inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-ink"
+          className="relative ml-auto inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-ink lg:ml-2"
           aria-label={
             ready && itemCount > 0
               ? `Cart, ${itemCount} items, ${formatNaira(subtotal)}`
@@ -237,45 +215,13 @@ export function Header() {
             ) : null}
           </AnimatePresence>
         </button>
-        </div>
       </div>
 
       <div className="border-t border-line px-4 py-2 lg:hidden">
         <SearchField compact />
       </div>
 
-      {menuOpen ? (
-        <nav
-          id="mobile-nav"
-          className="border-t border-line bg-bg px-4 py-2 lg:hidden"
-          aria-label="Mobile"
-        >
-          {nav.map((item) =>
-            item.href ? (
-              <Link
-                key={item.label}
-                href={item.href}
-                className="flex min-h-11 items-center text-ink"
-                onClick={() => setMenuOpen(false)}
-              >
-                {item.label}
-              </Link>
-            ) : (
-              <button
-                key={item.label}
-                type="button"
-                className="flex min-h-11 w-full items-center text-left text-ink"
-                onClick={() => {
-                  go(item);
-                  setMenuOpen(false);
-                }}
-              >
-                {item.label}
-              </button>
-            ),
-          )}
-        </nav>
-      ) : null}
+      <MobileNav open={menuOpen} onClose={() => setMenuOpen(false)} />
     </header>
   );
 }

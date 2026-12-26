@@ -30,11 +30,11 @@ export function ScrollReveal({
 
       gsap.fromTo(
         targets,
-        { opacity: 0, y: 22 },
+        { opacity: 0, y: 14 },
         {
           opacity: 1,
           y: 0,
-          duration: 0.5,
+          duration: 0.32,
           stagger: 0.06,
           ease: "power3.out",
           scrollTrigger: {

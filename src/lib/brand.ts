@@ -16,10 +16,10 @@ export const brand = {
   coverage:
     "Nationwide across Nigeria and worldwide delivery. Shipping fee is confirmed on WhatsApp based on destination.",
   whatsappDisplay: "+234 701 619 7738",
-  whatsappLocal: "07016197738",
+  whatsappLocal: "0701 619 7738",
   whatsappUrl: "https://wa.me/2347016197738",
   callDisplay: "+234 704 517 3333",
-  callLocal: "07045173333",
+  callLocal: "0704 517 3333",
   callUrl: "tel:+2347045173333",
   email: "kxpfoodsnigeria@gmail.com",
   instagramHandle: "@kilishixpress.kd",
