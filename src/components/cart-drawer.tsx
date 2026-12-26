@@ -195,7 +195,7 @@ export function CartDrawer() {
           >
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <h2 id={titleId} className="text-2xl text-ink">
-                Bag
+                Cart
               </h2>
               <button
                 ref={closeRef}
@@ -225,7 +225,7 @@ export function CartDrawer() {
                             alt={imageAlt}
                             width={72}
                             height={90}
-                            className="h-[90px] w-[72px] bg-surface object-cover"
+                            className="h-[90px] w-[72px] rounded-xl bg-photo object-cover"
                           />
                         ) : null}
                         <div className="min-w-0 flex-1">
@@ -240,7 +240,7 @@ export function CartDrawer() {
                           <div className="mt-2 flex items-center gap-2">
                             <button
                               type="button"
-                              className="inline-flex min-h-11 min-w-11 items-center justify-center bg-surface"
+                              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-surface"
                               aria-label={`Decrease quantity of ${item.name}`}
                               onClick={() =>
                                 setQuantity(item.lineId, item.quantity - 1)
@@ -254,7 +254,7 @@ export function CartDrawer() {
                             </span>
                             <button
                               type="button"
-                              className="inline-flex min-h-11 min-w-11 items-center justify-center bg-surface"
+                              className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-surface"
                               aria-label={`Increase quantity of ${item.name}`}
                               onClick={() =>
                                 setQuantity(item.lineId, item.quantity + 1)
@@ -301,9 +301,9 @@ export function CartDrawer() {
                           key={value}
                           type="button"
                           aria-pressed={details.fulfillment === value}
-                          className={`min-h-11 px-3 ${
+                          className={`min-h-11 rounded-xl px-3 font-medium ${
                             details.fulfillment === value
-                              ? "bg-ink text-on-dark"
+                              ? "bg-accent text-white"
                               : "bg-surface text-ink"
                           }`}
                           onClick={() => update("fulfillment", value)}
@@ -330,7 +330,7 @@ export function CartDrawer() {
                           ).map(([value, label]) => (
                             <label
                               key={value}
-                              className="flex min-h-11 items-center gap-3 bg-surface px-3"
+                              className="flex min-h-11 items-center gap-3 rounded-xl bg-surface px-3"
                             >
                               <input
                                 type="radio"
@@ -406,7 +406,7 @@ export function CartDrawer() {
                   </div>
 
                   {sent ? (
-                    <div className="mt-5 bg-surface p-4">
+                    <div className="mt-5 rounded-2xl bg-surface p-4">
                       <p className="text-ink">
                         WhatsApp should now be open with order {orderRef}. If it
                         did not open, copy the summary into the chat.
@@ -414,7 +414,7 @@ export function CartDrawer() {
                       <div className="mt-3 flex flex-col gap-2">
                         <button
                           type="button"
-                          className="inline-flex min-h-11 items-center justify-center bg-bg px-4"
+                          className="inline-flex min-h-11 items-center justify-center rounded-xl bg-bg px-4"
                           onClick={() => {
                             clearCart();
                             setSent(false);
@@ -444,14 +444,14 @@ export function CartDrawer() {
                   type="button"
                   whileTap={reduceMotion ? undefined : { scale: 0.98 }}
                   onClick={sendWhatsApp}
-                  className="inline-flex min-h-12 w-full items-center justify-center bg-accent px-4 text-on-dark hover:bg-accent-hover"
+                  className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-4 font-semibold text-white hover:bg-accent-hover"
                 >
                   Complete Order on WhatsApp
                 </motion.button>
                 <button
                   type="button"
                   onClick={copySummary}
-                  className="mt-2 inline-flex min-h-12 w-full items-center justify-center bg-surface px-4 text-ink"
+                  className="mt-2 inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-surface px-4 font-medium text-ink"
                 >
                   {copied ? "Order summary copied" : "Copy order summary"}
                 </button>
@@ -474,7 +474,7 @@ function EmptyBag() {
 
   return (
     <div>
-      <p className="text-muted">Your bag is empty.</p>
+      <p className="text-muted">Your cart is empty.</p>
       <ul className="mt-4 divide-y divide-line">
         {emptyBagQuickAdds.map((entry) => {
           const product = getProduct(entry.productId);
@@ -489,7 +489,7 @@ function EmptyBag() {
                   alt=""
                   width={48}
                   height={60}
-                  className="h-14 w-11 bg-surface object-cover"
+                  className="h-14 w-11 rounded-lg bg-photo object-cover"
                 />
                 <div>
                   <p className="text-ink">{entry.label}</p>
@@ -498,7 +498,7 @@ function EmptyBag() {
               </div>
               <button
                 type="button"
-                className="inline-flex min-h-11 items-center justify-center bg-accent px-3 text-sm text-on-dark"
+                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-accent px-3 text-sm font-semibold text-white"
                 onClick={() =>
                   addItem({
                     lineId: lineId(product.id, selections),
@@ -552,7 +552,7 @@ function Field({
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
         onChange={(event) => onChange(event.target.value)}
-        className="min-h-12 w-full border border-line bg-bg px-3 text-ink"
+        className="min-h-12 w-full rounded-xl border border-line bg-bg px-3 text-ink"
       />
       {error ? (
         <p id={`${id}-error`} className="mt-1 text-sm text-danger">

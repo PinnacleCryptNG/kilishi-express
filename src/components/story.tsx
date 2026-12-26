@@ -4,10 +4,10 @@ import { Reveal } from "@/components/reveal";
 
 export function Story() {
   return (
-    <section id="story" className="scroll-mt-24 bg-bg py-20 md:py-28">
+    <section id="story" className="bg-bg py-20">
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-16">
         <Reveal>
-          <div className="relative aspect-[4/5] w-full max-w-md overflow-hidden bg-surface">
+          <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-surface">
             <Image
               src="/images/studio/founder-portrait.jpg"
               alt="Muhammad Kabir Adam, CEO of Kilishi Express"
@@ -19,31 +19,50 @@ export function Story() {
           </div>
         </Reveal>
         <Reveal delay={0.06}>
-          <h2 className="text-4xl text-ink md:text-5xl">
+          <p className="text-xs font-semibold tracking-wider text-accent uppercase">
+            Our Story
+          </p>
+          <h2 className="mt-3 font-display text-3xl font-bold text-ink md:text-4xl">
             Made in Kaduna by Muhammad Kabir Adam.
           </h2>
-          <p className="mt-5 max-w-md text-[17px] text-muted">
+          <p className="mt-5 max-w-md text-muted">
             {brand.legalName} packs Fresh and Delightful kilishi in Kaduna.
             Every labelled pack is 100% natural and Halal-certified.
           </p>
-          <dl className="mt-8 space-y-3 text-[15px] text-ink">
+          <dl className="mt-8 space-y-3 text-sm text-ink">
             <div>
               <dt className="text-muted">Store</dt>
               <dd>{brand.shortAddress}</dd>
             </div>
             <div>
-              <dt className="text-muted">Online orders</dt>
+              <dt className="text-muted">Online</dt>
               <dd>Open 24/7</dd>
             </div>
             <div>
-              <dt className="text-muted">Store pickup</dt>
-              <dd>Monday–Sunday, 10am–7pm</dd>
+              <dt className="text-muted">Pickup</dt>
+              <dd>Mon–Sun, 10am–7pm</dd>
             </div>
             <div>
               <dt className="text-muted">Delivery</dt>
-              <dd>Monday–Saturday, 10am–7pm</dd>
+              <dd>Mon–Sat, 10am–7pm</dd>
             </div>
           </dl>
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <a
+              href={brand.whatsappUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-12 items-center justify-center rounded-xl bg-accent px-6 font-semibold text-white hover:bg-accent-hover"
+            >
+              Order on WhatsApp
+            </a>
+            <a
+              href={brand.callUrl}
+              className="inline-flex min-h-12 items-center justify-center rounded-xl border border-line-strong px-6 font-semibold text-ink hover:border-accent"
+            >
+              Call {brand.callLocal}
+            </a>
+          </div>
         </Reveal>
       </div>
     </section>

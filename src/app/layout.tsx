@@ -1,13 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Sans, Newsreader } from "next/font/google";
+import { IBM_Plex_Sans, Sora } from "next/font/google";
 import { AppChrome } from "@/components/app-chrome";
 import "./globals.css";
 
-const newsreader = Newsreader({
+const sora = Sora({
   subsets: ["latin"],
-  weight: ["500", "600"],
+  weight: ["600", "700", "800"],
   display: "swap",
-  variable: "--font-newsreader",
+  variable: "--font-sora",
 });
 
 const ibmPlexSans = IBM_Plex_Sans({
@@ -27,9 +27,9 @@ const siteUrl =
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Kilishi Express | Kaduna kilishi, made fresh",
+  title: "Kilishi Express | Fresh Kaduna Kilishi, Delivered Worldwide",
   description:
-    "100% natural, Halal-certified spiced beef jerky and meat floss from Kaduna. Order online 24/7.",
+    "100% natural, Halal-certified spiced beef jerky, mutton kilishi, and meat floss from Kaduna. Order online 24/7.",
   applicationName: "Kilishi Express",
   icons: {
     icon: "/images/studio/logo-clean.png",
@@ -37,13 +37,13 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Kilishi Express (kXPFOODS.NG®)",
     description:
-      "Kaduna kilishi, made fresh. 100% natural, Halal-certified spiced beef jerky and meat floss.",
+      "Fresh Kaduna kilishi, delivered worldwide. 100% natural, Halal-certified.",
     images: [
       {
-        url: "/images/studio/hero-editorial.jpg",
-        width: 1920,
-        height: 1080,
-        alt: "Spiced Kilishi Express kilishi strip on charcoal slate",
+        url: "/images/studio/product-spicy.jpg",
+        width: 1200,
+        height: 1500,
+        alt: "Kilishi Express Spicy Beef Jerky pouch",
       },
     ],
     locale: "en_NG",
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#111714",
+  themeColor: "#0F1713",
   width: "device-width",
   initialScale: 1,
 };
@@ -61,7 +61,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${newsreader.variable} ${ibmPlexSans.variable} h-full antialiased`}
+      className={`${sora.variable} ${ibmPlexSans.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-bg font-sans text-ink">
         <AppChrome>{children}</AppChrome>

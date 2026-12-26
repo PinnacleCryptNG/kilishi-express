@@ -25,6 +25,8 @@ export type OptionGroup = {
   choices: Choice[];
 };
 
+export type ProductTag = "Bestseller" | "Halal" | "Bulk";
+
 export type Product = {
   id: string;
   category: CategoryId;
@@ -35,17 +37,40 @@ export type Product = {
   image: ProductImage;
   basePrice?: number;
   optionGroups: OptionGroup[];
+  tags: ProductTag[];
   featuredRank: number;
 };
 
-export type FilterId = "all" | "regular" | "wholesale" | "ram" | "other";
+export type FilterId =
+  | "all"
+  | "regular"
+  | "wholesale"
+  | "bundles"
+  | "ram"
+  | "floss"
+  | "pantry";
 
 export const shopFilters: { id: FilterId; label: string }[] = [
   { id: "all", label: "All" },
-  { id: "regular", label: "Kilishi" },
+  { id: "regular", label: "Regular Kilishi" },
   { id: "wholesale", label: "Wholesale" },
+  { id: "bundles", label: "10-in-1 & Unbranded" },
   { id: "ram", label: "Ram & Mutton" },
-  { id: "other", label: "Floss & Spice" },
+  { id: "floss", label: "Meat Floss" },
+  { id: "pantry", label: "Kuli Kuli & Spice" },
+];
+
+export const categoryCards: {
+  id: FilterId;
+  title: string;
+  subtitle: string;
+}[] = [
+  { id: "regular", title: "Regular Kilishi", subtitle: "100g, 250g & 500g" },
+  { id: "wholesale", title: "Wholesale (1–5kg)", subtitle: "Bulk flavour packs" },
+  { id: "bundles", title: "10-in-1 & Unbranded", subtitle: "Reseller bundles" },
+  { id: "ram", title: "Ram & Mutton", subtitle: "500g, 1kg & 2kg" },
+  { id: "floss", title: "Meat Floss", subtitle: "Beef & Chicken" },
+  { id: "pantry", title: "Kuli Kuli & Spice", subtitle: "Pantry essentials" },
 ];
 
 const studio = {
@@ -135,6 +160,7 @@ export const products: Product[] = [
       },
       heatGroup,
     ],
+    tags: ["Bestseller", "Halal"],
     featuredRank: 1,
   },
   {
@@ -155,6 +181,7 @@ export const products: Product[] = [
         ],
       },
     ],
+    tags: ["Bestseller", "Halal"],
     featuredRank: 2,
   },
   {
@@ -175,6 +202,7 @@ export const products: Product[] = [
         ],
       },
     ],
+    tags: ["Halal"],
     featuredRank: 3,
   },
   {
@@ -198,6 +226,7 @@ export const products: Product[] = [
       },
       heatGroup,
     ],
+    tags: ["Bulk", "Halal"],
     featuredRank: 4,
   },
   {
@@ -220,6 +249,7 @@ export const products: Product[] = [
         ],
       },
     ],
+    tags: ["Bulk", "Halal"],
     featuredRank: 5,
   },
   {
@@ -242,6 +272,7 @@ export const products: Product[] = [
         ],
       },
     ],
+    tags: ["Bulk", "Halal"],
     featuredRank: 6,
   },
   {
@@ -252,6 +283,7 @@ export const products: Product[] = [
     image: studio.wholesale,
     basePrice: 16000,
     optionGroups: [heatGroup],
+    tags: ["Bulk", "Halal"],
     featuredRank: 7,
   },
   {
@@ -271,6 +303,7 @@ export const products: Product[] = [
         ],
       },
     ],
+    tags: ["Bulk", "Halal"],
     featuredRank: 8,
   },
   {
@@ -282,6 +315,7 @@ export const products: Product[] = [
     image: studio.wholesale,
     basePrice: 27500,
     optionGroups: [],
+    tags: ["Bulk"],
     featuredRank: 9,
   },
   {
@@ -301,6 +335,7 @@ export const products: Product[] = [
         ],
       },
     ],
+    tags: ["Halal"],
     featuredRank: 10,
   },
   {
@@ -312,6 +347,7 @@ export const products: Product[] = [
     image: studio.beefFloss,
     basePrice: 40000,
     optionGroups: [],
+    tags: ["Bestseller", "Halal"],
     featuredRank: 11,
   },
   {
@@ -323,6 +359,7 @@ export const products: Product[] = [
     image: studio.chickenFloss,
     basePrice: 50000,
     optionGroups: [],
+    tags: ["Halal"],
     featuredRank: 12,
   },
   {
@@ -334,6 +371,7 @@ export const products: Product[] = [
     image: studio.craftPile,
     basePrice: 6000,
     optionGroups: [],
+    tags: ["Halal"],
     featuredRank: 13,
   },
   {
@@ -345,6 +383,7 @@ export const products: Product[] = [
     image: studio.craft,
     basePrice: 20000,
     optionGroups: [],
+    tags: ["Halal"],
     featuredRank: 14,
   },
 ];
@@ -355,10 +394,24 @@ export function getProduct(id: string): Product | undefined {
 
 export function productInFilter(product: Product, filter: FilterId): boolean {
   if (filter === "all") return true;
-  if (filter === "wholesale") {
-    return product.category === "wholesale" || product.category === "bundles";
+  if (filter === "floss") {
+    return product.id === "beef-floss" || product.id === "chicken-floss";
+  }
+  if (filter === "pantry") {
+    return product.id === "kuli-kuli" || product.id === "suya-spice";
   }
   return product.category === filter;
+}
+
+export function productBadge(product: Product): ProductTag {
+  if (product.tags.includes("Bestseller")) return "Bestseller";
+  if (product.tags.includes("Bulk")) return "Bulk";
+  return "Halal";
+}
+
+export function filterHeading(filter: FilterId): string {
+  if (filter === "all") return "Featured Products";
+  return shopFilters.find((item) => item.id === filter)?.label ?? "Featured Products";
 }
 
 export function defaultSelections(product: Product): Record<string, string> {
