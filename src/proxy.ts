@@ -10,6 +10,15 @@ export async function proxy(request: NextRequest) {
   const key = process.env.SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return response;
 
+  // Nobody signed in: go straight to sign-in instead of loading a page first.
+  const { pathname } = request.nextUrl;
+  const open = pathname === "/dashboard/sign-in" || pathname === "/dashboard/welcome";
+  const hasSession = request.cookies.getAll().some(({ name }) => /^sb-.+-auth-token(\.\d+)?$/.test(name));
+  if (!hasSession) {
+    if (open || request.method !== "GET") return response;
+    return NextResponse.redirect(new URL("/dashboard/sign-in", request.url));
+  }
+
   const client = createServerClient(url, key, {
     global: { fetch: (input, init) => steadyFetch(input, init) },
     cookies: {
