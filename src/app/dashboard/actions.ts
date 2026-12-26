@@ -143,8 +143,10 @@ async function signInLink(email: string) {
   const admin = adminClient();
   const { data, error } = await admin.auth.admin.generateLink({ type: "recovery", email });
   if (error) throw error;
-  const host = (await headers()).get("host");
-  const base = process.env.NEXT_PUBLIC_SITE_URL || `https://${host}`;
+  const host = (await headers()).get("host") ?? "";
+  // Only a published site has https; the copy on this computer does not.
+  const scheme = /^(localhost|127\.0\.0\.1)(:|$)/.test(host) ? "http" : "https";
+  const base = (process.env.NEXT_PUBLIC_SITE_URL || `${scheme}://${host}`).replace(/\/$/, "");
   return { userId: data.user.id, link: `${base}/dashboard/welcome?token=${data.properties.hashed_token}` };
 }
 
