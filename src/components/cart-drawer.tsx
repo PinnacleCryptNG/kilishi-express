@@ -1,14 +1,28 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { placeOrder } from "@/app/(shop)/actions";
 import { useCatalogue } from "@/components/catalogue-context";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { BinIcon, CloseIcon, MinusIcon, PlusIcon } from "@/components/icons";
+import {
+  BikeIcon,
+  BinIcon,
+  CashIcon,
+  CheckIcon,
+  CloseIcon,
+  MinusIcon,
+  OrdersIcon,
+  PlusIcon,
+  ShopIcon,
+  WhatsAppIcon,
+} from "@/components/icons";
+import { PackRow, PackTile } from "@/components/pack-tile";
+import { Tear } from "@/components/tear";
 import { brand } from "@/lib/brand";
+import { flavours } from "@/lib/flavours";
 import { digitsOnly, formatNaira } from "@/lib/format";
+import { pictureFor, toneFor } from "@/lib/invoice";
 import {
   buildOrderSummary,
   createOrderRef,
@@ -194,6 +208,12 @@ export function CartDrawer() {
     setSent(false);
   };
 
+  const done = Boolean(saved) && items.length === 0;
+  const packs = items.map((item) => ({ productId: item.productId, variantId: item.lineId }));
+  const newest = packs[packs.length - 1];
+  const tone = done ? "green" : newest ? toneFor(newest) : "yellow";
+  const shelf = newest ? packs.map(pictureFor).reverse() : flavours.map((flavour) => flavour.pouch);
+
   return (
     <AnimatePresence>
       {drawerOpen ? (
@@ -212,7 +232,7 @@ export function CartDrawer() {
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="absolute inset-y-0 right-0 flex h-dvh w-full max-w-md flex-col bg-bg pb-[env(safe-area-inset-bottom)]"
+            className="absolute inset-y-0 right-0 flex h-dvh w-full max-w-lg flex-col bg-bg pb-[env(safe-area-inset-bottom)]"
             initial={reduceMotion ? { opacity: 0 } : { x: "100%" }}
             animate={{ opacity: 1, x: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { x: "100%" }}
@@ -222,251 +242,250 @@ export function CartDrawer() {
                 : { type: "spring", stiffness: 380, damping: 36 }
             }
           >
-            <div className="flex items-center justify-between border-b border-line px-4 py-3">
-              <div>
-                <h2 id={titleId} className="font-display text-xl text-ink">
-                  Your order
+            <button
+              ref={closeRef}
+              type="button"
+              onClick={closeDrawer}
+              className="absolute top-3 right-3 z-20 inline-flex h-12 w-12 items-center justify-center rounded-full bg-ink text-white transition-colors hover:bg-accent"
+              aria-label="Close order"
+            >
+              <CloseIcon className="h-5 w-5" aria-hidden="true" />
+            </button>
+
+            <div className="flex-1 overflow-y-auto overscroll-contain">
+              <header data-tone={tone} className="order-head printed bg-sheet text-on-sheet">
+                <h2 id={titleId} className="order-head-title">
+                  {done ? "Now press send" : "Your order"}
                 </h2>
-                <p className="tabular-nums text-sm text-muted">
-                  {itemCount ? `${itemCount} ${itemCount === 1 ? "item" : "items"}` : null}
+                <p className="mt-2 text-lg leading-tight font-extrabold tabular-nums">
+                  {done
+                    ? saved?.ref
+                    : itemCount
+                      ? `${itemCount} ${itemCount === 1 ? "item" : "items"}`
+                      : "Nothing in it yet"}
                 </p>
-              </div>
-              <button
-                ref={closeRef}
-                type="button"
-                onClick={closeDrawer}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-xl"
-                aria-label="Close order"
-              >
-                <CloseIcon className="h-5 w-5" aria-hidden="true" />
-              </button>
-            </div>
+                <PackRow srcs={shelf} />
+                <Tear side="bottom" seed={9} fibre={false} className="text-bg" />
+              </header>
 
-            <div className="flex-1 overflow-y-auto px-4 py-4">
-              {saved && items.length === 0 ? (
-                <OrderSaved order={saved} onDone={() => { setSaved(null); closeDrawer(); }} />
-              ) : items.length === 0 ? (
-                <EmptyBag />
-              ) : (
-                <ul className="flex flex-col gap-4">
-                  {items.map((item) => {
-                    const product = getProduct(item.productId);
-                    const imageSrc = product?.image.src ?? item.imageSrc;
-                    const imageAlt = product?.image.alt ?? item.imageAlt ?? item.name;
-                    return (
-                      <li key={item.lineId} className="flex gap-3">
-                        {imageSrc ? (
-                          <Image
-                            src={imageSrc}
-                            alt={imageAlt}
-                            width={64}
-                            height={64}
-                            className="h-16 w-16 shrink-0 rounded-xl bg-photo object-cover"
-                          />
-                        ) : null}
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-start justify-between gap-3">
-                            <div className="min-w-0">
-                              <p className="font-semibold text-ink">{item.name}</p>
-                              {item.variantLabel ? (
-                                <p className="text-sm text-muted">{item.variantLabel}</p>
-                              ) : null}
+              <div className="px-4 pt-3 pb-6 sm:px-6">
+                {done && saved ? (
+                  <OrderSaved order={saved} onDone={() => { setSaved(null); closeDrawer(); }} />
+                ) : items.length === 0 ? (
+                  <EmptyBag />
+                ) : (
+                  <ul className="flex flex-col gap-5">
+                    {items.map((item) => {
+                      const product = getProduct(item.productId);
+                      const kilos = item.quantityUnit === "kg";
+                      return (
+                        <li key={item.lineId} className="flex gap-3.5 sm:gap-4">
+                          <PackTile item={{ productId: item.productId, variantId: item.lineId }} className="h-28 w-22" sizes="88px" />
+                          <div className="flex min-w-0 flex-1 flex-col justify-between gap-2">
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <p className="text-xl leading-tight font-extrabold text-ink">{product?.name ?? item.name}</p>
+                                {item.variantLabel ? (
+                                  <p className="text-muted">{plainChoice(item.variantLabel)}</p>
+                                ) : null}
+                              </div>
+                              <p className="figure shrink-0 pt-0.5 text-2xl text-ink">
+                                {formatNaira(item.unitPrice * item.quantity)}
+                              </p>
                             </div>
-                            <p className="tabular-nums shrink-0 text-sm font-semibold text-ink">
-                              {formatNaira(item.unitPrice * item.quantity)}
-                            </p>
+                            <div className="flex items-center justify-between gap-2">
+                              <div className="flex items-center rounded-full bg-surface">
+                                <button
+                                  type="button"
+                                  className="inline-flex h-12 w-12 items-center justify-center rounded-full transition-colors hover:bg-ink hover:text-white"
+                                  aria-label={`Decrease quantity of ${item.name}`}
+                                  onClick={() => setQuantity(item.lineId, item.quantity - 1)}
+                                >
+                                  <MinusIcon className="h-4 w-4" aria-hidden="true" />
+                                </button>
+                                <span aria-live="polite" className="min-w-9 text-center text-lg font-extrabold tabular-nums">
+                                  {item.quantity}
+                                  {kilos ? "kg" : ""}
+                                </span>
+                                <button
+                                  type="button"
+                                  className="inline-flex h-12 w-12 items-center justify-center rounded-full transition-colors hover:bg-ink hover:text-white"
+                                  aria-label={`Increase quantity of ${item.name}`}
+                                  onClick={() => setQuantity(item.lineId, item.quantity + 1)}
+                                >
+                                  <PlusIcon className="h-4 w-4" aria-hidden="true" />
+                                </button>
+                              </div>
+                              <button
+                                type="button"
+                                className="inline-flex h-12 w-12 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface hover:text-danger"
+                                aria-label={`Remove ${item.name}`}
+                                onClick={() => removeItem(item.lineId)}
+                              >
+                                <BinIcon className="h-5.5 w-5.5" aria-hidden="true" />
+                              </button>
+                            </div>
                           </div>
-                          <div className="mt-2 flex items-center gap-2">
-                            <button
-                              type="button"
-                              className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-surface"
-                              aria-label={`Decrease quantity of ${item.name}`}
-                              onClick={() => setQuantity(item.lineId, item.quantity - 1)}
-                            >
-                              <MinusIcon className="h-4 w-4" aria-hidden="true" />
-                            </button>
-                            <span className="tabular-nums min-w-8 text-center">
-                              {item.quantity}
-                              {item.quantityUnit === "kg" ? " kg" : ""}
-                            </span>
-                            <button
-                              type="button"
-                              className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-surface"
-                              aria-label={`Increase quantity of ${item.name}`}
-                              onClick={() => setQuantity(item.lineId, item.quantity + 1)}
-                            >
-                              <PlusIcon className="h-4 w-4" aria-hidden="true" />
-                            </button>
-                            <button
-                              type="button"
-                              className="ml-auto inline-flex h-11 w-11 items-center justify-center text-danger"
-                              aria-label={`Remove ${item.name}`}
-                              onClick={() => removeItem(item.lineId)}
-                            >
-                              <BinIcon className="h-4 w-4" aria-hidden="true" />
-                            </button>
-                          </div>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
 
-              {items.length > 0 ? (
-                <div className="mt-6 space-y-4">
-                  <fieldset>
-                    <legend className="mb-2 font-semibold text-ink">How would you like to get it?</legend>
-                    <div className="grid grid-cols-2 gap-2">
-                      {(
-                        [
-                          ["delivery", "Delivery"],
-                          ["pickup", "Pickup in Kaduna"],
-                        ] as [Fulfillment, string][]
-                      ).map(([value, label]) => (
-                        <button
-                          key={value}
-                          type="button"
-                          aria-pressed={details.fulfillment === value}
-                          className={`min-h-11 rounded-xl px-3 text-sm font-medium ${
-                            details.fulfillment === value
-                              ? "bg-ink text-white"
-                              : "bg-surface text-ink"
-                          }`}
-                          onClick={() => update("fulfillment", value)}
-                        >
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                  </fieldset>
-
-                  {details.fulfillment === "pickup" ? (
+                {items.length > 0 ? (
+                  <div className="mt-9 grid gap-8">
                     <fieldset>
-                      <legend className="mb-2 font-semibold text-ink">Payment</legend>
-                      <div className="space-y-2">
+                      <legend className="order-legend">Pickup or delivery?</legend>
+                      <div className="grid grid-cols-2 gap-2.5">
                         {(
                           [
-                            ["pay-at-pickup", "Pay at pickup"],
-                            ["bank-transfer", "Bank transfer, details sent on WhatsApp"],
-                          ] as [PickupPayment, string][]
-                        ).map(([value, label]) => (
-                          <label
+                            ["pickup", "Pickup", ShopIcon, "Our Kaduna shop, every day, 10am to 7pm."],
+                            ["delivery", "Delivery", BikeIcon, "Worldwide. We send out Monday to Saturday."],
+                          ] as const satisfies readonly (readonly [Fulfillment, string, typeof ShopIcon, string])[]
+                        ).map(([value, label, Icon, text]) => (
+                          <Choice
                             key={value}
-                            className="flex min-h-11 items-center gap-3 rounded-xl bg-surface px-3"
-                          >
-                              <input
-                                type="radio"
-                                name="payment"
-                                checked={details.payment === value}
-                                onChange={() => update("payment", value)}
-                                className="accent-accent"
-                              />
-                            <span className="text-ink">{label}</span>
-                          </label>
+                            name="fulfilment"
+                            checked={details.fulfillment === value}
+                            onChange={() => update("fulfillment", value)}
+                            icon={<Icon className="h-10 w-10" />}
+                            label={label}
+                            text={text}
+                          />
                         ))}
                       </div>
                     </fieldset>
-                  ) : (
-                    <p className="text-sm text-muted">
-                      Delivery runs {brand.hours.deliveryShort}. The fee is confirmed
-                      in chat.
-                    </p>
-                  )}
 
-                  <Field
-                    id="fullName"
-                    label="Full name"
-                    value={details.fullName}
-                    error={errors.fullName}
-                    onChange={(value) => update("fullName", value)}
-                    autoComplete="name"
-                  />
-                  <Field
-                    id="phone"
-                    label="Phone number"
-                    value={details.phone}
-                    error={errors.phone}
-                    onChange={(value) => update("phone", value)}
-                    autoComplete="tel"
-                    inputMode="tel"
-                  />
-                  {details.fulfillment === "pickup" ? (
-                    <Field
-                      id="pickupNote"
-                      label="Pickup note (optional)"
-                      value={details.pickupNote}
-                      onChange={(value) => update("pickupNote", value)}
-                    />
-                  ) : (
-                    <>
-                      <Field
-                        id="address"
-                        label="Delivery address"
-                        value={details.address}
-                        error={errors.address}
-                        onChange={(value) => update("address", value)}
-                        autoComplete="street-address"
-                      />
-                      <Field
-                        id="cityState"
-                        label="City / State"
-                        value={details.cityState}
-                        error={errors.cityState}
-                        onChange={(value) => update("cityState", value)}
-                      />
-                      <Field
-                        id="country"
-                        label="Country"
-                        value={details.country}
-                        error={errors.country}
-                        onChange={(value) => update("country", value)}
-                        autoComplete="country-name"
-                      />
-                    </>
-                  )}
+                    {details.fulfillment === "pickup" ? (
+                      <fieldset>
+                        <legend className="order-legend">How will you pay?</legend>
+                        <div className="grid grid-cols-2 gap-2.5">
+                          {(
+                            [
+                              ["pay-at-pickup", "At pickup", CashIcon, "Pay when you collect it."],
+                              ["bank-transfer", "Transfer", WhatsAppIcon, "We send the account number on WhatsApp."],
+                            ] as const satisfies readonly (readonly [PickupPayment, string, typeof CashIcon, string])[]
+                          ).map(([value, label, Icon, text]) => (
+                            <Choice
+                              key={value}
+                              name="payment"
+                              checked={details.payment === value}
+                              onChange={() => update("payment", value)}
+                              icon={<Icon className="h-10 w-10" />}
+                              label={label}
+                              text={text}
+                            />
+                          ))}
+                        </div>
+                      </fieldset>
+                    ) : null}
 
-                  {sent ? (
-                    <div className="rounded-2xl bg-surface p-4">
-                      <p className="text-ink">
-                        WhatsApp should open with order {orderRef}. If it did not,
-                        send the same details in chat.
-                      </p>
-                      <button
-                        type="button"
-                        className="mt-3 inline-flex min-h-11 items-center text-ink"
-                        onClick={() => {
-                          clearCart();
-                          setSent(false);
-                          setOrderRef(null);
-                          setDetails(emptyDetails);
-                        }}
-                      >
-                        Clear order
-                      </button>
-                    </div>
-                  ) : null}
-                </div>
-              ) : null}
+                    <section className="grid gap-4">
+                      <h3 className="order-legend mb-0!">{details.fulfillment === "pickup" ? "Who’s collecting?" : "Where is it going?"}</h3>
+                      <Field
+                        id="fullName"
+                        label="Full name"
+                        value={details.fullName}
+                        error={errors.fullName}
+                        onChange={(value) => update("fullName", value)}
+                        autoComplete="name"
+                      />
+                      <Field
+                        id="phone"
+                        label="Phone number"
+                        value={details.phone}
+                        error={errors.phone}
+                        onChange={(value) => update("phone", value)}
+                        autoComplete="tel"
+                        inputMode="tel"
+                      />
+                      {details.fulfillment === "pickup" ? (
+                        <Field
+                          id="pickupNote"
+                          label="Pickup note (optional)"
+                          value={details.pickupNote}
+                          onChange={(value) => update("pickupNote", value)}
+                        />
+                      ) : (
+                        <>
+                          <Field
+                            id="address"
+                            label="Delivery address"
+                            value={details.address}
+                            error={errors.address}
+                            onChange={(value) => update("address", value)}
+                            autoComplete="street-address"
+                          />
+                          <div className="grid gap-4 min-[26rem]:grid-cols-2 min-[26rem]:gap-2.5">
+                            <Field
+                              id="cityState"
+                              label="City and state"
+                              value={details.cityState}
+                              error={errors.cityState}
+                              onChange={(value) => update("cityState", value)}
+                            />
+                            <Field
+                              id="country"
+                              label="Country"
+                              value={details.country}
+                              error={errors.country}
+                              onChange={(value) => update("country", value)}
+                              autoComplete="country-name"
+                            />
+                          </div>
+                        </>
+                      )}
+                    </section>
+
+                    {sent ? (
+                      <div className="rounded-2xl bg-surface p-4">
+                        <p className="text-ink">
+                          WhatsApp should open with order {orderRef}. If it did not,
+                          send the same details in chat.
+                        </p>
+                        <button
+                          type="button"
+                          className="mt-3 inline-flex min-h-11 items-center font-extrabold text-ink underline underline-offset-4"
+                          onClick={() => {
+                            clearCart();
+                            setSent(false);
+                            setOrderRef(null);
+                            setDetails(emptyDetails);
+                          }}
+                        >
+                          Clear order
+                        </button>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : null}
+              </div>
             </div>
 
             {items.length > 0 ? (
-              <div className="border-t border-line p-4">
-                <p className="mb-3 flex items-center justify-between text-ink">
-                  <span>Total</span>
-                  <span className="tabular-nums text-xl font-semibold">
-                    {formatNaira(subtotal)}
+              <div className="relative bg-field px-4 pt-3 pb-4 text-ink sm:px-6 sm:pb-6">
+                <div className="absolute inset-x-0 bottom-full">
+                  <Tear side="bottom" seed={12} fibre={false} className="text-field" />
+                </div>
+                <p className="flex items-end justify-between gap-4">
+                  <span className="text-lg leading-tight font-extrabold">
+                    Total
+                    {details.fulfillment === "delivery" ? (
+                      <span className="block text-base font-medium">before the delivery fee</span>
+                    ) : null}
                   </span>
+                  <span className="figure text-5xl">{formatNaira(subtotal)}</span>
                 </p>
                 {problem ? (
-                  <p role="alert" className="mb-3 rounded-xl bg-accent-soft p-3 text-ink">{problem}</p>
+                  <p role="alert" className="mt-3 rounded-xl bg-bg p-3 font-extrabold text-danger">{problem}</p>
                 ) : null}
                 <button
                   type="button"
                   onClick={sendWhatsApp}
                   aria-disabled={saving}
-                  className="inline-flex min-h-12 w-full items-center justify-center rounded-xl bg-accent px-4 font-semibold text-white hover:bg-accent-hover"
+                  className={`${bigButton} mt-3 w-full bg-accent text-white hover:bg-ink`}
                 >
+                  <WhatsAppIcon className="h-6 w-6" aria-hidden="true" />
                   {saving ? "Saving your order…" : "Order on WhatsApp"}
                 </button>
               </div>
@@ -478,38 +497,72 @@ export function CartDrawer() {
   );
 }
 
+const bigButton =
+  "inline-flex min-h-15 items-center justify-center gap-2.5 rounded-xl px-4 text-xl leading-tight font-extrabold transition-colors";
+
+/** "Size: 100g, Heat: Hot" reads better as "100g, Hot" next to the picture. */
+const plainChoice = (label: string) =>
+  label.split(", ").map((part) => part.split(": ").pop()).join(", ");
+
+function Choice({
+  name,
+  checked,
+  onChange,
+  icon,
+  label,
+  text,
+}: {
+  name: string;
+  checked: boolean;
+  onChange: () => void;
+  icon: ReactNode;
+  label: string;
+  text: string;
+}) {
+  return (
+    <label className="order-choice">
+      <input type="radio" name={name} checked={checked} onChange={onChange} className="sr-only" />
+      <span className="flex items-start justify-between">
+        {icon}
+        <span className="order-choice-tick">
+          <CheckIcon className="h-4 w-4" aria-hidden="true" />
+        </span>
+      </span>
+      <span className="figure mt-3 block text-2xl">{label}</span>
+      <span className="mt-1 block text-base leading-snug">{text}</span>
+    </label>
+  );
+}
+
 type SavedOrder = { ref: string; path: string; whatsappUrl: string };
 
 function OrderSaved({ order, onDone }: { order: SavedOrder; onDone: () => void }) {
   return (
     <div role="status">
-      <p className="font-display text-4xl text-accent">Send it and you’re done</p>
-      <p className="mt-3 text-lg text-ink">
-        Order {order.ref} is saved. Press send in WhatsApp so the shop can reply
-        and confirm it.
+      <p className="text-xl leading-snug text-ink">
+        Your order is saved and written out for you in WhatsApp. Press send there,
+        and the shop will reply to confirm it.
       </p>
-      <div className="mt-6 grid gap-2">
+      <div className="mt-6 grid gap-2.5">
         <a
           href={order.whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex min-h-13 items-center justify-center rounded-xl bg-accent px-4 text-lg font-extrabold text-white hover:bg-accent-hover"
+          className={`${bigButton} bg-accent text-white hover:bg-ink`}
         >
+          <WhatsAppIcon className="h-6 w-6" aria-hidden="true" />
           Open WhatsApp
         </a>
         <a
           href={order.path}
           target="_blank"
           rel="noopener"
-          className="inline-flex min-h-13 items-center justify-center rounded-xl bg-field px-4 text-lg font-extrabold text-ink hover:bg-ink hover:text-white"
+          className={`${bigButton} bg-field text-ink hover:bg-ink hover:text-white`}
         >
+          <OrdersIcon className="h-6 w-6" aria-hidden="true" />
           See your invoice
         </a>
-        <button
-          type="button"
-          onClick={onDone}
-          className="min-h-13 rounded-xl bg-surface px-4 text-lg font-extrabold text-ink hover:bg-line"
-        >
+        <button type="button" onClick={onDone} className={`${bigButton} bg-surface text-ink hover:bg-line`}>
           Back to the shop
         </button>
       </div>
@@ -523,35 +576,26 @@ function EmptyBag() {
 
   return (
     <div>
-      <p className="text-lg text-ink">Nothing here yet. Start with a bestseller:</p>
-      <ul className="mt-4 flex flex-col gap-3">
+      <p className="text-xl text-ink">Start with a 250g pack:</p>
+      <ul className="mt-4 grid gap-3">
         {emptyBagQuickAdds.map((entry) => {
           const product = getProduct(entry.productId);
           if (!product) return null;
           const selections = { ...defaultSelections(product), size: entry.size };
           const price = resolvePrice(product, selections);
+          const id = lineId(product.id, selections);
+          const soldOut = product.soldOut?.includes(id);
           return (
-            <li key={entry.productId} className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <Image
-                  src={product.image.src}
-                  alt=""
-                  width={48}
-                  height={48}
-                  className="h-12 w-12 rounded-lg bg-photo object-cover"
-                />
-                <div>
-                  <p className="text-ink">{entry.label}</p>
-                  <p className="tabular-nums text-sm text-muted">{formatNaira(price)}</p>
-                </div>
-              </div>
+            <li key={entry.productId}>
               <button
                 type="button"
-                disabled={product.soldOut?.includes(lineId(product.id, selections))}
-                className="inline-flex min-h-11 items-center justify-center rounded-xl bg-accent px-3 text-sm disabled:opacity-40 font-semibold text-white"
+                disabled={soldOut}
+                aria-label={`Add ${entry.label}`}
+                data-tone={toneFor({ productId: product.id, variantId: id })}
+                className="quick-add printed bg-sheet text-on-sheet"
                 onClick={() =>
                   addItem({
-                    lineId: lineId(product.id, selections),
+                    lineId: id,
                     productId: product.id,
                     name: product.name,
                     imageSrc: product.image.src,
@@ -562,7 +606,14 @@ function EmptyBag() {
                   })
                 }
               >
-                Add
+                <PackRow srcs={[pictureFor({ productId: product.id, variantId: id })]} />
+                <span className="min-w-0 flex-1">
+                  <span className="figure block text-3xl uppercase">{product.name.replace(" Kilishi", "")}</span>
+                  <span className="mt-1 block text-lg font-extrabold">{soldOut ? "Sold out" : formatNaira(price)}</span>
+                </span>
+                <span className="quick-add-plus">
+                  <PlusIcon className="h-5 w-5" aria-hidden="true" />
+                </span>
               </button>
             </li>
           );
@@ -591,7 +642,7 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block font-semibold text-ink">
+      <label htmlFor={id} className="mb-1.5 block text-lg leading-tight font-extrabold text-ink">
         {label}
       </label>
       <input
@@ -602,10 +653,10 @@ function Field({
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
         onChange={(event) => onChange(event.target.value)}
-        className="min-h-12 w-full rounded-xl border-2 border-line-strong bg-bg px-3 focus:border-ink text-ink"
+        className={`min-h-14 w-full min-w-0 rounded-xl border-2 bg-bg px-3.5 text-lg text-ink focus:border-ink ${error ? "border-danger" : "border-[#8d7a74]"}`}
       />
       {error ? (
-        <p id={`${id}-error`} className="mt-1 text-sm text-danger">
+        <p id={`${id}-error`} className="mt-1 font-extrabold text-danger">
           {error}
         </p>
       ) : null}

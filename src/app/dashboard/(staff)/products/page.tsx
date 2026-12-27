@@ -13,6 +13,7 @@ export default async function ProductsPage() {
       <Band
         tone="green"
         title="Products"
+        art={["/images/cutout/spicy.webp", "/images/cutout/honey.webp", "/images/cutout/tigernut.webp"]}
         text={
           me.role === "staff"
             ? "Count what’s on the shelf. Leave a box empty if you don’t want to count it."

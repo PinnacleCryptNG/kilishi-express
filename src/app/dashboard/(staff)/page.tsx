@@ -1,12 +1,12 @@
 import Form from "next/form";
-import Image from "next/image";
 import Link from "next/link";
 import { LiveRefresh } from "@/components/dashboard/live-refresh";
 import { Band, button, field } from "@/components/dashboard/ui";
+import { PackTile } from "@/components/pack-tile";
 import { BikeIcon, CancelledIcon, CashIcon, OrdersIcon, PackIcon, SealIcon, SearchIcon, ShopIcon } from "@/components/icons";
 import { statusText, type OrderList, type OrderRow } from "@/lib/dashboard";
 import { formatNaira } from "@/lib/format";
-import { pictureFor, quantityText, shopWhen, type OrderStatus } from "@/lib/invoice";
+import { quantityText, shopWhen, type OrderStatus } from "@/lib/invoice";
 import { staffPage } from "@/lib/server/staff";
 
 export const instant = false;
@@ -45,6 +45,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/dashboard
         tone="yellow"
         title="Orders"
         text={today(counts)}
+        art={["/images/cutout/spicy.webp", "/images/cutout/honey.webp", "/images/cutout/tigernut.webp"]}
         aside={
           <Form action="/dashboard" className="relative w-full sm:w-80">
             <label htmlFor="search" className="sr-only">Find an order by name, phone or number</label>
@@ -75,8 +76,8 @@ export default async function OrdersPage({ searchParams }: PageProps<"/dashboard
                 className={`flex min-w-0 flex-col items-start rounded-xl p-2 transition-colors min-[23rem]:p-2.5 sm:p-4 ${current ? "bg-ink text-white" : "bg-bg hover:bg-accent-soft"}`}
               >
                 <span className="flex w-full flex-wrap items-center justify-between">
-                  <span className="text-2xl leading-none font-extrabold min-[23rem]:text-3xl sm:text-4xl">{counts[id] ?? 0}</span>
-                  <Icon className={`h-5 w-5 min-[23rem]:h-6 min-[23rem]:w-6 sm:h-8 sm:w-8 ${current ? "text-field" : "text-accent"}`} />
+                  <span className="figure text-3xl min-[23rem]:text-4xl sm:text-5xl">{counts[id] ?? 0}</span>
+                  <Icon className={`h-5 w-5 max-[22.4rem]:hidden min-[23rem]:h-6 min-[23rem]:w-6 sm:h-8 sm:w-8 ${current ? "text-field" : "text-accent"}`} />
                 </span>
                 <span className="mt-1.5 dash-label leading-tight font-extrabold sm:text-xl">{label}</span>
               </Link>
@@ -96,7 +97,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/dashboard
         ) : null}
 
         {orders.length === 0 ? (
-          search ? null : <p className="max-w-md py-6 text-xl">{stage.empty}</p>
+          search ? null : <p className="figure max-w-xl py-6 text-3xl leading-tight! sm:text-4xl">{stage.empty}</p>
         ) : (
           <ul className="grid gap-3 sm:gap-4 md:grid-cols-2 2xl:grid-cols-3">
             {orders.map((order) => (
@@ -141,19 +142,19 @@ function Ticket({ order, showStage }: { order: OrderRow; showStage: boolean }) {
             {showStage ? <span className="block font-extrabold text-ink">{statusText(order.status, order.fulfilment)}</span> : null}
           </span>
         </span>
-        <span className="shrink-0 text-xl leading-tight font-extrabold sm:text-2xl">{formatNaira(order.total)}</span>
+        <span className="figure shrink-0 pt-0.5 text-2xl sm:text-3xl">{formatNaira(order.total)}</span>
       </span>
       <span className="grid gap-2 px-4 pb-4 sm:px-5">
         {shown.map((item) => (
           <span key={item.variantId} className="flex items-center gap-3">
-            <Image src={pictureFor(item)} alt="" width={96} height={112} sizes="40px" className="h-11 w-10 shrink-0 object-contain" />
+            <PackTile item={item} className="h-15 w-13 p-1!" sizes="52px" />
             <span className="min-w-0 flex-1 leading-tight">
               <span className="font-extrabold tabular-nums">{quantityText(item)}{item.unit === "kg" ? "" : " ×"}</span> {item.name}
               {item.label ? <span className="block text-base text-muted">{item.label}</span> : null}
             </span>
           </span>
         ))}
-        {rest > 0 ? <span className="pl-13 text-muted">and {rest} more</span> : null}
+        {rest > 0 ? <span className="pl-16 text-muted">and {rest} more</span> : null}
       </span>
       <span className="ticket-stub flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 py-3 font-extrabold">
         <span className="flex min-w-0 items-center gap-2">

@@ -9,22 +9,11 @@ import {
   shopFilters,
   startingPrice,
   type FilterId,
-  type Product,
 } from "@/lib/catalog";
 import { useCatalogue } from "@/components/catalogue-context";
-import { ProductCard, type CardShape } from "@/components/product-card";
+import { ProductCard } from "@/components/product-card";
+import { ProductCarousel } from "@/components/product-carousel";
 import { useStorefront } from "@/components/storefront-context";
-
-/** The full shop is laid out by hand; filtered and searched lists are even. */
-const shapes: Record<string, CardShape> = {
-  "ram-mutton": "wide",
-  "beef-floss": "small",
-  "chicken-floss": "small",
-  "kuli-kuli": "wide",
-  "suya-spice": "wide",
-};
-
-const isFlavour = (product: Product) => product.category === "regular";
 
 type SortId = "featured" | "price-asc" | "price-desc";
 
@@ -129,29 +118,15 @@ export function ProductGrid() {
           <p className="mt-10 text-xl">
             Nothing matches that. Try “honey”, “floss” or “suya”.
           </p>
-        ) : (
-          <>
-            {curated ? (
-              <div className="shop-grid shop-rail">
-                {visible.filter(isFlavour).map((product) => (
-                  <ProductCard key={product.id} product={product} shape="tall" />
-                ))}
-              </div>
-            ) : null}
-            <div className={curated ? "shop-grid shop-rest" : "shop-grid shop-grid-even"}>
-              {(curated ? visible.filter((product) => !isFlavour(product)) : visible).map(
-                (product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    shape={curated ? (shapes[product.id] ?? "small") : "tall"}
-                  />
-                ),
-              )}
-            </div>
-          </>
+        ) : curated ? null : (
+          <div className="shop-grid shop-grid-even">
+            {visible.map((product) => (
+              <ProductCard key={product.id} product={product} shape="tall" />
+            ))}
+          </div>
         )}
       </div>
+      {curated ? <ProductCarousel products={visible} /> : null}
     </section>
   );
 }

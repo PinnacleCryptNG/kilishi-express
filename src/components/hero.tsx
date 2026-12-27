@@ -51,6 +51,7 @@ export function Hero() {
     if (event.pointerType !== "mouse" || !tiltRef.current) return;
     const box = event.currentTarget.getBoundingClientRect();
     const x = (event.clientX - box.left) / box.width - 0.5;
+    event.currentTarget.style.setProperty("--mx", (x * 2).toFixed(3));
     tiltRef.current.style.setProperty("--tilt", `${(x * 14).toFixed(2)}deg`);
   };
 
@@ -131,11 +132,11 @@ export function Hero() {
         <div className="stage-grid">
           <div className="relative z-1 order-2 pb-4 lg:order-1 lg:pb-0">
             <h1 className="text-[2.6rem] sm:text-5xl lg:text-5xl">
-              Kaduna’s kilishi, packed fresh to order
+              Kilishi worth hiding
             </h1>
             <p className="mt-4 max-w-sm text-xl">
-              Thin beef, bold spice and a careful roast. Pick it up in Kaduna or
-              have it sent anywhere in the world.
+              Thin beef, dried, spiced and roasted. Pick a flavour, send your
+              order on WhatsApp and we’ll get it to you, wherever you are.
             </p>
           </div>
 
@@ -187,7 +188,7 @@ export function Hero() {
               <OrderButton
                 product={product}
                 selections={selections}
-                className="bg-accent text-white"
+                className="bg-sheet text-on-sheet"
               />
             </div>
           </div>

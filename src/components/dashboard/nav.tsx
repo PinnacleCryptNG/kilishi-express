@@ -6,10 +6,10 @@ import { OrdersIcon, PeopleIcon, PouchIcon, SalesIcon } from "@/components/icons
 import type { Role } from "@/lib/dashboard";
 
 const places = [
-  { href: "/dashboard", label: "Orders", icon: OrdersIcon, roles: ["owner", "manager", "staff"] },
-  { href: "/dashboard/products", label: "Products", icon: PouchIcon, roles: ["owner", "manager", "staff"] },
-  { href: "/dashboard/sales", label: "Sales", icon: SalesIcon, roles: ["owner", "manager"] },
-  { href: "/dashboard/staff", label: "Staff", icon: PeopleIcon, roles: ["owner"] },
+  { href: "/dashboard", tone: "yellow", label: "Orders", icon: OrdersIcon, roles: ["owner", "manager", "staff"] },
+  { href: "/dashboard/products", tone: "green", label: "Products", icon: PouchIcon, roles: ["owner", "manager", "staff"] },
+  { href: "/dashboard/sales", tone: "red", label: "Sales", icon: SalesIcon, roles: ["owner", "manager"] },
+  { href: "/dashboard/staff", tone: "orange", label: "Staff", icon: PeopleIcon, roles: ["owner"] },
 ];
 
 /** Down the side on a computer, under the thumb on a phone or tablet. */
@@ -18,20 +18,21 @@ export function DashboardNav({ role, place }: { role: Role; place: "side" | "doc
   const side = place === "side";
   return (
     <nav aria-label="Dashboard" className={side ? "grid gap-1.5" : "dash-dock"}>
-      {places.filter((entry) => entry.roles.includes(role)).map(({ href, label, icon: Icon }) => {
+      {places.filter((entry) => entry.roles.includes(role)).map(({ href, tone, label, icon: Icon }) => {
         const current = href === "/dashboard" ? path === href || path.startsWith("/dashboard/orders") : path.startsWith(href);
         return (
           <Link
             key={href}
             href={href}
+            data-tone={tone}
             aria-current={current ? "page" : undefined}
             className={`${
               side
                 ? "flex min-h-14 items-center gap-3.5 rounded-xl px-4 text-xl"
                 : "flex min-h-15 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl dash-label sm:flex-row sm:gap-2.5 sm:text-lg"
-            } leading-none font-extrabold transition-colors ${current ? "bg-ink text-white" : "text-ink hover:bg-surface"}`}
+            } leading-none font-extrabold transition-colors ${current ? "bg-sheet text-on-sheet" : "text-ink hover:bg-surface"}`}
           >
-            <Icon className={`${side ? "h-7 w-7" : "h-6.5 w-6.5"} shrink-0 ${current ? "text-field" : ""}`} />
+            <Icon className={`${side ? "h-7 w-7" : "h-6.5 w-6.5"} shrink-0`} />
             {label}
           </Link>
         );

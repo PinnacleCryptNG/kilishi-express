@@ -27,17 +27,16 @@ export function Story() {
 
   return (
     <section id="story" className="relative overflow-x-clip bg-brand text-white">
-      <Tear side="top" seed={31} className="text-field" />
       <div className="mx-auto grid max-w-7xl items-center gap-x-12 px-4 pt-28 pb-24 sm:px-6 lg:grid-cols-[1fr_1fr] lg:pt-36 lg:pb-32">
         <div className="relative">
-          <h2 className="text-6xl text-field sm:text-7xl lg:text-8xl">Tear a piece. Pass it on.</h2>
+          <h2 className="text-6xl text-field sm:text-7xl lg:text-8xl">Thin enough to see through</h2>
           <p className="mt-6 max-w-lg text-xl sm:text-2xl">
-            Kilishi starts as beef, cut into sheets so thin you can see light
-            through the gaps. It’s dried, covered in spice and roasted.
+            Kilishi is beef, cut into wide thin sheets, dried, covered in spice
+            and roasted. Hold one up and the light comes through the gaps.
           </p>
           <p className="mt-4 max-w-lg text-xl sm:text-2xl">
-            Then it goes round the room, everybody tears some, and the pack
-            finishes faster than you planned.
+            Now tear off a corner and pass the rest round. You probably won’t get
+            it back.
           </p>
           <button
             type="button"

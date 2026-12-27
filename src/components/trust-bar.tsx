@@ -1,8 +1,8 @@
 const facts = [
-  { title: "Halal-certified", detail: "Every labelled pack" },
-  { title: "Order any time", detail: "Confirmed on WhatsApp" },
+  { title: "Halal-certified", detail: "On every labelled pack" },
+  { title: "Order at any hour", detail: "We confirm on WhatsApp" },
   { title: "Pickup every day", detail: "10am to 7pm, Jos Road, Kaduna" },
-  { title: "Delivery Monday to Saturday", detail: "Across Nigeria and abroad" },
+  { title: "Delivered worldwide", detail: "Sent out Monday to Saturday" },
 ];
 
 /** What people check before ordering, straight under the flavour stage. */

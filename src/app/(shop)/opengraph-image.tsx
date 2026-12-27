@@ -7,7 +7,7 @@ export const contentType = "image/jpeg";
 
 export default function ShopShareImage() {
   return shareImage({
-    title: "Kaduna’s kilishi, packed fresh",
+    title: "Kilishi worth hiding",
     line: "Spicy, honey and tiger nut. Sent across Nigeria and worldwide.",
     pictures: flavours.map((flavour) => flavour.pouch),
     background: "#ffc20e",

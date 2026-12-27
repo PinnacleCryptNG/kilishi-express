@@ -42,7 +42,7 @@ export const productPages: ProductPage[] = [
     heading: "Spicy kilishi",
     word: "Spicy",
     wordSize: 34,
-    intro: "Our house kilishi. Thin beef, coated in spice and roasted. Take it hot, or extra hot if you mean it.",
+    intro: "Thin beef, red with pepper and roasted. Hot will warm you up. Extra hot will test you.",
     title: "Spicy kilishi from Kaduna, hot or extra hot",
     description:
       "Order spicy beef kilishi from Kaduna in 100g, 250g and 500g packs, or by the kilo. Hot or extra hot, halal-certified, delivered across Nigeria and worldwide.",
@@ -62,7 +62,7 @@ export const productPages: ProductPage[] = [
     heading: "Honey kilishi",
     word: "Honey",
     wordSize: 30,
-    intro: "Sweet first, then the spice catches up. Thin roasted beef, finished with honey.",
+    intro: "Sweet at the first bite, then the pepper catches up. Thin roasted beef, finished with honey.",
     title: "Honey kilishi from Kaduna",
     description:
       "Order honey beef kilishi from Kaduna in 100g, 250g and 500g packs, or by the kilo. Halal-certified, delivered across Nigeria and worldwide.",
@@ -82,7 +82,7 @@ export const productPages: ProductPage[] = [
     heading: "Tiger nut kilishi",
     word: "Tiger nut",
     wordSize: 22,
-    intro: "Thin roasted beef with tiger nut and date palm, the two things that go into a good cup of kunun aya.",
+    intro: "Tiger nut and date palm, the two things in a good cup of kunun aya, on thin roasted beef.",
     title: "Tiger nut kilishi from Kaduna",
     description:
       "Order tiger nut beef kilishi from Kaduna, made with date palm, in 100g, 250g and 500g packs or by the kilo. Halal-certified, delivered across Nigeria and worldwide.",
@@ -113,7 +113,7 @@ export const productPages: ProductPage[] = [
     heading: "Ram and mutton kilishi",
     word: "Ram",
     wordSize: 38,
-    intro: "The same idea as our beef kilishi, made with ram and mutton. Packed by weight, from half a kilo.",
+    intro: "Same spice, different meat. Packed by weight, from half a kilo.",
     title: "Ram and mutton kilishi from Kaduna",
     description:
       "Order ram and mutton kilishi from Kaduna in 500g, 1kg and 2kg packs. Halal-certified, delivered across Nigeria and worldwide.",
@@ -130,7 +130,7 @@ export const productPages: ProductPage[] = [
     heading: "Beef floss",
     word: "Floss",
     wordSize: 34,
-    intro: "Beef worked into fine, dry threads. Sold by the kilo and packed in clear tubs.",
+    intro: "Beef pulled into fine, dry threads you can put on nearly anything. Sold by the kilo, in clear tubs.",
     title: "Beef floss by the kilo",
     description:
       "Order beef floss (dambun nama) by the kilo from Kilishi Express in Kaduna. Halal-certified, delivered across Nigeria and worldwide.",
@@ -153,7 +153,7 @@ export const productPages: ProductPage[] = [
     heading: "Chicken floss",
     word: "Chicken",
     wordSize: 24,
-    intro: "Chicken worked into light, fluffy threads. Sold by the kilo and packed in clear tubs.",
+    intro: "Chicken pulled into light, fluffy threads. Sold by the kilo, in clear tubs.",
     title: "Chicken floss by the kilo",
     description:
       "Order chicken floss (dambun kaza) by the kilo from Kilishi Express in Kaduna. Halal-certified, delivered across Nigeria and worldwide.",
@@ -198,7 +198,7 @@ export const productPages: ProductPage[] = [
     heading: "Suya spice",
     word: "Suya",
     wordSize: 36,
-    intro: "Ground spice for suya at home. Sold by the kilo.",
+    intro: "The pepper that makes suya taste like suya, ground and ready for your own grill. Sold by the kilo.",
     title: "Suya spice by the kilo",
     description:
       "Order ground suya spice by the kilo from Kilishi Express in Kaduna. Halal-certified, delivered across Nigeria and worldwide.",

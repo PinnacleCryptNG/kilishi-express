@@ -1,8 +1,8 @@
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { OrderActions } from "@/components/dashboard/order-actions";
 import { Band, card, type Tone } from "@/components/dashboard/ui";
+import { PackTile } from "@/components/pack-tile";
 import { BackIcon, BikeIcon, OrdersIcon, PackIcon, SealIcon, ShopIcon } from "@/components/icons";
 import { statusText, type StaffOrder } from "@/lib/dashboard";
 import { formatNaira } from "@/lib/format";
@@ -25,6 +25,7 @@ export default async function OrderPage({ params }: PageProps<"/dashboard/orders
       <Band
         tone={tones[order.status]}
         title={order.name}
+        art={order.items.map(pictureFor)}
         text={<p className="tabular-nums">{order.ref}, {shopDate(order.createdAt, true)}</p>}
         above={
           <Link href={`/dashboard?show=${order.status}`} className="-mt-2 mb-2 inline-flex min-h-11 items-center gap-2 text-lg font-extrabold underline-offset-4 hover:underline">
@@ -46,13 +47,13 @@ export default async function OrderPage({ params }: PageProps<"/dashboard/orders
             <h2 className="text-3xl">What to pack</h2>
             <ul className="mt-4 grid gap-4">
               {order.items.map((item) => (
-                <li key={item.variantId} className="grid grid-cols-[3.5rem_minmax(0,1fr)_auto] items-center gap-x-3 sm:grid-cols-[4.5rem_minmax(0,1fr)_auto] sm:gap-x-5">
-                  <Image src={pictureFor(item)} alt="" width={144} height={176} sizes="72px" className="h-18 w-14 object-contain sm:h-22 sm:w-18" />
+                <li key={item.variantId} className="grid grid-cols-[4.5rem_minmax(0,1fr)_auto] items-center gap-x-3.5 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto] sm:gap-x-5">
+                  <PackTile item={item} className="h-22 w-18 sm:h-27 sm:w-22" sizes="88px" />
                   <p className="min-w-0 text-lg leading-tight">
                     <span className="block text-xl leading-tight font-extrabold sm:text-2xl">{quantityText(item)}{item.unit === "kg" ? "" : " ×"} {item.name}</span>
                     {item.label ? <span className="block text-muted">{item.label}</span> : null}
                   </p>
-                  <p className="text-lg font-extrabold tabular-nums">{formatNaira(item.unitPrice * item.quantity)}</p>
+                  <p className="figure text-2xl sm:text-3xl">{formatNaira(item.unitPrice * item.quantity)}</p>
                 </li>
               ))}
             </ul>
@@ -66,7 +67,7 @@ export default async function OrderPage({ params }: PageProps<"/dashboard/orders
                 </>
               )}
               <dt className="font-extrabold">{awaitingFee(order) ? "Total before delivery" : "Total"}</dt>
-              <dd className="text-right text-2xl font-extrabold tabular-nums">{formatNaira(order.total)}</dd>
+              <dd className="figure text-right text-4xl">{formatNaira(order.total)}</dd>
             </dl>
           </section>
 
@@ -128,7 +129,7 @@ function Journey({ status, pickup }: { status: Exclude<OrderStatus, "cancelled">
           ) : null}
           <span
             className={`inline-flex h-12 w-12 items-center justify-center rounded-full sm:h-14 sm:w-14 ${
-              index === at ? "bg-bg text-ink ring-3 ring-ink" : index < at ? "bg-ink text-white" : "border-3 border-dotted border-current"
+              index === at ? "scale-115 bg-bg text-ink ring-3 ring-ink" : index < at ? "bg-ink text-white" : "border-3 border-dotted border-current"
             }`}
           >
             <Icon className="h-6.5 w-6.5 sm:h-7.5 sm:w-7.5" />

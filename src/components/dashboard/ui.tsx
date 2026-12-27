@@ -1,4 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
+import { PackRow } from "@/components/pack-tile";
 import { Tear } from "@/components/tear";
 
 export type Tone = "yellow" | "red" | "green" | "orange" | "roast";
@@ -10,6 +11,7 @@ export function Band({
   text,
   aside,
   above,
+  art,
   children,
 }: {
   tone: Tone;
@@ -17,22 +19,26 @@ export function Band({
   text?: ReactNode;
   aside?: ReactNode;
   above?: ReactNode;
+  /** Cut-out packs that stand in the header. */
+  art?: string[];
   children?: ReactNode;
 }) {
   // The longest word sets the size, so a long surname never breaks in two.
   const longest = Math.max(...title.split(/[\s-]+/).map((word) => word.length + 1));
+  const short = title.length < 10;
   return (
-    <div data-tone={tone} className="band relative bg-sheet text-on-sheet">
+    <div data-tone={tone} className="printed overflow-hidden bg-sheet text-on-sheet">
       <div className="dash-wrap relative pt-6 pb-14 sm:pt-9 sm:pb-20">
+        {art?.length ? <div data-title={title} className={`band-art ${short ? "" : "max-sm:hidden"} ${text || children ? "" : "band-art-low"}`}><PackRow srcs={art} /></div> : null}
         {above}
-        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+        <div className={`relative z-2 flex flex-wrap items-end justify-between gap-x-10 gap-y-5 ${art ? "xl:justify-start" : ""}`}>
           <div className="min-w-0 max-w-full">
-            <h1 className="dash-title" style={{ "--longest": longest } as CSSProperties}>{title}</h1>
-            {text ? <div className="mt-3.5 max-w-[36rem] sm:mt-4.5 text-lg leading-snug">{text}</div> : null}
+            <h1 className={`dash-title ${short ? "" : "dash-title-long"}`} style={{ "--longest": longest } as CSSProperties}>{title}</h1>
+            {text ? <div className={`mt-3 max-w-[30rem] text-lg leading-snug sm:mt-4 ${art?.length && short ? "min-[22.5rem]:max-sm:mr-34" : ""}`}>{text}</div> : null}
           </div>
           {aside}
         </div>
-        {children}
+        <div className="relative z-2">{children}</div>
       </div>
       <Tear side="bottom" seed={9} fibre={false} className="text-surface" />
     </div>

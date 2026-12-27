@@ -7,7 +7,7 @@ const supabaseHost = process.env.SUPABASE_URL
 const pictureFiles = [
   "./src/assets/fonts/*.ttf",
   "./public/images/cutout/*.webp",
-  "./public/images/studio/logo-clean.png",
+  "./public/images/studio/logo-*.png",
 ];
 
 const nextConfig: NextConfig = {

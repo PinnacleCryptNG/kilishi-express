@@ -44,6 +44,11 @@ export function ProductStage({ page }: { page: ProductPage }) {
       data-tone={look?.tone}
       data-fly-scope
       className="stage item-stage"
+      onPointerMove={(event) => {
+        if (event.pointerType !== "mouse") return;
+        const box = event.currentTarget.getBoundingClientRect();
+        event.currentTarget.style.setProperty("--mx", (((event.clientX - box.left) / box.width) * 2 - 1).toFixed(3));
+      }}
       style={{ "--word-n": page.wordSize, "--word-size": `${page.wordSize}vw` } as CSSProperties}
     >
       <div className="sheet" aria-hidden="true">
@@ -108,27 +113,30 @@ export function ProductStage({ page }: { page: ProductPage }) {
       </div>
 
       <div className="stage-grid">
-        <div className="relative z-3 pt-2">
+        {/* On a phone the order card sits straight under the name, with the words after it. */}
+        <div className="max-lg:contents lg:relative lg:z-3 lg:pt-2">
+          <div className="relative z-3 max-lg:order-1">
           <Link href="/#shop" className="-ml-1 inline-flex min-h-11 items-center gap-2 text-lg font-extrabold hover:underline hover:underline-offset-4">
             <BackIcon className="h-5 w-5" />
             All products
           </Link>
           <h1 className="mt-1 text-5xl sm:text-6xl">{page.heading}</h1>
-          <p className="mt-4 max-w-sm text-xl lg:max-w-72">{page.intro}</p>
+          </div>
+          <p className="relative z-3 max-w-sm text-xl max-lg:order-3 lg:mt-4 lg:max-w-72">{page.intro}</p>
         </div>
 
-        <div className="relative z-3 rounded-2xl bg-bg p-4 text-ink sm:p-5">
+        <div className="relative z-3 rounded-2xl bg-bg p-4 text-ink max-lg:order-2 sm:p-5">
           {sizes ? (
-            <div role="group" aria-label={sizes.label} className="grid gap-1">
+            <div role="group" aria-label={sizes.label} className="grid grid-cols-3 gap-1.5">
               {sizes.choices.map((choice) => (
                 <button
                   key={choice.id}
                   type="button"
                   aria-pressed={selections[sizes.id] === choice.id}
                   onClick={() => choose(sizes.id, choice.id)}
-                  className="bulk-row"
+                  className="size-tile"
                 >
-                  <span className="font-display text-2xl">{choice.label}</span>
+                  <span className="font-display text-[1.75rem] leading-none">{choice.label}</span>
                   <span className="font-extrabold tabular-nums">{formatNaira(choice.price!)}</span>
                 </button>
               ))}
@@ -150,8 +158,7 @@ export function ProductStage({ page }: { page: ProductPage }) {
             <OrderButton
               product={product}
               selections={selections}
-              showPrice={false}
-              className="bg-accent text-white"
+              className="bg-sheet text-on-sheet"
             />
           </div>
           <ul className="mt-4 grid gap-2 text-lg leading-snug">

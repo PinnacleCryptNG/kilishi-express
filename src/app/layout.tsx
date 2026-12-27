@@ -1,29 +1,58 @@
 import type { Metadata, Viewport } from "next";
-import { Alegreya_Sans, Sansita } from "next/font/google";
+import { Sofia_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
-// Heavy and slanted, like the lettering of the Kilishi Express logo.
-const sansita = Sansita({
-  subsets: ["latin"],
+// Tall, heavy and slanted like the logo. It is a narrow face, so it is drawn
+// larger to fill the same width as the text around it.
+const display = localFont({
+  src: "../fonts/sofia-extra-condensed-900-italic.woff2",
   weight: "900",
   style: "italic",
   display: "swap",
-  variable: "--font-sansita",
+  variable: "--font-heading",
+  declarations: [{ prop: "size-adjust", value: "134%" }],
+  adjustFontFallback: false,
 });
 
-// latin-ext carries the naira sign.
-const alegreya = Alegreya_Sans({
+// Neither face has a naira sign, so one is carried here for every price.
+const naira = localFont({
+  src: [
+    { path: "../assets/fonts/naira-500.ttf", weight: "500" },
+    { path: "../assets/fonts/naira-800.ttf", weight: "800" },
+  ],
+  display: "swap",
+  variable: "--font-naira",
+  declarations: [{ prop: "unicode-range", value: "U+20A6" }],
+  adjustFontFallback: false,
+});
+
+// The same sign for the big slanted numbers, drawn from the display face's own N.
+const nairaBig = localFont({
+  src: "../fonts/naira-extra-condensed-900-italic.woff2",
+  weight: "900",
+  style: "italic",
+  display: "swap",
+  variable: "--font-naira-big",
+  declarations: [
+    { prop: "unicode-range", value: "U+20A6" },
+    { prop: "size-adjust", value: "134%" },
+  ],
+  adjustFontFallback: false,
+});
+
+const text = Sofia_Sans({
   subsets: ["latin", "latin-ext"],
   weight: ["500", "800"],
   display: "swap",
-  variable: "--font-alegreya",
+  variable: "--font-text",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Kilishi Express | Kaduna kilishi, packed fresh to order",
+    default: "Kilishi Express | Kaduna kilishi, delivered worldwide",
     template: "%s | Kilishi Express",
   },
   description:
@@ -38,7 +67,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     siteName: "Kilishi Express",
-    title: "Kilishi Express | Kaduna kilishi, packed fresh to order",
+    title: "Kilishi Express | Kaduna kilishi, delivered worldwide",
     description: "Spicy, honey and tiger nut kilishi from Kaduna. Delivered across Nigeria and worldwide.",
     locale: "en_NG",
     type: "website",
@@ -59,7 +88,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       data-flavour="spicy"
       data-scroll-behavior="smooth"
       suppressHydrationWarning
-      className={`${sansita.variable} ${alegreya.variable} h-full antialiased`}
+      className={`${display.variable} ${text.variable} ${naira.variable} ${nairaBig.variable} h-full antialiased`}
     >
       <body className="min-h-full bg-bg font-sans text-ink">
         {children}

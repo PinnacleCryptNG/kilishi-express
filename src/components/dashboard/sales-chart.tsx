@@ -17,13 +17,14 @@ const compact = (value: number) =>
 export function SalesChart({ bars, unit }: { bars: Bar[]; unit: string }) {
   const [active, setActive] = useState<number | null>(null);
   const top = niceTop(Math.max(...bars.map((bar) => bar.total)));
+  const best = bars.reduce((most, bar) => (bar.total > most.total ? bar : most));
   const shown = active === null ? null : bars[active];
 
   return (
     <figure className="mt-6">
       <p className="min-h-7 text-lg" aria-live="polite">
         {shown ? <><span className="text-muted">{shown.label}:</span> <span className="font-extrabold tabular-nums">{formatNaira(shown.total)}</span></>
-          : <span className="text-muted">Touch a bar to see that {unit.toLowerCase()}.</span>}
+          : <><span className="text-muted">Best {unit.toLowerCase()}, {best.label}:</span> <span className="font-extrabold tabular-nums">{formatNaira(best.total)}</span></>}
       </p>
       <div className="mt-2 grid grid-cols-[auto_1fr] gap-x-2">
         <div className="relative w-12 text-muted" aria-hidden="true">

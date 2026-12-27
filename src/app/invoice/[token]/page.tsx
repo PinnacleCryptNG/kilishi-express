@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { DownloadIcon, WhatsAppIcon } from "@/components/icons";
+import { DownloadIcon, SealIcon, WhatsAppIcon } from "@/components/icons";
+import { PackRow, PackTile } from "@/components/pack-tile";
 import { Tear } from "@/components/tear";
 import { brand } from "@/lib/brand";
 import { formatNaira } from "@/lib/format";
@@ -37,8 +38,14 @@ export default async function InvoicePage({ params }: Props) {
   const settled = Boolean(invoice.paidAt) && invoice.status !== "cancelled";
 
   return (
-    <main className={`min-h-dvh px-4 py-8 sm:py-14 ${settled ? "bg-[#2b7a30]" : "bg-accent"}`}>
-      <article className="relative mx-auto max-w-2xl bg-bg px-5 pt-7 pb-10 sm:px-10 sm:pt-10">
+    <main data-tone={settled ? "green" : "red"} className="printed min-h-dvh overflow-hidden bg-sheet px-4 pt-32 pb-8 sm:pt-44 sm:pb-14">
+      <div className="invoice-packs relative mx-auto max-w-2xl">
+        <PackRow srcs={invoice.items.map(pictureFor)} />
+      </div>
+      <article className="relative z-2 mx-auto max-w-2xl bg-bg px-5 pt-3 pb-10 sm:px-10 sm:pt-5">
+        <div className="absolute inset-x-0 bottom-full">
+          <Tear side="bottom" seed={21} fibre={false} className="text-bg" />
+        </div>
         <header className="flex items-start justify-between gap-4">
           <Link href="/" aria-label="Kilishi Express home">
             <Image
@@ -52,45 +59,42 @@ export default async function InvoicePage({ params }: Props) {
             />
           </Link>
           <div className="text-right">
-            <h1 className="text-3xl sm:text-4xl">Invoice</h1>
+            <h1 className="text-[2.75rem] leading-[0.9]! sm:text-6xl">Invoice</h1>
             <p className="mt-1 text-lg font-extrabold tabular-nums">{invoice.ref}</p>
             <p className="text-muted">{shopDate(invoice.createdAt)}</p>
           </div>
         </header>
 
         <section
-          className={`mt-7 rounded-2xl px-5 py-4 ${settled ? "bg-[#2b7a30] text-white" : "bg-field text-ink"}`}
+          data-tone={settled ? "green" : "yellow"}
+          className="printed mt-6 flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-sheet px-5 py-5 text-on-sheet"
         >
-          <h2 className="text-4xl sm:text-5xl">{payment.title}</h2>
-          <p className="mt-1.5 text-lg">{payment.detail}</p>
+          <div className="min-w-0">
+            <h2 className="text-5xl leading-[0.95]! sm:text-6xl">{payment.title}</h2>
+            <p className="mt-2 text-lg leading-snug">{payment.detail}</p>
+          </div>
+          {settled ? <SealIcon className="h-20 w-20 shrink-0 -rotate-12 sm:h-24 sm:w-24" aria-hidden="true" /> : null}
         </section>
 
         <ul className="mt-7 grid gap-4">
           {invoice.items.map((item) => (
             <li key={item.variantId} className="flex items-center gap-4">
-              <Image
-                src={pictureFor(item)}
-                alt=""
-                width={128}
-                height={160}
-                sizes="64px"
-                className="h-20 w-16 shrink-0 object-contain"
-              />
+              <PackTile item={item} className="h-24 w-20 sm:h-28 sm:w-24" sizes="96px" />
               <div className="min-w-0 flex-1">
-                <p className="text-lg leading-tight font-extrabold">{item.name}</p>
+                <p className="text-xl leading-tight font-extrabold">{item.name}</p>
                 {item.label ? <p className="text-muted">{item.label}</p> : null}
                 <p className="text-muted tabular-nums">
                   {quantityText(item)} × {formatNaira(item.unitPrice)}
                 </p>
               </div>
-              <p className="text-lg font-extrabold tabular-nums">
+              <p className="figure text-2xl sm:text-3xl">
                 {formatNaira(item.unitPrice * item.quantity)}
               </p>
             </li>
           ))}
         </ul>
 
-        <dl className="mt-6 grid grid-cols-[1fr_auto] gap-y-1.5 border-t-2 border-ink pt-4 text-lg">
+        <dl className="mt-6 grid grid-cols-[1fr_auto] gap-y-1.5 border-t-3 border-dotted border-line-strong pt-5 text-lg">
           {invoice.fulfilment === "delivery" ? (
             <>
               <dt>Packs</dt>
@@ -105,8 +109,8 @@ export default async function InvoicePage({ params }: Props) {
               </dd>
             </>
           ) : null}
-          <dt className="mt-1 font-display text-3xl">{awaitingFee(invoice) ? "Total before delivery" : "Total"}</dt>
-          <dd className="mt-1 self-end text-right text-3xl font-extrabold tabular-nums">
+          <dt className="figure mt-1 self-end text-2xl sm:text-3xl">{awaitingFee(invoice) ? "Total before delivery" : "Total"}</dt>
+          <dd className="figure mt-1 self-end text-right text-5xl sm:text-6xl">
             {formatNaira(invoice.total)}
           </dd>
         </dl>

@@ -51,7 +51,7 @@ export function OrderActions({ order }: { order: StaffOrder }) {
     <section className={`${card} grid gap-3`} aria-label="What to do next">
       <div className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-4xl leading-none font-extrabold">{formatNaira(order.total)}</p>
+          <p className="figure text-5xl sm:text-6xl">{formatNaira(order.total)}</p>
           <p className={`mt-1.5 text-lg leading-snug ${paid && open ? "font-extrabold text-[#24692a]" : ""}`}>
             {!open ? "Nothing more to do." : paid ? "Paid" : needsFee ? "Not paid yet, before delivery" : "Not paid yet"}
           </p>

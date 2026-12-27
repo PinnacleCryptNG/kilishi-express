@@ -100,3 +100,13 @@ export function pictureFor(item: { productId: string; variantId: string }): stri
   const flavour = flavours.find((entry) => item.variantId.includes(entry.id)) ?? flavours[0];
   return flavour.pouch;
 }
+
+/** The label colour a product is printed on, so an order reads by colour. */
+export function toneFor(item: { productId: string; variantId: string }): string {
+  const look = looks[item.productId];
+  if (look) return look.tone;
+  const id = `${item.productId} ${item.variantId}`;
+  if (id.includes("tigernut")) return "green";
+  if (id.includes("honey")) return "yellow";
+  return id.includes("unbranded") ? "orange" : "red";
+}

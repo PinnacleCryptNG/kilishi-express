@@ -3,7 +3,7 @@
 import { useActionState, useState, useTransition } from "react";
 import { addPerson, newLink, savePerson, type PersonResult } from "@/app/dashboard/actions";
 import { button, card, field } from "@/components/dashboard/ui";
-import { AddPersonIcon, CopyIcon, KeyIcon, PersonIcon, WhatsAppIcon } from "@/components/icons";
+import { AddPersonIcon, CopyIcon, KeyIcon, WhatsAppIcon } from "@/components/icons";
 import { roleText, type Person, type Role } from "@/lib/dashboard";
 
 const input = `${field} mt-1.5 font-medium`;
@@ -51,9 +51,10 @@ function PersonRow({ person }: { person: Person }) {
       <div className="flex items-start gap-4">
         <span
           data-tone={!person.active ? "roast" : person.role === "owner" ? "yellow" : person.role === "manager" ? "green" : "orange"}
-          className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-sheet text-on-sheet sm:h-16 sm:w-16"
+          className="printed figure inline-flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-sheet text-3xl uppercase text-on-sheet sm:h-20 sm:w-20 sm:text-4xl"
+          aria-hidden="true"
         >
-          <PersonIcon className="h-8 w-8 sm:h-9 sm:w-9" />
+          {person.name.split(/\s+/).slice(0, 2).map((word) => word[0]).join("")}
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-xl leading-tight font-extrabold break-words sm:text-2xl">{person.name}{person.me ? " (you)" : ""}</p>

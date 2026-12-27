@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
 import {
   cardPriceLabel,
   defaultSelections,
@@ -16,9 +16,18 @@ import { OptionPills } from "@/components/option-pills";
 import { OrderButton } from "@/components/order-button";
 import { productHref } from "@/lib/product-pages";
 
-export type CardShape = "tall" | "wide" | "small";
+export type CardShape = "tall" | "show";
 
-export function ProductCard({ product, shape }: { product: Product; shape: CardShape }) {
+export function ProductCard({
+  product,
+  shape,
+  front,
+}: {
+  product: Product;
+  shape: CardShape;
+  /** In the carousel, toppings burst out when the card comes to the front. */
+  front?: boolean;
+}) {
   const href = productHref(product.id);
   const [selections, setSelections] = useState(() => defaultSelections(product));
   const root = useRef<HTMLElement>(null);
@@ -43,15 +52,30 @@ export function ProductCard({ product, shape }: { product: Product; shape: CardS
     return () => observer.disconnect();
   }, [flavour]);
 
+  // The card leans towards the cursor and its layers slide apart.
+  const lean = (event: PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== "mouse") return;
+    const box = event.currentTarget.getBoundingClientRect();
+    event.currentTarget.style.setProperty("--mx", (((event.clientX - box.left) / box.width) * 2 - 1).toFixed(3));
+    event.currentTarget.style.setProperty("--my", (((event.clientY - box.top) / box.height) * 2 - 1).toFixed(3));
+  };
+  const settle = (event: PointerEvent<HTMLElement>) => {
+    event.currentTarget.style.removeProperty("--mx");
+    event.currentTarget.style.removeProperty("--my");
+  };
+
   return (
     <article
       ref={root}
       data-fly-scope
       data-flavour={flavour?.id}
       data-tone={look?.tone}
-      data-on={seen ? "" : undefined}
+      data-on={(front ?? true) && seen ? "" : undefined}
       className={`pack pack-${shape}`}
+      onPointerMove={lean}
+      onPointerLeave={settle}
     >
+      <div className="pack-scene" aria-hidden="true" />
       <Link href={href} className="pack-photo" tabIndex={-1} aria-hidden="true">
         {flavour ? (
           <>
@@ -70,6 +94,10 @@ export function ProductCard({ product, shape }: { product: Product; shape: CardS
               />
             ))}
           </>
+        ) : look && !product.photo ? (
+          <span className="pack-word" data-long={look.word.length > 6 ? "" : undefined} aria-hidden="true">
+            {look.word}
+          </span>
         ) : null}
         <Image
           data-fly
@@ -78,12 +106,17 @@ export function ProductCard({ product, shape }: { product: Product; shape: CardS
           width={look?.width ?? 590}
           height={look?.height ?? 902}
           sizes="(max-width: 640px) 70vw, 420px"
-          className={product.photo ? "pack-image rounded-2xl" : "pack-image"}
+          className={product.photo ? "pack-image rounded-2xl" : flavour ? "pack-image" : "pack-image pack-dish"}
         />
+        {flavour && !product.photo ? (
+          <span className="pack-pile">
+            <Image src="/images/cutout/pile.webp" alt="" width={920} height={568} sizes="420px" />
+          </span>
+        ) : null}
       </Link>
 
       <div className="pack-body">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5">
+        <div className="flex items-start justify-between gap-x-3">
           <h3 className="pack-name">
             <Link href={href} prefetch className="-my-1.5 inline-block py-1.5 underline-offset-4 hover:underline">
               {product.name}
@@ -95,9 +128,7 @@ export function ProductCard({ product, shape }: { product: Product; shape: CardS
               : cardPriceLabel(product, formatNaira)}
           </p>
         </div>
-        {shape === "wide" ? (
-          <p className="mt-1">{product.summary}</p>
-        ) : null}
+        <p className="mt-2 text-pretty">{product.summary}</p>
         {inline && product.optionGroups.length > 0 ? (
           <div className="mt-3">
             <OptionPills
@@ -111,9 +142,9 @@ export function ProductCard({ product, shape }: { product: Product; shape: CardS
         ) : null}
         <div className="mt-auto pt-3">
           {inline ? (
-            <OrderButton product={product} selections={selections} showPrice={false} />
+            <OrderButton product={product} selections={selections} showPrice={false} className="pack-order" />
           ) : (
-            <Link href={href} className="order-button order-add justify-center bg-ink text-white">
+            <Link href={href} className="order-button order-add pack-order justify-center">
               Choose weight
             </Link>
           )}

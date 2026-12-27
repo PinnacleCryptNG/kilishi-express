@@ -165,7 +165,7 @@ export const products: Product[] = [
     id: "spicy-regular",
     category: "regular",
     name: "Spicy Kilishi",
-    summary: "House spicy kilishi. Choose Hot or Extra Hot.",
+    summary: "Red with pepper. Hot warms you up, extra hot tests you.",
     ingredients: spicyIngredients,
     image: studio.spicy,
     optionGroups: [
@@ -187,7 +187,7 @@ export const products: Product[] = [
     id: "honey-regular",
     category: "regular",
     name: "Honey Kilishi",
-    summary: "Kilishi finished with honey.",
+    summary: "Sweet at the first bite. The pepper comes after.",
     ingredients: honeyIngredients,
     image: studio.honey,
     optionGroups: [
@@ -208,7 +208,7 @@ export const products: Product[] = [
     id: "tigernut-regular",
     category: "regular",
     name: "Tiger Nut Kilishi",
-    summary: "Kilishi with date palm and tiger nut.",
+    summary: "Date palm and tiger nut. Like kunun aya you can chew.",
     ingredients: tigernutIngredients,
     image: studio.tigernut,
     optionGroups: [
@@ -342,7 +342,7 @@ export const products: Product[] = [
     id: "ram-mutton",
     category: "ram",
     name: "Ram and Mutton Kilishi",
-    summary: "Ram and mutton kilishi, packed by weight.",
+    summary: "For people who always ask what else you have.",
     image: studio.ramMutton,
     optionGroups: [
       {
@@ -362,7 +362,7 @@ export const products: Product[] = [
     id: "beef-floss",
     category: "other",
     name: "Beef Floss",
-    summary: "Sold per kilogram.",
+    summary: "Fluffy beef threads for rice, bread or a clean spoon.",
     unitNote: "Cart quantity is in kilograms.",
     image: studio.beefFloss,
     basePrice: 40000,
@@ -374,7 +374,7 @@ export const products: Product[] = [
     id: "chicken-floss",
     category: "other",
     name: "Chicken Floss",
-    summary: "Sold per kilogram.",
+    summary: "Light chicken threads for sandwiches and lunch boxes.",
     unitNote: "Cart quantity is in kilograms.",
     image: studio.chickenFloss,
     basePrice: 50000,
@@ -386,7 +386,7 @@ export const products: Product[] = [
     id: "kuli-kuli",
     category: "other",
     name: "Kuli Kuli",
-    summary: "Sold per kilogram.",
+    summary: "Crunchy groundnut sticks. Bring your own garri.",
     unitNote: "Cart quantity is in kilograms.",
     image: studio.kuliKuli,
     basePrice: 6000,
@@ -398,7 +398,7 @@ export const products: Product[] = [
     id: "suya-spice",
     category: "other",
     name: "Suya Spice",
-    summary: "Sold per kilogram.",
+    summary: "The suya man’s pepper, for your own grill.",
     unitNote: "Cart quantity is in kilograms.",
     image: studio.suyaSpice,
     basePrice: 20000,
@@ -453,8 +453,8 @@ export function productBadge(product: Product): ProductTag {
 }
 
 export function filterHeading(filter: FilterId): string {
-  if (filter === "all") return "Pick your pack";
-  return shopFilters.find((item) => item.id === filter)?.label ?? "Pick your pack";
+  if (filter === "all") return "What are you having?";
+  return shopFilters.find((item) => item.id === filter)?.label ?? "What are you having?";
 }
 
 export function defaultSelections(product: Product): Record<string, string> {
@@ -544,4 +544,5 @@ export function productMatchesQuery(product: Product, query: string): boolean {
 export const emptyBagQuickAdds = [
   { productId: "spicy-regular", size: "250g", label: "Spicy Beef Kilishi 250g" },
   { productId: "honey-regular", size: "250g", label: "Honey Beef Kilishi 250g" },
+  { productId: "tigernut-regular", size: "250g", label: "Tiger Nut Kilishi 250g" },
 ] as const;

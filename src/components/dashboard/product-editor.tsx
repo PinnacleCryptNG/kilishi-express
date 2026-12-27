@@ -1,19 +1,14 @@
 "use client";
 
-import Image from "next/image";
 import { useId, useRef, useState, useTransition } from "react";
 import { setPhoto, setPrice, setStock } from "@/app/dashboard/actions";
 import { button, field } from "@/components/dashboard/ui";
+import { PackTile } from "@/components/pack-tile";
 import { CameraIcon, ChevronIcon } from "@/components/icons";
 import type { Result, StockProduct } from "@/lib/dashboard";
 import { formatNaira } from "@/lib/format";
-import { looks } from "@/lib/looks";
 
 const offline = { error: "That didn’t save. Check your connection and try again." };
-
-function toneOf(id: string): string {
-  return looks[id]?.tone ?? (id.includes("tigernut") ? "green" : id.includes("honey") ? "yellow" : id.includes("unbranded") ? "orange" : "red");
-}
 
 export function ProductEditor({ product, picture, canPrice }: { product: StockProduct; picture: string; canPrice: boolean }) {
   const out = product.variants.filter((variant) => variant.stock === 0).length;
@@ -21,11 +16,9 @@ export function ProductEditor({ product, picture, canPrice }: { product: StockPr
   return (
     <details className="group overflow-hidden rounded-2xl bg-bg">
       <summary className="flex list-none items-stretch gap-4 pr-4 [&::-webkit-details-marker]:hidden">
-        <span data-tone={toneOf(product.id)} className="flex w-22 shrink-0 items-center justify-center bg-sheet p-2 sm:w-28">
-          <Image src={picture} alt="" width={176} height={176} sizes="96px" className="h-18 w-18 object-contain sm:h-20 sm:w-20" />
-        </span>
+        <PackTile item={{ productId: product.id, variantId: product.id }} src={picture} className="h-28 w-24 rounded-none! p-2.5! sm:h-32 sm:w-32" sizes="112px" />
         <span className="flex min-w-0 flex-1 flex-col justify-center py-3">
-          <span className="text-xl leading-tight font-extrabold sm:text-2xl">{product.name}</span>
+          <span className="figure text-2xl leading-[1.05]! sm:text-3xl">{product.name}</span>
           <span className="mt-0.5 text-lg text-muted tabular-nums">
             {product.prices.length > 1 ? "From " : ""}{formatNaira(low)}{product.unit === "kg" ? " a kilo" : ""}
           </span>

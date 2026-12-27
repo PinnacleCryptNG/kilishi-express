@@ -6,7 +6,7 @@ import { Tear } from "@/components/tear";
 /** The way in: a red sheet, torn over the packs it guards. */
 export function Gate({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <main className="grid min-h-dvh grid-rows-[auto_1fr] bg-accent lg:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)]">
+    <main data-tone="red" className="printed grid min-h-dvh grid-rows-[auto_1fr] bg-sheet lg:grid-rows-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,34rem)]">
       <div className="relative flex h-56 items-end justify-center overflow-hidden sm:h-72 lg:h-auto lg:items-center" aria-hidden="true">
         {[
           { src: "/images/cutout/honey.webp", look: "-rotate-12 -mr-8 h-[92%] lg:h-[24rem]" },
@@ -22,7 +22,7 @@ export function Gate({ title, children }: { title: string; children: ReactNode }
         </div>
         <div className="mx-auto w-full max-w-md lg:mx-0">
           <BrandLogo />
-          <h1 className="dash-title mt-6">{title}</h1>
+          <h1 className="dash-title dash-title-long mt-6">{title}</h1>
           {children}
         </div>
       </div>

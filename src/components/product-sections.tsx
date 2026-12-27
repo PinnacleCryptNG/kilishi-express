@@ -2,30 +2,47 @@ import Image from "next/image";
 import { ChevronIcon, WhatsAppIcon } from "@/components/icons";
 import { Tear } from "@/components/tear";
 import { brand } from "@/lib/brand";
+import { flavourFor } from "@/lib/flavours";
 import type { ProductPage } from "@/lib/product-pages";
 
-/** The ingredients list at poster size. */
+/** One sentence at poster size, its second half in the brand red. */
 export function ProductIngredients({ page }: { page: ProductPage }) {
   const { big, photo } = page;
+  const topping = flavourFor(page.productId)?.topping;
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-12 pb-20 sm:px-6 lg:pt-16 lg:pb-28">
-      <div className={photo ? "grid items-center gap-x-14 gap-y-10 lg:grid-cols-[1.35fr_1fr]" : undefined}>
+    <section className="graph-paper overflow-x-clip">
+      <div
+        className={`mx-auto max-w-7xl px-4 pt-12 pb-20 sm:px-6 lg:pt-16 lg:pb-28 ${
+          photo ? "grid items-center gap-x-14 gap-y-12 lg:grid-cols-[1.25fr_1fr]" : ""
+        }`}
+      >
         <div>
-          <h2 className="text-3xl sm:text-4xl">{big.title}</h2>
-          <p className={`item-big mt-4 text-accent ${photo ? "" : "max-w-5xl"}`}>{big.text}</p>
+          <h2 className="item-big">{big.title}</h2>
+          <p className={`item-big text-accent ${photo ? "" : "max-w-5xl"}`}>{big.text}</p>
           <p className="mt-6 max-w-lg text-xl">{big.note}</p>
         </div>
         {photo ? (
-          <Image
-            src={photo.src}
-            alt={photo.alt}
-            width={photo.width}
-            height={photo.height}
-            sizes="(max-width: 1023px) 92vw, 480px"
-            className={`w-full rounded-3xl object-cover ${
-              photo.width > photo.height ? "aspect-[4/3]" : "aspect-[4/5] max-lg:max-h-[34rem]"
-            }`}
-          />
+          <div className="relative mx-auto w-full max-w-xl rotate-2">
+            <div className="torn-photo relative" style={{ aspectRatio: photo.width > photo.height ? "5 / 4" : "4 / 5" }}>
+              <Image
+                src={photo.src}
+                alt={photo.alt}
+                fill
+                sizes="(max-width: 1023px) 92vw, 560px"
+                className="object-cover"
+              />
+            </div>
+            {topping ? (
+              <Image
+                src={topping.src}
+                alt=""
+                width={topping.width}
+                height={topping.height}
+                sizes="240px"
+                className="photo-topping"
+              />
+            ) : null}
+          </div>
         ) : null}
       </div>
     </section>
@@ -58,11 +75,11 @@ const shared: ProductPage["questions"] = [
 export function ProductQuestions({ page }: { page: ProductPage }) {
   return (
     <section className="relative bg-brand text-white">
-      <Tear side="top" seed={31} fibre={false} className={page.bulk ? "text-field" : "text-bg"} />
+      {page.bulk ? null : <Tear side="top" seed={31} fibre={false} className="text-bg" />}
       <div className="mx-auto grid max-w-7xl gap-x-14 gap-y-8 px-4 pt-20 pb-24 sm:px-6 lg:grid-cols-[1fr_1.35fr] lg:pt-28 lg:pb-32">
         <div>
-          <h2 className="text-5xl text-field sm:text-6xl">Before you order</h2>
-          <p className="mt-4 max-w-sm text-xl">Something else on your mind? Ask the shop directly.</p>
+          <h2 className="text-5xl text-field sm:text-6xl">Good to know</h2>
+          <p className="mt-4 max-w-sm text-xl">Can’t find your question? Message the shop and ask.</p>
           <a
             href={brand.whatsappUrl}
             target="_blank"
