@@ -24,6 +24,7 @@ import { flavours } from "@/lib/flavours";
 import { digitsOnly, formatNaira } from "@/lib/format";
 import { pictureFor, toneFor } from "@/lib/invoice";
 import {
+  buildOrderMessage,
   buildOrderSummary,
   createOrderRef,
   whatsappOrderUrl,
@@ -178,7 +179,7 @@ export function CartDrawer() {
       return;
     }
     const url = whatsappOrderUrl(
-      buildOrderSummary(result.ref, items, details, `${window.location.origin}${result.path}`),
+      buildOrderMessage(result.ref, items, details, `${window.location.origin}${result.path}`),
     );
     go(url);
     setSaved({ ref: result.ref, path: result.path, whatsappUrl: url });

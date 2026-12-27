@@ -49,15 +49,49 @@ export function cartCount(items: CartItem[]): number {
   return items.reduce((sum, item) => sum + item.quantity, 0);
 }
 
+/** Lines shown in the chat before the rest are left to the invoice. */
+const CHAT_ITEMS = 4;
+
+/**
+ * The chat message for a saved order. The invoice behind the link already holds
+ * the prices, address, phone and note, so none of that is repeated here.
+ */
+export function buildOrderMessage(
+  orderRef: string,
+  items: CartItem[],
+  details: CheckoutDetails,
+  invoiceUrl: string,
+): string {
+  const shown = items.length > CHAT_ITEMS ? items.slice(0, CHAT_ITEMS - 1) : items;
+  const rest = items.length - shown.length;
+  const total = formatNaira(cartSubtotal(items));
+  return [
+    `Hello, I’d like to order. ${orderRef}`,
+    "",
+    ...shown.map((item) => {
+      const quantity = item.quantityUnit === "kg" ? `${item.quantity}kg` : `${item.quantity} ×`;
+      // "Heat: Hot, Size: 100g" reads better in a chat as "Hot, 100g".
+      const choices = item.variantLabel?.replace(/(^|, )[^,:]+: /g, "$1");
+      return `${quantity} ${item.name}${choices ? `, ${choices}` : ""}`;
+    }),
+    ...(rest ? [`and ${rest} more`] : []),
+    "",
+    details.fulfillment === "delivery"
+      ? `${total} before delivery to ${details.cityState.trim()}`
+      : `${total}, pickup, ${details.payment === "pay-at-pickup" ? "paying at the shop" : "paying by transfer"}`,
+    "",
+    invoiceUrl,
+  ].join("\n");
+}
+
+/** The full order as text, for when it couldn't be saved and the chat is the only record. */
 export function buildOrderSummary(
   orderRef: string,
   items: CartItem[],
   details: CheckoutDetails,
-  invoiceUrl?: string,
 ): string {
   const lines = [
     `Kilishi Express order ${orderRef}`,
-    ...(invoiceUrl ? [`Invoice: ${invoiceUrl}`] : []),
     "",
     "Items:",
     ...items.map((item) => {
