@@ -54,7 +54,7 @@ export type LiveCatalogue = {
   kadunaFee?: number;
 };
 
-export const KADUNA_FEE = 2000;
+export const KADUNA_FEE = 2500;
 
 export const emptyLive: LiveCatalogue = { prices: [], soldOut: [], photos: {} };
 

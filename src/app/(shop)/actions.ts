@@ -2,7 +2,6 @@
 
 import { createHash } from "node:crypto";
 import { headers } from "next/headers";
-import type { Invoice } from "@/lib/invoice";
 import type { OrderRequest, PlacedOrder } from "@/lib/order";
 import { databaseReady, shopCall } from "@/lib/server/db";
 
@@ -42,9 +41,7 @@ export async function placeOrder(input: OrderRequest): Promise<PlacedOrder> {
     if (reply.error === "price_changed" || reply.error === "too_many" || reply.error === "invalid") {
       return { ok: false, reason: reply.error };
     }
-    // The order is safe by now, so a hiccup here only means the details wait on the invoice.
-    const invoice = await shopCall<Invoice | null>("shop_invoice", { token: reply.token }).catch(() => null);
-    return { ok: true, ref: reply.ref, path: `/invoice/${reply.token}`, total: invoice?.total ?? reply.total, bank: invoice?.bank ?? null };
+    return { ok: true, ref: reply.ref, path: `/invoice/${reply.token}` };
   } catch (error) {
     console.error("Order could not be saved", error);
     return { ok: false, reason: "offline" };

@@ -7,7 +7,7 @@ import { spacedNumber, type BankDetails } from "@/lib/invoice";
 import { receiptUrl } from "@/lib/order";
 
 /** The account to pay into, and the button that sends the receipt for it. */
-export function PayCard({ bank, total, orderRef, path }: { bank: BankDetails; total: number; orderRef: string; path: string }) {
+export function PayCard({ bank, total, orderRef, invoiceUrl }: { bank: BankDetails; total: number; orderRef: string; invoiceUrl: string }) {
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -40,15 +40,16 @@ export function PayCard({ bank, total, orderRef, path }: { bank: BankDetails; to
       <p className="mt-4 text-lg leading-snug">
         Put <span className="font-extrabold whitespace-nowrap">{orderRef}</span> in the transfer note, so we know it’s yours.
       </p>
-      <button
-        type="button"
-        onClick={() => window.open(receiptUrl(orderRef, total, `${window.location.origin}${path}`), "_blank", "noopener,noreferrer")}
+      <a
+        href={receiptUrl(orderRef, total, invoiceUrl)}
+        target="_blank"
+        rel="noopener noreferrer"
         className="mt-4 inline-flex min-h-15 w-full items-center justify-center gap-2.5 rounded-xl bg-ink px-4 text-xl leading-tight font-extrabold text-white transition-colors hover:bg-roast-soft"
       >
         <WhatsAppIcon className="h-6 w-6" aria-hidden="true" />
         I’ve paid, send receipt
-      </button>
-      <p className="mt-3 leading-snug">Attach your receipt in the chat. Once we see the money, your invoice changes to Paid.</p>
+      </a>
+      <p className="mt-3 leading-snug">Your invoice is already in the message. Just attach your receipt. Once we see the money, your invoice changes to Paid.</p>
     </section>
   );
 }

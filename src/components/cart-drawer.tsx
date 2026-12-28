@@ -20,14 +20,12 @@ import {
   WhatsAppIcon,
 } from "@/components/icons";
 import { PackRow, PackTile } from "@/components/pack-tile";
-import { PayCard } from "@/components/pay-card";
 import { Tear } from "@/components/tear";
 import { brand } from "@/lib/brand";
 import { flavours } from "@/lib/flavours";
 import { digitsOnly, formatNaira } from "@/lib/format";
-import { pictureFor, toneFor, type BankDetails } from "@/lib/invoice";
+import { pictureFor, toneFor } from "@/lib/invoice";
 import {
-  buildOrderMessage,
   buildOrderSummary,
   createOrderRef,
   whatsappOrderUrl,
@@ -80,10 +78,10 @@ export function CartDrawer() {
   const { getProduct, kadunaFee } = useCatalogue();
   const router = useRouter();
   const [orderRef, setOrderRef] = useState<string | null>(null);
-  const [sent, setSent] = useState(false);
+  const [chatUrl, setChatUrl] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
-  const [saved, setSaved] = useState<SavedOrder | null>(null);
+  const [placed, setPlaced] = useState<PlacedRef | null>(null);
   // The same order keeps the same id, so a second tap can't place it twice.
   const request = useRef({ key: "", id: "" });
 
@@ -102,9 +100,19 @@ export function CartDrawer() {
     };
   }, [drawerOpen, closeDrawer]);
 
+  // Leaving for the invoice puts the drawer away, so coming back finds the shop as normal.
+  useEffect(() => {
+    if (!placed) return;
+    return () => {
+      setPlaced(null);
+      closeDrawer();
+    };
+  }, [placed, closeDrawer]);
+
   const delivery = details.fulfillment === "delivery";
   const inKaduna = delivery && details.area === "kaduna";
   const fee = inKaduna ? kadunaFee : 0;
+  const payNow = inKaduna || (!delivery && details.payment === "bank-transfer");
 
   const validate = (): boolean => {
     const next: FieldErrors = {};
@@ -130,12 +138,9 @@ export function CartDrawer() {
     return Object.keys(next).length === 0;
   };
 
-  const sendWhatsApp = async () => {
+  const submitOrder = async () => {
     if (items.length === 0 || saving) return;
     if (!validate()) return;
-    // Opened inside the tap, or phones block it once the order has been saved.
-    const chat = window.open("", "_blank");
-    chat?.document.write("<title>Kilishi Express</title><p style='font:20px sans-serif;padding:2rem'>Saving your order…</p>");
     setSaving(true);
     setProblem(null);
 
@@ -161,7 +166,6 @@ export function CartDrawer() {
     setSaving(false);
 
     if (!result.ok && result.reason !== "offline") {
-      chat?.close();
       setProblem(
         result.reason === "sold_out"
           ? result.left > 0
@@ -177,26 +181,20 @@ export function CartDrawer() {
       return;
     }
 
-    const go = (url: string) => {
-      if (!chat) return;
-      chat.opener = null;
-      chat.location.replace(url);
-    };
     if (!result.ok) {
       // Never lose an order: if it can't be saved, it still goes to the shop as text.
       const ref = orderRef ?? createOrderRef();
       setOrderRef(ref);
-      go(whatsappOrderUrl(buildOrderSummary(ref, items, details, kadunaFee)));
-      setSent(true);
+      const url = whatsappOrderUrl(buildOrderSummary(ref, items, details, kadunaFee));
+      setChatUrl(url);
+      window.location.assign(url);
       return;
     }
-    const url = whatsappOrderUrl(
-      buildOrderMessage(result.ref, items, details, `${window.location.origin}${result.path}`, kadunaFee),
-    );
-    go(url);
-    setSaved({ ref: result.ref, path: result.path, whatsappUrl: url, total: result.total, bank: result.bank });
+    // The invoice carries the next step: the account to pay into, or the message to send.
+    setPlaced({ ref: result.ref, path: result.path });
     setDetails((current) => ({ ...current, pickupNote: "" }));
     clearCart();
+    router.push(result.path);
   };
 
   const update = <K extends keyof CheckoutDetails>(
@@ -219,10 +217,10 @@ export function CartDrawer() {
       delete next[key as keyof FieldErrors];
       return next;
     });
-    setSent(false);
+    setChatUrl(null);
   };
 
-  const done = Boolean(saved) && items.length === 0;
+  const done = Boolean(placed) && items.length === 0;
   const packs = items.map((item) => ({ productId: item.productId, variantId: item.lineId }));
   const newest = packs[packs.length - 1];
   const tone = done ? "green" : newest ? toneFor(newest) : "yellow";
@@ -267,14 +265,14 @@ export function CartDrawer() {
             </button>
 
             {/* A new key opens the saved order from the top, not where the form was left. */}
-            <div key={saved ? "saved" : "order"} className="flex-1 overflow-y-auto overscroll-contain">
+            <div key={placed ? "saved" : "order"} className="flex-1 overflow-y-auto overscroll-contain">
               <header data-tone={tone} className="order-head printed bg-sheet text-on-sheet">
                 <h2 id={titleId} className="order-head-title">
-                  {done ? "Now press send" : "Your order"}
+                  {done ? "Order saved" : "Your order"}
                 </h2>
                 <p className="mt-2 text-lg leading-tight font-extrabold tabular-nums">
                   {done
-                    ? saved?.ref
+                    ? placed?.ref
                     : itemCount
                       ? `${itemCount} ${itemCount === 1 ? "item" : "items"}`
                       : "Nothing in it yet"}
@@ -284,8 +282,8 @@ export function CartDrawer() {
               </header>
 
               <div className="px-4 pt-3 pb-6 sm:px-6">
-                {done && saved ? (
-                  <OrderSaved order={saved} onDone={() => { setSaved(null); closeDrawer(); }} />
+                {done && placed ? (
+                  <OrderPlaced order={placed} />
                 ) : items.length === 0 ? (
                   <EmptyBag />
                 ) : (
@@ -476,18 +474,27 @@ export function CartDrawer() {
                       )}
                     </section>
 
-                    {sent ? (
+                    {chatUrl ? (
                       <div className="rounded-2xl bg-surface p-4">
                         <p className="text-ink">
-                          WhatsApp should open with order {orderRef}. If it did not,
-                          send the same details in chat.
+                          We couldn’t save the order here, but it’s written out for you.
+                          Send it on WhatsApp and we’ll take it from there.
                         </p>
+                        <a
+                          href={chatUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`${bigButton} mt-3 w-full bg-ink text-white hover:bg-roast-soft`}
+                        >
+                          <WhatsAppIcon className="h-6 w-6" aria-hidden="true" />
+                          Open WhatsApp
+                        </a>
                         <button
                           type="button"
                           className="mt-3 inline-flex min-h-11 items-center font-extrabold text-ink underline underline-offset-4"
                           onClick={() => {
                             clearCart();
-                            setSent(false);
+                            setChatUrl(null);
                             setOrderRef(null);
                             setDetails(emptyDetails);
                           }}
@@ -520,12 +527,12 @@ export function CartDrawer() {
                 ) : null}
                 <button
                   type="button"
-                  onClick={sendWhatsApp}
+                  onClick={submitOrder}
                   aria-disabled={saving}
                   className={`${bigButton} mt-3 w-full bg-accent text-white hover:bg-ink`}
                 >
-                  <WhatsAppIcon className="h-6 w-6" aria-hidden="true" />
-                  {saving ? "Saving your order…" : "Order on WhatsApp"}
+                  {payNow ? <BankIcon className="h-6 w-6" aria-hidden="true" /> : <OrdersIcon className="h-6 w-6" aria-hidden="true" />}
+                  {saving ? "Saving your order…" : payNow ? "Place order and pay" : "Place order"}
                 </button>
               </div>
             ) : null}
@@ -575,44 +582,17 @@ function Choice({
   );
 }
 
-type SavedOrder = { ref: string; path: string; whatsappUrl: string; total: number; bank: BankDetails | null };
+type PlacedRef = { ref: string; path: string };
 
-function OrderSaved({ order, onDone }: { order: SavedOrder; onDone: () => void }) {
+/** Seen for a moment while the invoice opens, with a way through if it is slow. */
+function OrderPlaced({ order }: { order: PlacedRef }) {
   return (
     <div role="status">
-      <p className="text-xl leading-snug text-ink">
-        Your order is saved and written out for you in WhatsApp. Press send there,
-        and the shop will reply to confirm it.
-      </p>
-      {order.bank ? (
-        <div className="mt-6">
-          <h3 className="order-legend">Then pay by transfer</h3>
-          <PayCard bank={order.bank} total={order.total} orderRef={order.ref} path={order.path} />
-        </div>
-      ) : null}
-      <div className="mt-6 grid gap-2.5">
-        <a
-          href={order.whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`${bigButton} bg-accent text-white hover:bg-ink`}
-        >
-          <WhatsAppIcon className="h-6 w-6" aria-hidden="true" />
-          Open WhatsApp
-        </a>
-        <a
-          href={order.path}
-          target="_blank"
-          rel="noopener"
-          className={`${bigButton} bg-field text-ink hover:bg-ink hover:text-white`}
-        >
-          <OrdersIcon className="h-6 w-6" aria-hidden="true" />
-          See your invoice
-        </a>
-        <button type="button" onClick={onDone} className={`${bigButton} bg-surface text-ink hover:bg-line`}>
-          Back to the shop
-        </button>
-      </div>
+      <p className="text-xl leading-snug text-ink">Opening your invoice…</p>
+      <a href={order.path} className={`${bigButton} mt-6 w-full bg-accent text-white hover:bg-ink`}>
+        <OrdersIcon className="h-6 w-6" aria-hidden="true" />
+        Open your invoice
+      </a>
     </div>
   );
 }

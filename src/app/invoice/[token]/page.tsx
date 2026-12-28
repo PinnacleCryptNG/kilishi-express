@@ -9,8 +9,9 @@ import { Tear } from "@/components/tear";
 import { brand } from "@/lib/brand";
 import { formatNaira } from "@/lib/format";
 import { awaitingFee, handoverText, paymentText, pictureFor, quantityText, shopDate } from "@/lib/invoice";
-import { whatsappOrderUrl } from "@/lib/order";
+import { buildOrderMessage, whatsappOrderUrl } from "@/lib/order";
 import { getInvoice } from "@/lib/server/invoice";
+import { siteUrl } from "@/lib/site";
 
 // Always read fresh: the shop can mark it paid at any moment.
 export const instant = false;
@@ -37,6 +38,9 @@ export default async function InvoicePage({ params }: Props) {
   const payment = paymentText(invoice);
   const handover = handoverText(invoice);
   const settled = Boolean(invoice.paidAt) && invoice.status !== "cancelled";
+  const invoiceUrl = `${siteUrl}/invoice/${invoice.token}`;
+  // Nothing to pay yet, so the next step is telling the shop about the order.
+  const toSend = invoice.status === "new" && !invoice.paidAt && !invoice.bank;
 
   return (
     <main data-tone={settled ? "green" : "red"} className="printed min-h-dvh overflow-hidden bg-sheet px-4 pt-32 pb-8 sm:pt-44 sm:pb-14">
@@ -79,8 +83,29 @@ export default async function InvoicePage({ params }: Props) {
 
         {invoice.bank ? (
           <div className="mt-3">
-            <PayCard bank={invoice.bank} total={invoice.total} orderRef={invoice.ref} path={`/invoice/${invoice.token}`} />
+            <PayCard bank={invoice.bank} total={invoice.total} orderRef={invoice.ref} invoiceUrl={invoiceUrl} />
           </div>
+        ) : null}
+
+        {toSend ? (
+          <section aria-label="Send your order" className="mt-3 rounded-2xl bg-accent-soft p-4 text-ink sm:p-5">
+            <p className="text-lg leading-snug">
+              {awaitingFee(invoice)
+                ? "Your order is saved. Send it to us on WhatsApp and we’ll reply with the delivery fee."
+                : invoice.payment === "bank-transfer"
+                  ? "Your order is saved. Send it to us on WhatsApp and we’ll reply with the account number."
+                  : "Your order is saved. Send it to us on WhatsApp and we’ll confirm when to collect it."}
+            </p>
+            <a
+              href={whatsappOrderUrl(buildOrderMessage(invoice, invoiceUrl))}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 inline-flex min-h-15 w-full items-center justify-center gap-2.5 rounded-xl bg-ink px-4 text-xl leading-tight font-extrabold text-white transition-colors hover:bg-roast-soft"
+            >
+              <WhatsAppIcon className="h-6 w-6" aria-hidden="true" />
+              Send order on WhatsApp
+            </a>
+          </section>
         ) : null}
 
         <ul className="mt-7 grid gap-4">

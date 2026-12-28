@@ -1,7 +1,7 @@
 import { brand } from "@/lib/brand";
 import { formatNaira } from "@/lib/format";
 import type { CartItem } from "@/lib/cart-types";
-import type { BankDetails } from "@/lib/invoice";
+import type { Invoice } from "@/lib/invoice";
 
 export type Fulfillment = "pickup" | "delivery";
 export type PickupPayment = "pay-at-pickup" | "bank-transfer";
@@ -37,7 +37,7 @@ export type OrderRequest = {
 };
 
 export type PlacedOrder =
-  | { ok: true; ref: string; path: string; total: number; bank: BankDetails | null }
+  | { ok: true; ref: string; path: string }
   | { ok: false; reason: "offline" | "price_changed" | "too_many" | "invalid" }
   | { ok: false; reason: "sold_out"; name: string; left: number };
 
@@ -62,33 +62,27 @@ const CHAT_ITEMS = 4;
  * The chat message for a saved order. The invoice behind the link already holds
  * the prices, address, phone and note, so none of that is repeated here.
  */
-export function buildOrderMessage(
-  orderRef: string,
-  items: CartItem[],
-  details: CheckoutDetails,
-  invoiceUrl: string,
-  kadunaFee: number,
-): string {
+export function buildOrderMessage(invoice: Invoice, invoiceUrl: string): string {
+  const { items } = invoice;
   const shown = items.length > CHAT_ITEMS ? items.slice(0, CHAT_ITEMS - 1) : items;
   const rest = items.length - shown.length;
-  const inKaduna = details.fulfillment === "delivery" && details.area === "kaduna";
-  const total = formatNaira(cartSubtotal(items) + (inKaduna ? kadunaFee : 0));
+  const total = formatNaira(invoice.total);
   return [
-    `Hello, I’d like to order. ${orderRef}`,
+    `Hello, I’d like to order. ${invoice.ref}`,
     "",
     ...shown.map((item) => {
-      const quantity = item.quantityUnit === "kg" ? `${item.quantity}kg` : `${item.quantity} ×`;
+      const quantity = item.unit === "kg" ? `${item.quantity}kg` : `${item.quantity} ×`;
       // "Heat: Hot, Size: 100g" reads better in a chat as "Hot, 100g".
-      const choices = item.variantLabel?.replace(/(^|, )[^,:]+: /g, "$1");
+      const choices = item.label.replace(/(^|, )[^,:]+: /g, "$1");
       return `${quantity} ${item.name}${choices ? `, ${choices}` : ""}`;
     }),
     ...(rest ? [`and ${rest} more`] : []),
     "",
-    inKaduna
-      ? `${total} with delivery in Kaduna State, paying by transfer`
-      : details.fulfillment === "delivery"
-      ? `${total} before delivery to ${details.cityState.trim()}`
-      : `${total}, pickup, ${details.payment === "pay-at-pickup" ? "paying at the shop" : "paying by transfer"}`,
+    invoice.fulfilment === "delivery"
+      ? invoice.deliveryFee === null
+        ? `${total} before delivery to ${invoice.cityState}`
+        : `${total} with delivery to ${invoice.cityState}, paying by transfer`
+      : `${total}, pickup, ${invoice.payment === "pay-at-pickup" ? "paying at the shop" : "paying by transfer"}`,
     "",
     invoiceUrl,
   ].join("\n");
