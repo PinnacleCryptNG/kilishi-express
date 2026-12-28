@@ -87,6 +87,13 @@ export async function updateOrder(
   return change("staff_update_order", { id, change: kind, value });
 }
 
+/** Leaves the page itself, as the order it shows is gone. */
+export async function deleteOrder(id: string): Promise<Result> {
+  const result = await change("staff_delete_order", { id });
+  if (result.error) return result;
+  redirect("/dashboard?show=cancelled");
+}
+
 export async function setStock(id: string, stock: number | null): Promise<Result> {
   if (stock !== null && !wholeNumber(stock, 1_000_000)) return { error: "Enter a whole number." };
   return change("staff_set_stock", { id, stock });

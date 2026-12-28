@@ -1,9 +1,10 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { useState, useTransition } from "react";
-import { updateOrder } from "@/app/dashboard/actions";
+import { deleteOrder, updateOrder } from "@/app/dashboard/actions";
 import { button, card, field } from "@/components/dashboard/ui";
-import { CashIcon, CheckIcon, OrdersIcon, PhoneIcon, WhatsAppIcon } from "@/components/icons";
+import { BinIcon, CashIcon, CheckIcon, OrdersIcon, PhoneIcon, WhatsAppIcon } from "@/components/icons";
 import { whatsappNumber, type Result, type StaffOrder } from "@/lib/dashboard";
 import { brand } from "@/lib/brand";
 import { formatNaira } from "@/lib/format";
@@ -32,7 +33,7 @@ function messageFor(order: StaffOrder, link: string): string {
   return `${hello} Your total is ${formatNaira(order.total)}${fee}. ${where}: ${link}`;
 }
 
-export function OrderActions({ order }: { order: StaffOrder }) {
+export function OrderActions({ order, canDelete }: { order: StaffOrder; canDelete: boolean }) {
   const [busy, start] = useTransition();
   const [error, setError] = useState<string>();
   const [fee, setFee] = useState(order.deliveryFee?.toString() ?? "");
@@ -44,7 +45,10 @@ export function OrderActions({ order }: { order: StaffOrder }) {
 
   const run = (work: () => Promise<Result>) =>
     start(async () => {
-      const result = await work().catch(() => ({ error: "That didn’t save. Check your connection and try again." }));
+      const result = await work().catch((error) => {
+        unstable_rethrow(error); // moving to another page is not a failure
+        return { error: "That didn’t save. Check your connection and try again." };
+      });
       setError(result.error);
     });
 
@@ -134,6 +138,28 @@ export function OrderActions({ order }: { order: StaffOrder }) {
         ) : (
           <button type="button" onClick={() => setAsking(true)} className="mx-auto min-h-11 px-3 font-extrabold text-danger underline underline-offset-4">
             Cancel this order
+          </button>
+        )
+      ) : null}
+
+      {!open && canDelete ? (
+        paid ? (
+          <p className="text-center leading-snug text-muted">This order was paid, so it stays as a record.</p>
+        ) : asking ? (
+          <div className="rounded-xl bg-surface p-3.5">
+            <p className="text-lg font-extrabold">Delete this order for good?</p>
+            <p>You can’t bring it back, and the customer’s invoice link will stop working.</p>
+            <div className="mt-3 grid gap-2 min-[26rem]:grid-cols-2">
+              <button type="button" disabled={busy} onClick={() => run(() => deleteOrder(order.id))} className={button.main}>
+                <BinIcon className="h-6 w-6 shrink-0" />
+                {busy ? "Deleting…" : "Delete order"}
+              </button>
+              <button type="button" disabled={busy} onClick={() => setAsking(false)} className={button.dark}>Keep it</button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" onClick={() => setAsking(true)} className="mx-auto min-h-11 px-3 font-extrabold text-danger underline underline-offset-4">
+            Delete this order
           </button>
         )
       ) : null}

@@ -39,6 +39,8 @@ export function plainError(error: unknown): string {
   if (message.includes("not_allowed")) return "Your account can’t do this. Ask the owner for access.";
   if (message.includes("fee_first")) return "Set the delivery fee first, so the total is right.";
   if (message.includes("already_paid")) return "This order is paid. Mark it as not paid before changing the fee.";
+  if (message.includes("cancel_first")) return "Cancel this order before you delete it.";
+  if (message.includes("was_paid")) return "This order was paid, so it stays as a record.";
   if (message.includes("cancelled")) return "This order is cancelled. Reopen it first.";
   console.error(error);
   return "That didn’t save. Check your connection and try again.";

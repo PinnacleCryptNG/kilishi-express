@@ -185,6 +185,27 @@ test("Kaduna has a flat delivery fee and other places wait for one", async () =>
   await staff("staff_update_order", { id: near.id, change: "status", value: "cancelled" });
 });
 
+test("only an owner can delete an order, and only a cancelled, unpaid one", async () => {
+  const remove = (who: typeof owner, id: string) => who("staff_delete_order", { id });
+  const made = await place();
+  const kept = await place();
+  await assert.rejects(remove(owner, made.id), /cancel_first/);
+  await staff("staff_update_order", { id: made.id, change: "paid", value: true });
+  await staff("staff_update_order", { id: made.id, change: "status", value: "cancelled" });
+  await assert.rejects(remove(owner, made.id), /was_paid/);
+  await staff("staff_update_order", { id: made.id, change: "status", value: "new" });
+  await staff("staff_update_order", { id: made.id, change: "paid", value: false });
+  await staff("staff_update_order", { id: made.id, change: "status", value: "cancelled" });
+  await assert.rejects(remove(staff, made.id), /not_allowed/);
+  await remove(owner, made.id);
+  await remove(owner, made.id); // a second tap is harmless
+  assert.equal(await shop("shop_invoice", { token: made.token }), null);
+  const left = await db.query("select 1 from order_items where order_id = $1 union all select 1 from activity where order_id = $1", [made.id]);
+  assert.equal(left.rows.length, 0);
+  assert.equal((await shop("shop_invoice", { token: kept.token })).items.length, 2);
+  await staff("staff_update_order", { id: kept.id, change: "status", value: "cancelled" });
+});
+
 test("a new price reaches the shop but not old invoices", async () => {
   const old = await place();
   await owner("staff_set_price", { productId: "honey-regular", choiceId: "250g", price: 6500 });

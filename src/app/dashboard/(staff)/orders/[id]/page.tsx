@@ -16,7 +16,7 @@ const tones: Record<OrderStatus, Tone> = { new: "yellow", confirmed: "red", read
 export default async function OrderPage({ params }: PageProps<"/dashboard/orders/[id]">) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
-  const { data: order } = await staffPage<StaffOrder | null>("staff_order", { id });
+  const { me, data: order } = await staffPage<StaffOrder | null>("staff_order", { id });
   if (!order) notFound();
   const pickup = order.fulfilment === "pickup";
 
@@ -39,7 +39,7 @@ export default async function OrderPage({ params }: PageProps<"/dashboard/orders
 
       <div className="dash-wrap grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,24rem)] lg:gap-5">
         <div className="min-w-0 lg:sticky lg:top-5 lg:col-start-2 lg:row-start-1">
-          <OrderActions key={`${order.status}-${order.deliveryFee}-${order.paidAt}`} order={order} />
+          <OrderActions key={`${order.status}-${order.deliveryFee}-${order.paidAt}`} order={order} canDelete={me.role === "owner"} />
         </div>
 
         <div className="grid min-w-0 gap-4 lg:col-start-1 lg:row-start-1 lg:gap-5">

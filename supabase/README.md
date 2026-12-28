@@ -34,5 +34,6 @@ to send on WhatsApp, so no email service is needed.
   the new `setup.sql`. New products are added. Existing prices only change in the dashboard.
 - When a product that is already on sale gets new sizes, run its file in `supabase/updates`
   instead. `setup.sql` never changes a product that exists.
+- An owner can delete a cancelled order that was never paid. Paid orders always stay.
 - `npm test` checks the access rules, prices, stock and totals in a real Postgres.
 - Supabase pauses free projects after a quiet week. Check the plan before launch.
