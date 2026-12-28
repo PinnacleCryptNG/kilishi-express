@@ -34,6 +34,17 @@ test("prices come from the database, not the browser", async () => {
   assert.equal((await shop("shop_create_order", order({ expectedTotal: 1 }))).error, "price_changed");
 });
 
+test("floss and suya spice sell in their own sizes", async () => {
+  for (const [variantId, price, label] of [
+    ["beef-floss|size=small", 2500, "Small"], ["beef-floss|size=500g", 20000, "500g"], ["beef-floss|size=1kg", 40000, "1kg"],
+    ["chicken-floss|size=small", 3000, "Small"], ["chicken-floss|size=500g", 25000, "500g"], ["chicken-floss|size=1kg", 50000, "1kg"],
+    ["suya-spice|size=small", 2000, "Small"], ["suya-spice|size=1kg", 20000, "1kg"],
+  ] as const) {
+    const made = await place({ items: [{ variantId, quantity: 2 }], expectedTotal: price * 2 });
+    assert.deepEqual([made.total, made.items[0].label, made.items[0].unit], [price * 2, label, "pack"], variantId);
+  }
+});
+
 test("a double tap makes one order", async () => {
   const same = order();
   const a = await shop("shop_create_order", same);
@@ -45,7 +56,7 @@ test("bad orders are refused", async () => {
   for (const over of [
     { name: "" }, { phone: "123" }, { items: [] }, { fulfilment: "drone" },
     { fulfilment: "delivery", address: "" }, { items: [{ variantId: "nope", quantity: 1 }] },
-    { items: [{ variantId: "suya-spice", quantity: -2 }] }, { items: [{ variantId: "suya-spice", quantity: 0 }] },
+    { items: [{ variantId: "suya-spice|size=1kg", quantity: -2 }] }, { items: [{ variantId: "suya-spice|size=1kg", quantity: 0 }] },
   ]) assert.equal((await shop("shop_create_order", order(over))).error, "invalid", JSON.stringify(over));
 });
 
@@ -87,7 +98,7 @@ test("visitors and strangers reach nothing", async () => {
 
 test("staff cannot see sales, change prices or manage people", async () => {
   for (const [name, args] of [
-    ["staff_sales", {}], ["staff_people", {}], ["staff_set_price", { productId: "suya-spice", choiceId: "", price: 5 }],
+    ["staff_sales", {}], ["staff_people", {}], ["staff_set_price", { productId: "suya-spice", choiceId: "1kg", price: 5 }],
     ["staff_set_photo", { productId: "suya-spice", photo: "x" }], ["staff_save_person", { userId: localPeople.staff.id, role: "manager" }],
   ] as const) await assert.rejects(staff(name, args), /not_allowed/, name);
   assert.ok((await staff("staff_orders")).orders.length > 0);
@@ -105,7 +116,7 @@ test("removed people lose access at once; nobody can remove or make an owner", a
 });
 
 test("stock drops on confirm, returns on cancel, and blocks overselling", async () => {
-  const id = "beef-floss";
+  const id = "beef-floss|size=1kg";
   await staff("staff_set_stock", { id, stock: 3 });
   const buy = { items: [{ variantId: id, quantity: 2 }], expectedTotal: 80000 };
   const stock = async () => (await db.query<{ stock: number }>("select stock from variants where id = $1", [id])).rows[0].stock;

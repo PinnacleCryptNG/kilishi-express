@@ -7,7 +7,17 @@ import { staffPage } from "@/lib/server/staff";
 export const instant = false;
 
 export default async function ProductsPage() {
-  const { me, data: products } = await staffPage<StockProduct[]>("staff_products");
+  const { me, data } = await staffPage<StockProduct[]>("staff_products");
+  // Food that has sizes now keeps its old by-the-kilo row for past orders. It isn't sold, so it isn't shown.
+  const products = data.map((product) =>
+    product.prices.length > 1
+      ? {
+          ...product,
+          prices: product.prices.filter((price) => price.choiceId !== ""),
+          variants: product.variants.filter((variant) => variant.id !== product.id),
+        }
+      : product,
+  );
   return (
     <>
       <Band

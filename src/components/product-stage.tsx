@@ -127,7 +127,7 @@ export function ProductStage({ page }: { page: ProductPage }) {
 
         <div className="relative z-3 rounded-2xl bg-bg p-4 text-ink max-lg:order-2 sm:p-5">
           {sizes ? (
-            <div role="group" aria-label={sizes.label} className="grid grid-cols-3 gap-1.5">
+            <div role="group" aria-label={sizes.label} className={`grid gap-1.5 ${sizes.choices.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
               {sizes.choices.map((choice) => (
                 <button
                   key={choice.id}

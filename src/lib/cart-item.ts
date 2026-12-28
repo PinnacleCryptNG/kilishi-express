@@ -2,6 +2,7 @@ import {
   describeSelections,
   lineId,
   resolvePrice,
+  soldBy,
   type Product,
 } from "@/lib/catalog";
 import type { CartItem } from "@/lib/cart-types";
@@ -18,6 +19,6 @@ export function toCartItem(
     imageAlt: product.image.alt,
     variantLabel: describeSelections(product, selections),
     unitPrice: resolvePrice(product, selections),
-    quantityUnit: product.category === "other" ? "kg" : "pack",
+    quantityUnit: soldBy(product),
   };
 }

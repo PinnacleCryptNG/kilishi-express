@@ -551,10 +551,10 @@ insert into public.products (id, name, unit, sort) values
   ('bundle-other-10', 'Wholesale 10-in-1 Other Flavours', 'pack', 7),
   ('unbranded-dozen', '100g Unbranded Dozen', 'pack', 8),
   ('ram-mutton', 'Ram and Mutton Kilishi', 'pack', 9),
-  ('beef-floss', 'Beef Floss', 'kg', 10),
-  ('chicken-floss', 'Chicken Floss', 'kg', 11),
+  ('beef-floss', 'Beef Floss', 'pack', 10),
+  ('chicken-floss', 'Chicken Floss', 'pack', 11),
   ('kuli-kuli', 'Kuli Kuli', 'kg', 12),
-  ('suya-spice', 'Suya Spice', 'kg', 13)
+  ('suya-spice', 'Suya Spice', 'pack', 13)
 on conflict (id) do nothing;
 
 insert into public.prices (product_id, choice_id, label, price, sort) values
@@ -588,10 +588,15 @@ insert into public.prices (product_id, choice_id, label, price, sort) values
   ('ram-mutton', '500g', '500g', 16000, 0),
   ('ram-mutton', '1kg', '1kg', 32000, 1),
   ('ram-mutton', '2kg', '2kg', 64000, 2),
-  ('beef-floss', '', '', 40000, 0),
-  ('chicken-floss', '', '', 50000, 0),
+  ('beef-floss', 'small', 'Small', 2500, 0),
+  ('beef-floss', '500g', '500g', 20000, 1),
+  ('beef-floss', '1kg', '1kg', 40000, 2),
+  ('chicken-floss', 'small', 'Small', 3000, 0),
+  ('chicken-floss', '500g', '500g', 25000, 1),
+  ('chicken-floss', '1kg', '1kg', 50000, 2),
   ('kuli-kuli', '', '', 6000, 0),
-  ('suya-spice', '', '', 20000, 0)
+  ('suya-spice', 'small', 'Small', 2000, 0),
+  ('suya-spice', '1kg', '1kg', 20000, 1)
 on conflict do nothing;
 
 insert into public.variants (id, product_id, choice_id, label, sort) values
@@ -635,10 +640,15 @@ insert into public.variants (id, product_id, choice_id, label, sort) values
   ('ram-mutton|size=500g', 'ram-mutton', '500g', '500g', 0),
   ('ram-mutton|size=1kg', 'ram-mutton', '1kg', '1kg', 1),
   ('ram-mutton|size=2kg', 'ram-mutton', '2kg', '2kg', 2),
-  ('beef-floss', 'beef-floss', '', '', 0),
-  ('chicken-floss', 'chicken-floss', '', '', 0),
+  ('beef-floss|size=small', 'beef-floss', 'small', 'Small', 0),
+  ('beef-floss|size=500g', 'beef-floss', '500g', '500g', 1),
+  ('beef-floss|size=1kg', 'beef-floss', '1kg', '1kg', 2),
+  ('chicken-floss|size=small', 'chicken-floss', 'small', 'Small', 0),
+  ('chicken-floss|size=500g', 'chicken-floss', '500g', '500g', 1),
+  ('chicken-floss|size=1kg', 'chicken-floss', '1kg', '1kg', 2),
   ('kuli-kuli', 'kuli-kuli', '', '', 0),
-  ('suya-spice', 'suya-spice', '', '', 0)
+  ('suya-spice|size=small', 'suya-spice', 'small', 'Small', 0),
+  ('suya-spice|size=1kg', 'suya-spice', '1kg', '1kg', 1)
 on conflict (id) do nothing;
 
 -- Product photos -------------------------------------------------------------------

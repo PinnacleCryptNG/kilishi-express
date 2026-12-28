@@ -11,7 +11,7 @@ import {
 } from "react";
 import { useCatalogue } from "@/components/catalogue-context";
 import { toCartItem } from "@/lib/cart-item";
-import { selectionsFrom } from "@/lib/catalog";
+import { currentLineId, selectionsFrom } from "@/lib/catalog";
 import { CART_STORAGE_KEY } from "@/lib/brand";
 import type { CartItem } from "@/lib/cart-types";
 import { cartCount, cartSubtotal } from "@/lib/order";
@@ -56,13 +56,15 @@ function parseCart(raw: string | null): CartItem[] {
   try {
     const parsed = JSON.parse(raw) as CartItem[];
     if (!Array.isArray(parsed)) return EMPTY_CART;
-    return parsed.filter(
-      (item) =>
-        item &&
-        typeof item.lineId === "string" &&
-        typeof item.unitPrice === "number" &&
-        typeof item.quantity === "number",
-    );
+    return parsed
+      .filter(
+        (item) =>
+          item &&
+          typeof item.lineId === "string" &&
+          typeof item.unitPrice === "number" &&
+          typeof item.quantity === "number",
+      )
+      .map((item) => ({ ...item, lineId: currentLineId(item.lineId) }));
   } catch {
     return EMPTY_CART;
   }

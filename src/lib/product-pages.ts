@@ -130,10 +130,10 @@ export const productPages: ProductPage[] = [
     heading: "Beef floss",
     word: "Floss",
     wordSize: 34,
-    intro: "Beef pulled into fine, dry threads you can put on nearly anything. Sold by the kilo, in clear tubs.",
-    title: "Beef floss by the kilo",
+    intro: "Beef pulled into fine, dry threads you can put on nearly anything. Get a small pack, 500g or 1kg.",
+    title: "Beef floss, from small packs to 1kg",
     description:
-      "Order beef floss (dambun nama) by the kilo from Kilishi Express in Kaduna. Halal-certified, delivered across Nigeria and worldwide.",
+      "Order beef floss (dambun nama) from Kilishi Express in Kaduna in a small pack, 500g or 1kg. Halal-certified, delivered across Nigeria and worldwide.",
     big: {
       title: "Put it on",
       text: "Rice, bread, noodles, yam or a clean spoon.",
@@ -153,10 +153,10 @@ export const productPages: ProductPage[] = [
     heading: "Chicken floss",
     word: "Chicken",
     wordSize: 24,
-    intro: "Chicken pulled into light, fluffy threads. Sold by the kilo, in clear tubs.",
-    title: "Chicken floss by the kilo",
+    intro: "Chicken pulled into light, fluffy threads. Get a small pack, 500g or 1kg.",
+    title: "Chicken floss, from small packs to 1kg",
     description:
-      "Order chicken floss (dambun kaza) by the kilo from Kilishi Express in Kaduna. Halal-certified, delivered across Nigeria and worldwide.",
+      "Order chicken floss (dambun kaza) from Kilishi Express in Kaduna in a small pack, 500g or 1kg. Halal-certified, delivered across Nigeria and worldwide.",
     big: {
       title: "Put it in",
       text: "Sandwiches, fried rice, lunch boxes and midnight.",
@@ -198,10 +198,10 @@ export const productPages: ProductPage[] = [
     heading: "Suya spice",
     word: "Suya",
     wordSize: 36,
-    intro: "The pepper that makes suya taste like suya, ground and ready for your own grill. Sold by the kilo.",
-    title: "Suya spice by the kilo",
+    intro: "The pepper that makes suya taste like suya, ground and ready for your own grill. Get a small pack or a full kilo.",
+    title: "Suya spice, small pack or 1kg",
     description:
-      "Order ground suya spice by the kilo from Kilishi Express in Kaduna. Halal-certified, delivered across Nigeria and worldwide.",
+      "Order ground suya spice from Kilishi Express in Kaduna in a small pack or by the kilo. Halal-certified, delivered across Nigeria and worldwide.",
     big: {
       title: "Shake it on",
       text: "Beef, chicken, fish, chips or a boiled egg.",

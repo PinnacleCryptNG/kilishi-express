@@ -363,10 +363,18 @@ export const products: Product[] = [
     category: "other",
     name: "Beef Floss",
     summary: "Fluffy beef threads for rice, bread or a clean spoon.",
-    unitNote: "Cart quantity is in kilograms.",
     image: studio.beefFloss,
-    basePrice: 40000,
-    optionGroups: [],
+    optionGroups: [
+      {
+        id: "size",
+        label: "Size",
+        choices: [
+          { id: "small", label: "Small", price: 2500 },
+          { id: "500g", label: "500g", price: 20000 },
+          { id: "1kg", label: "1kg", price: 40000 },
+        ],
+      },
+    ],
     tags: ["Bestseller", "Halal"],
     featuredRank: 11,
   },
@@ -375,10 +383,18 @@ export const products: Product[] = [
     category: "other",
     name: "Chicken Floss",
     summary: "Light chicken threads for sandwiches and lunch boxes.",
-    unitNote: "Cart quantity is in kilograms.",
     image: studio.chickenFloss,
-    basePrice: 50000,
-    optionGroups: [],
+    optionGroups: [
+      {
+        id: "size",
+        label: "Size",
+        choices: [
+          { id: "small", label: "Small", price: 3000 },
+          { id: "500g", label: "500g", price: 25000 },
+          { id: "1kg", label: "1kg", price: 50000 },
+        ],
+      },
+    ],
     tags: ["Halal"],
     featuredRank: 12,
   },
@@ -399,10 +415,17 @@ export const products: Product[] = [
     category: "other",
     name: "Suya Spice",
     summary: "The suya man’s pepper, for your own grill.",
-    unitNote: "Cart quantity is in kilograms.",
     image: studio.suyaSpice,
-    basePrice: 20000,
-    optionGroups: [],
+    optionGroups: [
+      {
+        id: "size",
+        label: "Size",
+        choices: [
+          { id: "small", label: "Small", price: 2000 },
+          { id: "1kg", label: "1kg", price: 20000 },
+        ],
+      },
+    ],
     tags: ["Halal"],
     featuredRank: 14,
   },
@@ -497,6 +520,19 @@ export function lineId(
   return [productId, ...parts].join("|");
 }
 
+/** Loose food is counted in kilos. Anything with sizes is counted in packs. */
+export function soldBy(product: Product): "pack" | "kg" {
+  return product.category === "other" && product.optionGroups.length === 0 ? "kg" : "pack";
+}
+
+/** Floss and suya spice were sold only by the kilo before they had sizes. */
+const onceByTheKilo = ["beef-floss", "chicken-floss", "suya-spice"];
+
+/** Keeps an order saved on a phone before the sizes existed. */
+export function currentLineId(id: string): string {
+  return onceByTheKilo.includes(id) ? lineId(id, { size: "1kg" }) : id;
+}
+
 /** The reverse of lineId. */
 export function selectionsFrom(id: string): Record<string, string> {
   return Object.fromEntries(id.split("|").slice(1).map((part) => part.split("=")));
@@ -515,7 +551,7 @@ export function cardPriceLabel(
     (group) => group.id === "size" || group.id === "weight",
   );
   if (multiSize) return `From ${format(start)}`;
-  if (product.category === "other") return `${format(start)} / kg`;
+  if (soldBy(product) === "kg") return `${format(start)} / kg`;
   if (product.id === "unbranded-dozen") return `${format(start)} / dozen`;
   return format(start);
 }

@@ -9,6 +9,7 @@ import { BagIcon, ChevronIcon, CloseIcon, MenuIcon, SearchIcon } from "@/compone
 import { formatNaira } from "@/lib/format";
 import {
   productMatchesQuery,
+  soldBy,
   startingPrice,
 } from "@/lib/catalog";
 import { productHref } from "@/lib/product-pages";
@@ -117,7 +118,7 @@ function SearchField({
                       </span>
                       <span className="tabular-nums text-xs text-muted">
                         From {formatNaira(startingPrice(product))}
-                        {product.category === "other" ? " / kg" : ""}
+                        {soldBy(product) === "kg" ? " / kg" : ""}
                       </span>
                     </span>
                   </Link>

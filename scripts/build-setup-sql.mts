@@ -1,7 +1,7 @@
 // Joins schema.sql with the starting prices from the shop's catalogue.
 // Run: npm run setup-sql
 import { readFileSync, writeFileSync } from "node:fs";
-import { products, lineId } from "../src/lib/catalog.ts";
+import { products, lineId, soldBy } from "../src/lib/catalog.ts";
 
 const text = (value: string) => `'${value.replaceAll("'", "''")}'`;
 const productRows: string[] = [];
@@ -10,7 +10,7 @@ const variantRows: string[] = [];
 
 products.forEach((product, sort) => {
   const priced = product.optionGroups.find((group) => group.choices.some((c) => c.price != null));
-  productRows.push(`(${text(product.id)}, ${text(product.name)}, '${product.category === "other" ? "kg" : "pack"}', ${sort})`);
+  productRows.push(`(${text(product.id)}, ${text(product.name)}, '${soldBy(product)}', ${sort})`);
   const prices = priced
     ? priced.choices.map((choice) => ({ id: choice.id, label: choice.label, price: choice.price! }))
     : [{ id: "", label: "", price: product.basePrice! }];

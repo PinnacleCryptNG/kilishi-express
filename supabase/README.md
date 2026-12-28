@@ -28,5 +28,7 @@ to send on WhatsApp, so no email service is needed.
 - Running `setup.sql` again is safe. It keeps existing prices, stock, orders and people.
 - After changing products in `src/lib/catalog.ts`, run `npm run setup-sql` and then run
   the new `setup.sql`. New products are added. Existing prices only change in the dashboard.
+- When a product that is already on sale gets new sizes, run its file in `supabase/updates`
+  instead. `setup.sql` never changes a product that exists.
 - `npm test` checks the access rules, prices, stock and totals in a real Postgres.
 - Supabase pauses free projects after a quiet week. Check the plan before launch.

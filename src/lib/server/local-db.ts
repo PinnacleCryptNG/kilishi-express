@@ -54,7 +54,7 @@ async function addPracticeOrders(db: PGlite) {
     { total: 63000, items: [["spicy-wholesale|heat=extra-hot|weight=3kg", 1]] },
     { total: 9000, items: [["tigernut-regular|size=100g", 3]] },
     { total: 34000, items: [["bundle-spicy-10|heat=hot", 1], ["bundle-other-10|flavor=honey", 1]] },
-    { total: 40000, items: [["beef-floss", 1]] },
+    { total: 40000, items: [["beef-floss|size=1kg", 1]] },
     { total: 27500, items: [["unbranded-dozen", 1]] },
   ] as const;
   for (let i = 0; i < 36; i++) {
