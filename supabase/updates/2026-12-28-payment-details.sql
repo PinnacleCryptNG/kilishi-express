@@ -167,7 +167,8 @@ begin
   end if;
   select * into was from public.shop_settings for update;
   update public.shop_settings set bank_name = v_bank, account_name = v_name, account_number = v_number,
-    kaduna_fee = (p ->> 'kadunaFee')::integer;
+    kaduna_fee = (p ->> 'kadunaFee')::integer
+    where only_row; -- Supabase refuses updates without a where
   if (was.bank_name, was.account_name, was.account_number) is distinct from (v_bank, v_name, v_number) then
     insert into public.activity (who, what) values (me.name, 'Bank details changed');
   end if;
