@@ -3,6 +3,7 @@ import { ChevronIcon, WhatsAppIcon } from "@/components/icons";
 import { Tear } from "@/components/tear";
 import { brand } from "@/lib/brand";
 import { flavourFor } from "@/lib/flavours";
+import { formatNaira } from "@/lib/format";
 import type { ProductPage } from "@/lib/product-pages";
 
 /** One sentence at poster size, its second half in the brand red. */
@@ -54,12 +55,12 @@ const shared: ProductPage["questions"] = [
   {
     ask: "How do I pay?",
     answer:
-      "Put your order together here and it opens in WhatsApp with an invoice. We confirm everything with you there and tell you where to pay. You won’t be asked for card details on this site.",
+      "Put your order together here and it opens in WhatsApp with an invoice. If you’re paying by transfer, the account number is on the invoice. Send us your receipt once you’ve paid. You won’t be asked for card details on this site.",
   },
   {
     ask: "How much is delivery?",
     answer:
-      "It depends on where it’s going. We confirm the fee on WhatsApp before you pay, and there’s no fee if you pick up.",
+      "It’s {fee} anywhere in Kaduna State. For other places we agree the fee with you on WhatsApp before you pay, and there’s no fee if you pick up.",
   },
   {
     ask: "Do you send it abroad?",
@@ -72,7 +73,7 @@ const shared: ProductPage["questions"] = [
 ];
 
 /** Plain disclosures, so they work before any script has loaded. */
-export function ProductQuestions({ page }: { page: ProductPage }) {
+export function ProductQuestions({ page, kadunaFee }: { page: ProductPage; kadunaFee: number }) {
   return (
     <section className="relative bg-brand text-white">
       {page.bulk ? null : <Tear side="top" seed={31} fibre={false} className="text-bg" />}
@@ -97,7 +98,7 @@ export function ProductQuestions({ page }: { page: ProductPage }) {
                 {item.ask}
                 <ChevronIcon className="h-5 w-5 shrink-0" />
               </summary>
-              <p>{item.answer}</p>
+              <p>{item.answer.replace("{fee}", formatNaira(kadunaFee))}</p>
             </details>
           ))}
         </div>

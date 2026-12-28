@@ -1,5 +1,6 @@
 import { brand } from "@/lib/brand";
 import { flavours } from "@/lib/flavours";
+import { formatNaira } from "@/lib/format";
 import { looks } from "@/lib/looks";
 import type { Fulfillment, PickupPayment } from "@/lib/order";
 
@@ -14,6 +15,8 @@ export type InvoiceItem = {
   unitPrice: number;
   quantity: number;
 };
+
+export type BankDetails = { bankName: string; accountName: string; accountNumber: string };
 
 export type Invoice = {
   ref: string;
@@ -31,6 +34,8 @@ export type Invoice = {
   status: OrderStatus;
   paidAt: string | null;
   createdAt: string;
+  /** Where to pay. Only there once the total is final, and gone once it is paid. */
+  bank?: BankDetails | null;
   items: InvoiceItem[];
 };
 
@@ -74,11 +79,14 @@ export function paymentText(invoice: Invoice): { title: string; detail: string }
   if (awaitingFee(invoice)) {
     return {
       title: "Not paid yet",
-      detail: "We’ll confirm the delivery fee and send the account number on WhatsApp.",
+      detail: "We’ll agree the delivery fee with you on WhatsApp before you pay.",
     };
   }
   if (invoice.payment === "pay-at-pickup") {
     return { title: "Pay at pickup", detail: "Pay when you collect your order in Kaduna." };
+  }
+  if (invoice.bank) {
+    return { title: "Not paid yet", detail: `Transfer ${formatNaira(invoice.total)} to this account, then send us your receipt.` };
   }
   return { title: "Not paid yet", detail: "We’ll send the account number on WhatsApp." };
 }
@@ -91,6 +99,9 @@ export function handoverText(invoice: Invoice): { title: string; lines: string[]
         lines: [invoice.address, `${invoice.cityState}, ${invoice.country}`, brand.hours.deliveryShort],
       };
 }
+
+/** 0123456789 is easier to copy by hand as 0123 456 789. */
+export const spacedNumber = (number: string) => number.replace(/^(\d{4})(\d{3})(\d{3})$/, "$1 $2 $3");
 
 /** Cut-out picture for a line, shared by the page, the PDF and the preview. */
 export function pictureFor(item: { productId: string; variantId: string }): string {

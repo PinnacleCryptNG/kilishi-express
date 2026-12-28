@@ -1,6 +1,6 @@
 /** Failures that happen before anything reaches the server, so asking again can never do a thing twice. */
 const neverSent = new Set(["UND_ERR_CONNECT_TIMEOUT", "ENOTFOUND", "EAI_AGAIN", "ECONNREFUSED", "ENETUNREACH", "EHOSTUNREACH"]);
-const reads = /\/rpc\/(shop_catalogue|shop_invoice|staff_me|staff_orders|staff_order|staff_products|staff_people|staff_sales)$/;
+const reads = /\/rpc\/(shop_catalogue|shop_invoice|staff_me|staff_orders|staff_order|staff_products|staff_people|staff_sales|staff_settings)$/;
 
 const READ_WAIT = 5_000;
 const TRIES = 3;

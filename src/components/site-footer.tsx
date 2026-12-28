@@ -19,7 +19,6 @@ const contacts = [
   { href: brand.tiktokUrl, label: "TikTok", value: brand.tiktokHandle, icon: TikTokIcon, external: true },
 ];
 
-const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(brand.address)}`;
 
 export function SiteFooter() {
   return (
@@ -44,6 +43,8 @@ export function SiteFooter() {
             {brand.shortAddress}
           </address>
           <p className="mt-3 text-xl">
+            WhatsApp open 24/7
+            <br />
             Pickup every day, 10am to 7pm
             <br />
             Delivery Monday to Saturday, 10am to 7pm
@@ -59,7 +60,7 @@ export function SiteFooter() {
               WhatsApp {brand.whatsappLocal}
             </a>
             <a
-              href={mapUrl}
+              href={brand.mapUrl}
               target="_blank"
               rel="noreferrer"
               className="inline-flex min-h-14 items-center rounded-xl bg-ink px-6 text-xl font-extrabold text-white hover:bg-white hover:text-ink"

@@ -76,7 +76,7 @@ test("the invoice hides the phone number and needs the exact link", async () => 
 });
 
 test("visitors and strangers reach nothing", async () => {
-  const tables = ["orders", "order_items", "staff", "prices", "products", "variants", "activity"];
+  const tables = ["orders", "order_items", "staff", "prices", "products", "variants", "activity", "shop_settings"];
   for (const role of ["anon", "authenticated"]) {
     for (const table of tables) {
       await assert.rejects(db.transaction(async (tx) => { await tx.exec(`set local role ${role}`); await tx.query(`select * from public.${table}`); }), /permission denied/);
@@ -98,7 +98,7 @@ test("visitors and strangers reach nothing", async () => {
 
 test("staff cannot see sales, change prices or manage people", async () => {
   for (const [name, args] of [
-    ["staff_sales", {}], ["staff_people", {}], ["staff_set_price", { productId: "suya-spice", choiceId: "1kg", price: 5 }],
+    ["staff_sales", {}], ["staff_people", {}], ["staff_settings", {}], ["staff_save_settings", { bankName: "", kadunaFee: 0 }], ["staff_set_price", { productId: "suya-spice", choiceId: "1kg", price: 5 }],
     ["staff_set_photo", { productId: "suya-spice", photo: "x" }], ["staff_save_person", { userId: localPeople.staff.id, role: "manager" }],
   ] as const) await assert.rejects(staff(name, args), /not_allowed/, name);
   assert.ok((await staff("staff_orders")).orders.length > 0);
@@ -149,6 +149,40 @@ test("delivery needs a fee before it can be paid, and paid totals are fixed", as
   const sales = await owner("staff_sales", { days: 7 });
   assert.deepEqual([sales.total, sales.orders, sales.days.length, sales.delivery], [14500, 1, 7, 3500]);
   assert.ok(sales.products[0].variantId && sales.products[0].productId);
+});
+
+test("bank details show only while there is a final amount to transfer", async () => {
+  const bank = { bankName: "Practice Bank", accountName: "Practice Account", accountNumber: "0000000000" };
+  const seen = async (token: string) => (await shop("shop_invoice", { token })).bank;
+  const transfer = await place({ payment: "bank-transfer" });
+  assert.equal(await seen(transfer.token), null);
+  for (const bad of [{ accountNumber: "123" }, { bankName: "" }, { kadunaFee: null }, { kadunaFee: -1 }]) {
+    await assert.rejects(owner("staff_save_settings", { ...bank, kadunaFee: 2000, ...bad }), JSON.stringify(bad));
+  }
+  await owner("staff_save_settings", { ...bank, kadunaFee: 2000 });
+  assert.deepEqual(await seen(transfer.token), bank);
+  assert.equal(await seen((await place()).token), null); // paying at pickup
+  assert.ok(!JSON.stringify(await shop("shop_catalogue")).includes(bank.accountNumber));
+  await staff("staff_update_order", { id: transfer.id, change: "paid", value: true });
+  assert.equal(await seen(transfer.token), null);
+  await staff("staff_update_order", { id: transfer.id, change: "paid", value: false });
+  await staff("staff_update_order", { id: transfer.id, change: "status", value: "cancelled" });
+  assert.equal(await seen(transfer.token), null);
+});
+
+test("Kaduna has a flat delivery fee and other places wait for one", async () => {
+  const to = { fulfilment: "delivery", address: "1 Test Street", cityState: "Lagos", country: "Ghana" };
+  const near = await place({ ...to, area: "kaduna", expectedFee: 2000 });
+  assert.deepEqual([near.deliveryFee, near.total, near.cityState, near.country], [2000, 13000, "Kaduna State", "Nigeria"]);
+  assert.ok((await shop("shop_invoice", { token: near.token })).bank);
+  const far = await place({ ...to, area: "outside", expectedFee: 0 });
+  assert.deepEqual([far.deliveryFee, far.total, far.cityState], [null, 11000, "Lagos"]);
+  assert.equal((await shop("shop_invoice", { token: far.token })).bank, null);
+  await staff("staff_update_order", { id: far.id, change: "fee", value: 5000 });
+  assert.ok((await shop("shop_invoice", { token: far.token })).bank);
+  assert.equal((await shop("shop_create_order", order({ ...to, area: "kaduna", expectedFee: 1 }))).error, "price_changed");
+  assert.equal((await place({ area: "kaduna", expectedFee: 0 })).deliveryFee, null); // picking up
+  await staff("staff_update_order", { id: near.id, change: "status", value: "cancelled" });
 });
 
 test("a new price reaches the shop but not old invoices", async () => {

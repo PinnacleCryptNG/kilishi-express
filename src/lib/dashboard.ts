@@ -1,4 +1,4 @@
-import type { Invoice, InvoiceItem, OrderStatus } from "@/lib/invoice";
+import type { BankDetails, Invoice, InvoiceItem, OrderStatus } from "@/lib/invoice";
 
 export type Role = "owner" | "manager" | "staff";
 export type Me = { userId: string; name: string; email: string; role: Role };
@@ -46,6 +46,8 @@ export type Sales = {
   products: (Omit<InvoiceItem, "unitPrice"> & { total: number })[];
 };
 export type Person = { userId: string; name: string; email: string; role: Role; active: boolean; me: boolean };
+
+export type ShopSettings = BankDetails & { kadunaFee: number };
 
 export type Result = { error?: string };
 export type SignInResult = Result & { signedIn?: boolean; checked?: boolean };

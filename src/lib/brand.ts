@@ -4,8 +4,10 @@ export const brand = {
   motto: "Fresh and Delightful",
   attributes: ["100% Natural", "Halal Certified"] as const,
   ceo: "Muhammad Kabir Adam",
-  address: "No. S4 Jos Road by Ahmadu Bello Way, Kaduna, Kaduna State, Nigeria",
-  shortAddress: "No. S4 Jos Road by Ahmadu Bello Way, Kaduna",
+  address: "S4, by Jos Road, Ahmadu Bello Way, Kakuri, Kaduna 800283, Kaduna State, Nigeria",
+  shortAddress: "S4, by Jos Road, Ahmadu Bello Way, Kakuri, Kaduna",
+  /** The shop's own Google Maps listing, so directions never land on a similar address. */
+  mapUrl: "https://www.google.com/maps?cid=160452147896736573",
   hours: {
     online: "Open 24/7",
     pickup: "Monday to Sunday, 10:00 AM to 7:00 PM",

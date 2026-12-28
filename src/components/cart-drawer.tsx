@@ -6,6 +6,7 @@ import { placeOrder } from "@/app/(shop)/actions";
 import { useCatalogue } from "@/components/catalogue-context";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
+  BankIcon,
   BikeIcon,
   BinIcon,
   CashIcon,
@@ -13,22 +14,25 @@ import {
   CloseIcon,
   MinusIcon,
   OrdersIcon,
+  PackIcon,
   PlusIcon,
   ShopIcon,
   WhatsAppIcon,
 } from "@/components/icons";
 import { PackRow, PackTile } from "@/components/pack-tile";
+import { PayCard } from "@/components/pay-card";
 import { Tear } from "@/components/tear";
 import { brand } from "@/lib/brand";
 import { flavours } from "@/lib/flavours";
 import { digitsOnly, formatNaira } from "@/lib/format";
-import { pictureFor, toneFor } from "@/lib/invoice";
+import { pictureFor, toneFor, type BankDetails } from "@/lib/invoice";
 import {
   buildOrderMessage,
   buildOrderSummary,
   createOrderRef,
   whatsappOrderUrl,
   type CheckoutDetails,
+  type DeliveryArea,
   type Fulfillment,
   type PickupPayment,
 } from "@/lib/order";
@@ -42,7 +46,7 @@ import {
 } from "@/lib/catalog";
 
 type FieldErrors = Partial<
-  Record<"fullName" | "phone" | "address" | "cityState" | "country", string>
+  Record<"area" | "fullName" | "phone" | "address" | "cityState" | "country", string>
 >;
 
 const emptyDetails: CheckoutDetails = {
@@ -51,6 +55,7 @@ const emptyDetails: CheckoutDetails = {
   fullName: "",
   phone: "",
   pickupNote: "",
+  area: "",
   address: "",
   cityState: "",
   country: "Nigeria",
@@ -72,7 +77,7 @@ export function CartDrawer() {
   const closeRef = useRef<HTMLButtonElement>(null);
   const [details, setDetails] = useState<CheckoutDetails>(emptyDetails);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const { getProduct } = useCatalogue();
+  const { getProduct, kadunaFee } = useCatalogue();
   const router = useRouter();
   const [orderRef, setOrderRef] = useState<string | null>(null);
   const [sent, setSent] = useState(false);
@@ -97,20 +102,25 @@ export function CartDrawer() {
     };
   }, [drawerOpen, closeDrawer]);
 
+  const delivery = details.fulfillment === "delivery";
+  const inKaduna = delivery && details.area === "kaduna";
+  const fee = inKaduna ? kadunaFee : 0;
+
   const validate = (): boolean => {
     const next: FieldErrors = {};
     if (details.fullName.trim().length < 2) next.fullName = "Enter your full name.";
     if (digitsOnly(details.phone).length < 10) {
       next.phone = "Enter a phone number with at least 10 digits.";
     }
-    if (details.fulfillment === "delivery") {
+    if (delivery) {
+      if (!details.area) next.area = "Choose where it’s going.";
       if (details.address.trim().length < 5) next.address = "Enter the delivery address.";
-      if (details.cityState.trim().length < 2) next.cityState = "Enter the city and state.";
-      if (details.country.trim().length < 2) next.country = "Enter the country.";
+      if (!inKaduna && details.cityState.trim().length < 2) next.cityState = "Enter the city and state.";
+      if (!inKaduna && details.country.trim().length < 2) next.country = "Enter the country.";
     }
     setErrors(next);
     const firstInvalid = (
-      ["fullName", "phone", "address", "cityState", "country"] as const
+      ["area", "fullName", "phone", "address", "cityState", "country"] as const
     ).find((key) => next[key]);
     if (firstInvalid) {
       window.requestAnimationFrame(() => {
@@ -141,9 +151,11 @@ export function CartDrawer() {
       payment: details.payment,
       note: details.pickupNote,
       address: details.address,
-      cityState: details.cityState,
-      country: details.country,
+      cityState: inKaduna ? "Kaduna State" : details.cityState,
+      country: inKaduna ? "Nigeria" : details.country,
+      area: delivery ? details.area : "",
       expectedTotal: subtotal,
+      expectedFee: fee,
       items: lines,
     }).catch(() => ({ ok: false, reason: "offline" }) as const);
     setSaving(false);
@@ -174,15 +186,15 @@ export function CartDrawer() {
       // Never lose an order: if it can't be saved, it still goes to the shop as text.
       const ref = orderRef ?? createOrderRef();
       setOrderRef(ref);
-      go(whatsappOrderUrl(buildOrderSummary(ref, items, details)));
+      go(whatsappOrderUrl(buildOrderSummary(ref, items, details, kadunaFee)));
       setSent(true);
       return;
     }
     const url = whatsappOrderUrl(
-      buildOrderMessage(result.ref, items, details, `${window.location.origin}${result.path}`),
+      buildOrderMessage(result.ref, items, details, `${window.location.origin}${result.path}`, kadunaFee),
     );
     go(url);
-    setSaved({ ref: result.ref, path: result.path, whatsappUrl: url });
+    setSaved({ ref: result.ref, path: result.path, whatsappUrl: url, total: result.total, bank: result.bank });
     setDetails((current) => ({ ...current, pickupNote: "" }));
     clearCart();
   };
@@ -196,6 +208,7 @@ export function CartDrawer() {
       if (!(key in current)) return current;
       const text = String(value).trim();
       const stillInvalid =
+        (key === "area" && !text) ||
         (key === "fullName" && text.length < 2) ||
         (key === "phone" && digitsOnly(text).length < 10) ||
         (key === "address" && text.length < 5) ||
@@ -253,7 +266,8 @@ export function CartDrawer() {
               <CloseIcon className="h-5 w-5" aria-hidden="true" />
             </button>
 
-            <div className="flex-1 overflow-y-auto overscroll-contain">
+            {/* A new key opens the saved order from the top, not where the form was left. */}
+            <div key={saved ? "saved" : "order"} className="flex-1 overflow-y-auto overscroll-contain">
               <header data-tone={tone} className="order-head printed bg-sheet text-on-sheet">
                 <h2 id={titleId} className="order-head-title">
                   {done ? "Now press send" : "Your order"}
@@ -364,7 +378,7 @@ export function CartDrawer() {
                           {(
                             [
                               ["pay-at-pickup", "At pickup", CashIcon, "Pay when you collect it."],
-                              ["bank-transfer", "Transfer", WhatsAppIcon, "We send the account number on WhatsApp."],
+                              ["bank-transfer", "Transfer", BankIcon, "We show you the account to pay into."],
                             ] as const satisfies readonly (readonly [PickupPayment, string, typeof CashIcon, string])[]
                           ).map(([value, label, Icon, text]) => (
                             <Choice
@@ -379,10 +393,34 @@ export function CartDrawer() {
                           ))}
                         </div>
                       </fieldset>
-                    ) : null}
+                    ) : (
+                      <fieldset aria-describedby={errors.area ? "area-error" : undefined}>
+                        <legend className="order-legend">Where to?</legend>
+                        <div className="grid grid-cols-2 gap-2.5">
+                          {(
+                            [
+                              ["kaduna", "Kaduna State", BikeIcon, `${formatNaira(kadunaFee)} to any town in the state.`],
+                              ["outside", "Elsewhere", PackIcon, "Nigeria or abroad. We agree the fee on WhatsApp first."],
+                            ] as const satisfies readonly (readonly [DeliveryArea, string, typeof BikeIcon, string])[]
+                          ).map(([value, label, Icon, text], index) => (
+                            <Choice
+                              key={value}
+                              id={index === 0 ? "area" : undefined}
+                              name="area"
+                              checked={details.area === value}
+                              onChange={() => update("area", value)}
+                              icon={<Icon className="h-10 w-10" />}
+                              label={label}
+                              text={text}
+                            />
+                          ))}
+                        </div>
+                        {errors.area ? <p id="area-error" className="mt-2 font-extrabold text-danger">{errors.area}</p> : null}
+                      </fieldset>
+                    )}
 
                     <section className="grid gap-4">
-                      <h3 className="order-legend mb-0!">{details.fulfillment === "pickup" ? "Who’s collecting?" : "Where is it going?"}</h3>
+                      <h3 className="order-legend mb-0!">{details.fulfillment === "pickup" ? "Who’s collecting?" : "Who’s it for?"}</h3>
                       <Field
                         id="fullName"
                         label="Full name"
@@ -411,13 +449,13 @@ export function CartDrawer() {
                         <>
                           <Field
                             id="address"
-                            label="Delivery address"
+                            label={inKaduna ? "Delivery address and town" : "Delivery address"}
                             value={details.address}
                             error={errors.address}
                             onChange={(value) => update("address", value)}
                             autoComplete="street-address"
                           />
-                          <div className="grid gap-4 min-[26rem]:grid-cols-2 min-[26rem]:gap-2.5">
+                          {details.area === "outside" ? <div className="grid gap-4 min-[26rem]:grid-cols-2 min-[26rem]:gap-2.5">
                             <Field
                               id="cityState"
                               label="City and state"
@@ -433,7 +471,7 @@ export function CartDrawer() {
                               onChange={(value) => update("country", value)}
                               autoComplete="country-name"
                             />
-                          </div>
+                          </div> : null}
                         </>
                       )}
                     </section>
@@ -471,11 +509,11 @@ export function CartDrawer() {
                 <p className="flex items-end justify-between gap-4">
                   <span className="text-lg leading-tight font-extrabold">
                     Total
-                    {details.fulfillment === "delivery" ? (
-                      <span className="block text-base font-medium">before the delivery fee</span>
+                    {delivery ? (
+                      <span className="block text-base font-medium">{inKaduna ? `with ${formatNaira(fee)} delivery` : "before the delivery fee"}</span>
                     ) : null}
                   </span>
-                  <span className="figure text-5xl">{formatNaira(subtotal)}</span>
+                  <span className="figure text-5xl">{formatNaira(subtotal + fee)}</span>
                 </p>
                 {problem ? (
                   <p role="alert" className="mt-3 rounded-xl bg-bg p-3 font-extrabold text-danger">{problem}</p>
@@ -506,6 +544,7 @@ const plainChoice = (label: string) =>
   label.split(", ").map((part) => part.split(": ").pop()).join(", ");
 
 function Choice({
+  id,
   name,
   checked,
   onChange,
@@ -513,6 +552,7 @@ function Choice({
   label,
   text,
 }: {
+  id?: string;
   name: string;
   checked: boolean;
   onChange: () => void;
@@ -522,7 +562,7 @@ function Choice({
 }) {
   return (
     <label className="order-choice">
-      <input type="radio" name={name} checked={checked} onChange={onChange} className="sr-only" />
+      <input id={id} type="radio" name={name} checked={checked} onChange={onChange} className="sr-only" />
       <span className="flex items-start justify-between">
         {icon}
         <span className="order-choice-tick">
@@ -535,7 +575,7 @@ function Choice({
   );
 }
 
-type SavedOrder = { ref: string; path: string; whatsappUrl: string };
+type SavedOrder = { ref: string; path: string; whatsappUrl: string; total: number; bank: BankDetails | null };
 
 function OrderSaved({ order, onDone }: { order: SavedOrder; onDone: () => void }) {
   return (
@@ -544,6 +584,12 @@ function OrderSaved({ order, onDone }: { order: SavedOrder; onDone: () => void }
         Your order is saved and written out for you in WhatsApp. Press send there,
         and the shop will reply to confirm it.
       </p>
+      {order.bank ? (
+        <div className="mt-6">
+          <h3 className="order-legend">Then pay by transfer</h3>
+          <PayCard bank={order.bank} total={order.total} orderRef={order.ref} path={order.path} />
+        </div>
+      ) : null}
       <div className="mt-6 grid gap-2.5">
         <a
           href={order.whatsappUrl}

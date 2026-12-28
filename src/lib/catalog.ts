@@ -50,7 +50,11 @@ export type LiveCatalogue = {
   prices: { productId: string; choiceId: string; price: number }[];
   soldOut: string[];
   photos: Record<string, string>;
+  /** What delivery costs anywhere inside Kaduna. */
+  kadunaFee?: number;
 };
+
+export const KADUNA_FEE = 2000;
 
 export const emptyLive: LiveCatalogue = { prices: [], soldOut: [], photos: {} };
 

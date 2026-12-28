@@ -100,6 +100,17 @@ create table if not exists public.activity (
 );
 create index if not exists activity_order on public.activity (order_id, at);
 
+-- One row: where customers pay, and the flat delivery fee inside Kaduna State.
+create table if not exists public.shop_settings (
+  only_row       boolean primary key default true check (only_row),
+  bank_name      text not null default '',
+  account_name   text not null default '',
+  account_number text not null default '',
+  kaduna_fee     integer not null default 2000 check (kaduna_fee between 0 and 1000000)
+);
+insert into public.shop_settings default values on conflict do nothing;
+
+alter table public.shop_settings enable row level security;
 alter table public.staff       enable row level security;
 alter table public.products    enable row level security;
 alter table public.prices      enable row level security;
@@ -108,7 +119,7 @@ alter table public.orders      enable row level security;
 alter table public.order_items enable row level security;
 alter table public.activity    enable row level security;
 revoke all on public.staff, public.products, public.prices, public.variants,
-  public.orders, public.order_items, public.activity from anon, authenticated;
+  public.orders, public.order_items, public.activity, public.shop_settings from anon, authenticated;
 
 -- Helpers --------------------------------------------------------------------
 
@@ -167,13 +178,20 @@ returns jsonb language sql stable security definer set search_path = '' as $$
         'productId', product_id, 'choiceId', choice_id, 'price', price)), '[]'::jsonb) from public.prices),
     'soldOut', (select coalesce(jsonb_agg(id), '[]'::jsonb) from public.variants where stock = 0),
     'photos', (select coalesce(jsonb_object_agg(id, photo_url), '{}'::jsonb)
-        from public.products where photo_url is not null)
+        from public.products where photo_url is not null),
+    'kadunaFee', (select kaduna_fee from public.shop_settings)
   )
 $$;
 
 create or replace function public.shop_invoice(p jsonb)
 returns jsonb language sql stable security definer set search_path = '' as $$
-  select private.order_json(o) from public.orders o where o.token = p ->> 'token'
+  select private.order_json(o) || jsonb_build_object('bank', (
+    -- Only once there is a final amount to transfer, and only until it is paid.
+    select jsonb_build_object('bankName', s.bank_name, 'accountName', s.account_name, 'accountNumber', s.account_number)
+    from public.shop_settings s
+    where s.account_number <> '' and o.payment = 'bank-transfer' and o.paid_at is null and o.status <> 'cancelled'
+      and (o.fulfilment = 'pickup' or o.delivery_fee is not null)))
+  from public.orders o where o.token = p ->> 'token'
 $$;
 
 -- Prices come from the tables, never from the browser.
@@ -187,6 +205,8 @@ declare
   v_name text := trim(p ->> 'name');
   v_phone text := regexp_replace(coalesce(p ->> 'phone', ''), '\D', '', 'g');
   v_hash text := p ->> 'clientHash';
+  v_kaduna boolean := p ->> 'fulfilment' = 'delivery' and p ->> 'area' = 'kaduna';
+  v_fee integer; -- stays empty outside Kaduna, until the shop agrees one
 begin
   select * into o from public.orders where request_id = (p ->> 'requestId')::uuid;
   if o.id is not null then return private.order_json(o); end if;
@@ -237,19 +257,26 @@ begin
     return jsonb_build_object('error', 'price_changed');
   end if;
 
+  if v_kaduna then
+    select kaduna_fee into v_fee from public.shop_settings;
+    if v_fee is distinct from (p ->> 'expectedFee')::integer then
+      return jsonb_build_object('error', 'price_changed');
+    end if;
+  end if;
+
   loop
     begin
       insert into public.orders (ref, token, request_id, client_hash, name, phone,
-        fulfilment, payment, note, address, city_state, country, subtotal)
+        fulfilment, payment, note, address, city_state, country, subtotal, delivery_fee)
       values (private.new_ref(), replace(gen_random_uuid()::text, '-', ''),
         (p ->> 'requestId')::uuid, v_hash, v_name, v_phone, p ->> 'fulfilment',
         case when p ->> 'fulfilment' = 'pickup' and p ->> 'payment' = 'pay-at-pickup'
           then 'pay-at-pickup' else 'bank-transfer' end,
         case when p ->> 'fulfilment' = 'pickup' then trim(coalesce(p ->> 'note', '')) else '' end,
         case when p ->> 'fulfilment' = 'delivery' then trim(p ->> 'address') else '' end,
-        case when p ->> 'fulfilment' = 'delivery' then trim(p ->> 'cityState') else '' end,
-        case when p ->> 'fulfilment' = 'delivery' then trim(p ->> 'country') else '' end,
-        total)
+        case when p ->> 'fulfilment' = 'delivery' then case when v_kaduna then 'Kaduna State' else trim(p ->> 'cityState') end else '' end,
+        case when p ->> 'fulfilment' = 'delivery' then case when v_kaduna then 'Nigeria' else trim(p ->> 'country') end else '' end,
+        total, v_fee)
       returning * into o;
       exit;
     exception when unique_violation then
@@ -479,6 +506,40 @@ begin
           sum(i.quantity) as quantity, sum(i.quantity * i.unit_price::bigint) as total
         from here join public.order_items i on i.order_id = here.id
         group by i.variant_id, i.product_id, i.name, i.label, i.unit order by 7 desc limit 10) x)));
+end $$;
+
+create or replace function public.staff_settings(p jsonb default '{}')
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare me public.staff := private.require_role(array['owner']);
+begin
+  return (select jsonb_build_object('bankName', bank_name, 'accountName', account_name,
+    'accountNumber', account_number, 'kadunaFee', kaduna_fee) from public.shop_settings);
+end $$;
+
+-- Owners only: whoever changes this decides where customers send money.
+create or replace function public.staff_save_settings(p jsonb)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare
+  me public.staff := private.require_role(array['owner']);
+  v_bank text := trim(coalesce(p ->> 'bankName', ''));
+  v_name text := trim(coalesce(p ->> 'accountName', ''));
+  v_number text := regexp_replace(coalesce(p ->> 'accountNumber', ''), '\s', '', 'g');
+  was public.shop_settings;
+begin
+  if not ((v_bank = '' and v_name = '' and v_number = '')
+    or (length(v_bank) between 2 and 60 and length(v_name) between 2 and 100 and v_number ~ '^[0-9]{10}$')) then
+    raise exception 'invalid';
+  end if;
+  select * into was from public.shop_settings for update;
+  update public.shop_settings set bank_name = v_bank, account_name = v_name, account_number = v_number,
+    kaduna_fee = (p ->> 'kadunaFee')::integer;
+  if (was.bank_name, was.account_name, was.account_number) is distinct from (v_bank, v_name, v_number) then
+    insert into public.activity (who, what) values (me.name, 'Bank details changed');
+  end if;
+  if was.kaduna_fee is distinct from (p ->> 'kadunaFee')::integer then
+    insert into public.activity (who, what) values (me.name, 'Kaduna delivery fee set to ' || (p ->> 'kadunaFee'));
+  end if;
+  return '{"ok": true}';
 end $$;
 
 create or replace function public.staff_people(p jsonb default '{}')

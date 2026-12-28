@@ -7,7 +7,7 @@ import { updateTag } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import sharp from "sharp";
-import type { Person, Result, Role, SignInResult } from "@/lib/dashboard";
+import type { Person, Result, Role, ShopSettings, SignInResult } from "@/lib/dashboard";
 import { CATALOGUE_TAG } from "@/lib/server/catalogue";
 import { adminClient, LOCAL_COOKIE, localMode, sessionClient, staffCall, supabaseReady } from "@/lib/server/db";
 import { plainError } from "@/lib/server/staff";
@@ -132,6 +132,21 @@ export async function setPhoto(productId: string, form: FormData | null): Promis
     photo = bucket.getPublicUrl(name).data.publicUrl;
   }
   return change("staff_set_photo", { productId, photo });
+}
+
+// Bank details and the Kaduna fee ---------------------------------------------------
+
+export async function saveSettings(settings: ShopSettings): Promise<Result> {
+  const bankName = String(settings.bankName ?? "").trim();
+  const accountName = String(settings.accountName ?? "").trim();
+  const accountNumber = String(settings.accountNumber ?? "").replace(/\s/g, "");
+  if (bankName || accountName || accountNumber) {
+    if (bankName.length < 2) return { error: "Enter the bank’s name." };
+    if (accountName.length < 2) return { error: "Enter the name on the account." };
+    if (!/^\d{10}$/.test(accountNumber)) return { error: "The account number should be 10 digits." };
+  }
+  if (!wholeNumber(settings.kadunaFee, 1_000_000)) return { error: "Enter the delivery fee in naira, numbers only." };
+  return change("staff_save_settings", { bankName, accountName, accountNumber, kadunaFee: settings.kadunaFee });
 }
 
 // People --------------------------------------------------------------------------

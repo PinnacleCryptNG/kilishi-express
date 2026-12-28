@@ -28,7 +28,8 @@ function messageFor(order: StaffOrder, link: string): string {
   if (order.paidAt) return `${hello} We’ve received your payment of ${formatNaira(order.total)}. Thank you. Your paid invoice: ${link}`;
   if (awaitingFee(order)) return `${hello} We’re checking the delivery fee to ${order.cityState} and will send it shortly. ${link}`;
   const fee = order.deliveryFee ? `, including ${formatNaira(order.deliveryFee)} for delivery` : "";
-  return `${hello} Your total is ${formatNaira(order.total)}${fee}. Your invoice: ${link}`;
+  const where = order.payment === "bank-transfer" ? "The account to pay into is on your invoice" : "Your invoice";
+  return `${hello} Your total is ${formatNaira(order.total)}${fee}. ${where}: ${link}`;
 }
 
 export function OrderActions({ order }: { order: StaffOrder }) {
@@ -93,6 +94,9 @@ export function OrderActions({ order }: { order: StaffOrder }) {
           Reopen this order
         </button>
       )}
+      {open && !paid && order.payment === "bank-transfer" ? (
+        <p className="leading-snug">Check your bank app before you mark it. A picture of a receipt isn’t proof.</p>
+      ) : null}
 
       <div className="mt-2 grid grid-cols-3 gap-2">
         <button

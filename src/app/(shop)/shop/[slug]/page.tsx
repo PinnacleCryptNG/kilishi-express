@@ -5,7 +5,7 @@ import { ProductBulk } from "@/components/product-bulk";
 import { ProductIngredients, ProductQuestions } from "@/components/product-sections";
 import { ProductOthers } from "@/components/product-others";
 import { ProductStage } from "@/components/product-stage";
-import { mergeCatalogue, type Product } from "@/lib/catalog";
+import { KADUNA_FEE, mergeCatalogue, type Product } from "@/lib/catalog";
 import { brand } from "@/lib/brand";
 import { pageBySlug, productPages, type ProductPage } from "@/lib/product-pages";
 import { getLiveCatalogue } from "@/lib/server/catalogue";
@@ -46,7 +46,8 @@ export default function ProductPageRoute({ params }: PageProps<"/shop/[slug]">) 
 async function ProductPageContent({ params }: Pick<PageProps<"/shop/[slug]">, "params">) {
   const page = pageBySlug((await params).slug);
   if (!page) notFound();
-  const product = mergeCatalogue(await getLiveCatalogue()).find((entry) => entry.id === page.productId)!;
+  const live = await getLiveCatalogue();
+  const product = mergeCatalogue(live).find((entry) => entry.id === page.productId)!;
 
   return (
     <>
@@ -54,7 +55,7 @@ async function ProductPageContent({ params }: Pick<PageProps<"/shop/[slug]">, "p
       <ProductStage page={page} />
       <ProductIngredients page={page} />
       {page.bulk ? <ProductBulk flavour={page.bulk} /> : null}
-      <ProductQuestions page={page} />
+      <ProductQuestions page={page} kadunaFee={live.kadunaFee ?? KADUNA_FEE} />
       <ProductOthers productId={page.productId} />
     </>
   );

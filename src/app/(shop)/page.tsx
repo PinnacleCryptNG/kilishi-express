@@ -25,11 +25,14 @@ const shop = {
       founder: { "@type": "Person", name: brand.ceo },
       address: {
         "@type": "PostalAddress",
-        streetAddress: "No. S4 Jos Road by Ahmadu Bello Way",
+        streetAddress: "S4, by Jos Road, Ahmadu Bello Way, Kakuri",
         addressLocality: "Kaduna",
         addressRegion: "Kaduna State",
+        postalCode: "800283",
         addressCountry: "NG",
       },
+      geo: { "@type": "GeoCoordinates", latitude: 10.5141677, longitude: 7.4284905 },
+      hasMap: brand.mapUrl,
       openingHoursSpecification: {
         "@type": "OpeningHoursSpecification",
         dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],

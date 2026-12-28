@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DownloadIcon, SealIcon, WhatsAppIcon } from "@/components/icons";
 import { PackRow, PackTile } from "@/components/pack-tile";
+import { PayCard } from "@/components/pay-card";
 import { Tear } from "@/components/tear";
 import { brand } from "@/lib/brand";
 import { formatNaira } from "@/lib/format";
@@ -75,6 +76,12 @@ export default async function InvoicePage({ params }: Props) {
           </div>
           {settled ? <SealIcon className="h-20 w-20 shrink-0 -rotate-12 sm:h-24 sm:w-24" aria-hidden="true" /> : null}
         </section>
+
+        {invoice.bank ? (
+          <div className="mt-3">
+            <PayCard bank={invoice.bank} total={invoice.total} orderRef={invoice.ref} path={`/invoice/${invoice.token}`} />
+          </div>
+        ) : null}
 
         <ul className="mt-7 grid gap-4">
           {invoice.items.map((item) => (

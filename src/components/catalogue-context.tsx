@@ -1,9 +1,9 @@
 "use client";
 
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import { mergeCatalogue, type LiveCatalogue, type Product } from "@/lib/catalog";
+import { KADUNA_FEE, mergeCatalogue, type LiveCatalogue, type Product } from "@/lib/catalog";
 
-type Catalogue = { products: Product[]; getProduct: (id: string) => Product | undefined };
+type Catalogue = { products: Product[]; getProduct: (id: string) => Product | undefined; kadunaFee: number };
 
 const CatalogueContext = createContext<Catalogue | null>(null);
 
@@ -11,7 +11,11 @@ const CatalogueContext = createContext<Catalogue | null>(null);
 export function CatalogueProvider({ live, children }: { live: LiveCatalogue; children: ReactNode }) {
   const value = useMemo<Catalogue>(() => {
     const products = mergeCatalogue(live);
-    return { products, getProduct: (id) => products.find((product) => product.id === id) };
+    return {
+      products,
+      getProduct: (id) => products.find((product) => product.id === id),
+      kadunaFee: live.kadunaFee ?? KADUNA_FEE,
+    };
   }, [live]);
   return <CatalogueContext.Provider value={value}>{children}</CatalogueContext.Provider>;
 }

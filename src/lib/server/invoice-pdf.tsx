@@ -13,6 +13,7 @@ import {
   shopDate,
   toneFor,
   type Invoice,
+  spacedNumber,
 } from "@/lib/invoice";
 import { fontPath, pngPicture } from "@/lib/server/invoice";
 import { graphLines } from "@/lib/server/label-svg";
@@ -152,10 +153,16 @@ export async function renderInvoicePdf(invoice: Invoice): Promise<Buffer> {
         </View>
 
         <View style={[s.band, settled ? { backgroundColor: sheets.green, color: "#ffffff" } : { backgroundColor: sheets.yellow }]} wrap={false}>
-          <Lines width={PAGE - SIDE * 2} height={120} square={19} />
+          <Lines width={PAGE - SIDE * 2} height={invoice.bank ? 180 : 120} square={19} />
           <View style={{ flex: 1 }}>
             <Text style={[s.big, { fontSize: 46 }]}>{payment.title.toUpperCase()}</Text>
             <Text style={{ marginTop: 4, fontSize: 13 }}>{payment.detail}</Text>
+            {invoice.bank ? (
+              <>
+                <Text style={[s.big, { fontSize: 30, marginTop: 8 }]}>{spacedNumber(invoice.bank.accountNumber)}</Text>
+                <Text style={[s.bold, { fontSize: 13, marginTop: 2 }]}>{`${invoice.bank.accountName}, ${invoice.bank.bankName}`}</Text>
+              </>
+            ) : null}
           </View>
           {settled ? (
             <Svg width={66} height={66} viewBox="0 0 24 24" style={{ transform: "rotate(-12deg)" }}>

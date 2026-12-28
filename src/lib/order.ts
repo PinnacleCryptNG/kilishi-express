@@ -1,9 +1,12 @@
 import { brand } from "@/lib/brand";
 import { formatNaira } from "@/lib/format";
 import type { CartItem } from "@/lib/cart-types";
+import type { BankDetails } from "@/lib/invoice";
 
 export type Fulfillment = "pickup" | "delivery";
 export type PickupPayment = "pay-at-pickup" | "bank-transfer";
+/** Kaduna has one flat fee. Anywhere else, the shop agrees it with the customer. */
+export type DeliveryArea = "kaduna" | "outside";
 
 export type CheckoutDetails = {
   fulfillment: Fulfillment;
@@ -11,6 +14,7 @@ export type CheckoutDetails = {
   fullName: string;
   phone: string;
   pickupNote: string;
+  area: DeliveryArea | "";
   address: string;
   cityState: string;
   country: string;
@@ -26,12 +30,14 @@ export type OrderRequest = {
   address: string;
   cityState: string;
   country: string;
+  area: DeliveryArea | "";
   expectedTotal: number;
+  expectedFee: number;
   items: { variantId: string; quantity: number }[];
 };
 
 export type PlacedOrder =
-  | { ok: true; ref: string; path: string }
+  | { ok: true; ref: string; path: string; total: number; bank: BankDetails | null }
   | { ok: false; reason: "offline" | "price_changed" | "too_many" | "invalid" }
   | { ok: false; reason: "sold_out"; name: string; left: number };
 
@@ -61,10 +67,12 @@ export function buildOrderMessage(
   items: CartItem[],
   details: CheckoutDetails,
   invoiceUrl: string,
+  kadunaFee: number,
 ): string {
   const shown = items.length > CHAT_ITEMS ? items.slice(0, CHAT_ITEMS - 1) : items;
   const rest = items.length - shown.length;
-  const total = formatNaira(cartSubtotal(items));
+  const inKaduna = details.fulfillment === "delivery" && details.area === "kaduna";
+  const total = formatNaira(cartSubtotal(items) + (inKaduna ? kadunaFee : 0));
   return [
     `Hello, I’d like to order. ${orderRef}`,
     "",
@@ -76,7 +84,9 @@ export function buildOrderMessage(
     }),
     ...(rest ? [`and ${rest} more`] : []),
     "",
-    details.fulfillment === "delivery"
+    inKaduna
+      ? `${total} with delivery in Kaduna State, paying by transfer`
+      : details.fulfillment === "delivery"
       ? `${total} before delivery to ${details.cityState.trim()}`
       : `${total}, pickup, ${details.payment === "pay-at-pickup" ? "paying at the shop" : "paying by transfer"}`,
     "",
@@ -89,7 +99,9 @@ export function buildOrderSummary(
   orderRef: string,
   items: CartItem[],
   details: CheckoutDetails,
+  kadunaFee: number,
 ): string {
+  const inKaduna = details.area === "kaduna";
   const lines = [
     `Kilishi Express order ${orderRef}`,
     "",
@@ -124,10 +136,12 @@ export function buildOrderSummary(
   } else {
     lines.push(
       `Delivery hours: ${brand.hours.deliveryShort}`,
-      "Please confirm the delivery fee and share bank transfer account details.",
+      inKaduna
+        ? `Delivery in Kaduna State: ${formatNaira(kadunaFee)}. Please send the account details.`
+        : "Please confirm the delivery fee and send the account details.",
       `Address: ${details.address.trim()}`,
-      `City / State: ${details.cityState.trim()}`,
-      `Country: ${details.country.trim()}`,
+      `City / State: ${inKaduna ? "Kaduna State" : details.cityState.trim()}`,
+      `Country: ${inKaduna ? "Nigeria" : details.country.trim()}`,
     );
   }
 
@@ -138,6 +152,11 @@ export function buildOrderSummary(
   );
 
   return lines.join("\n");
+}
+
+/** Opens the chat with the order number ready, so the shop can match the receipt to it. */
+export function receiptUrl(ref: string, total: number, invoiceUrl: string): string {
+  return whatsappOrderUrl(`Hello, I’ve paid ${formatNaira(total)} for order ${ref}. Here is my receipt.\n\n${invoiceUrl}`);
 }
 
 export function whatsappOrderUrl(summary: string): string {
