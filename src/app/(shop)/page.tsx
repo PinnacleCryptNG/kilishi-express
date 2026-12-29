@@ -22,7 +22,6 @@ const shop = {
       image: `${siteUrl}/images/studio/hero-editorial.jpg`,
       telephone: brand.callDisplay,
       email: brand.email,
-      founder: { "@type": "Person", name: brand.ceo },
       address: {
         "@type": "PostalAddress",
         streetAddress: "S4, by Jos Road, Ahmadu Bello Way, Kakuri",

@@ -92,7 +92,7 @@ export function SiteFooter() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-8 gap-y-2 px-4 py-6 sm:px-6">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <BrandLogo />
-            <p>Founded and run by Muhammad Kabir Adam</p>
+            <p>{brand.motto}</p>
           </div>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6 font-display text-xl">
             <Link href="/#shop" className="inline-flex min-h-11 items-center hover:text-accent">Shop</Link>
