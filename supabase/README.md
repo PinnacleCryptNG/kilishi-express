@@ -8,12 +8,12 @@ everything runs in practice mode with made-up orders.
    Pick a region close to Nigeria, such as London, Paris or Frankfurt.
 2. Open **SQL Editor**, paste all of `supabase/setup.sql`, and press **Run**.
 3. Open **Authentication, Sign In / Providers** and turn off **Allow new users to sign up**.
-4. Open **Authentication, Users, Add user**. Enter the CEO's email and have him type
-   the password himself. Tick **Auto Confirm User**.
-5. Back in **SQL Editor**, run this with his real email:
+4. Open **Authentication, Users, Add user**. Enter the owner's email and have them type
+   the password themselves. Tick **Auto Confirm User**.
+5. Back in **SQL Editor**, run this with their real email and name:
 
    ```sql
-   select private.make_owner('ceo@example.com', 'Muhammad Kabir Adam');
+   select private.make_owner('owner@example.com', 'Their name');
    ```
 
 6. Copy the values named in `.env.example` from **Project Settings, API Keys** into
@@ -22,10 +22,12 @@ everything runs in practice mode with made-up orders.
 
 8. Open **Payment** in the dashboard and enter the bank account customers should pay into.
    Only owners can see or change it. Until it is filled in, invoices say the account
-   number will come on WhatsApp.
+   number will come on WhatsApp. Check the Kaduna delivery fee there too, as a new
+   setup starts at ₦2,000.
 
-He adds everyone else himself on the **Staff** page. It gives him a one-time link
-to send on WhatsApp, so no email service is needed.
+The owner adds staff and managers on the **Staff** page. It gives them a one-time
+link to send on WhatsApp, so signing in needs no email service. To add another owner,
+run step 5 again with that person's email. Everyone who is already an owner stays one.
 
 ## Good to know
 
