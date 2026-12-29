@@ -37,6 +37,11 @@ export function ReviewEditor({ reviews }: { reviews: StaffReview[] }) {
   );
 }
 
+const reviewTitle = (review: StaffReview) =>
+  [review.name, review.place].filter(Boolean).join(", ") ||
+  products.find((product) => product.id === review.productId)?.name ||
+  sourceText[review.source];
+
 function ReviewRow({ review }: { review: StaffReview }) {
   const [open, setOpen] = useState(false);
   return (
@@ -44,7 +49,7 @@ function ReviewRow({ review }: { review: StaffReview }) {
       <details className="group overflow-hidden rounded-2xl bg-bg" open={open} onToggle={(event) => setOpen(event.currentTarget.open)}>
         <summary className="flex min-h-20 list-none items-center gap-4 p-4 sm:px-6 [&::-webkit-details-marker]:hidden">
           <span className="min-w-0 flex-1">
-            <span className="block text-xl leading-tight font-extrabold break-words">{review.place ? `${review.name}, ${review.place}` : review.name}</span>
+            <span className="block text-xl leading-tight font-extrabold break-words">{reviewTitle(review)}</span>
             <span className="mt-1 line-clamp-2 text-lg leading-snug [overflow-wrap:anywhere]">{review.words}</span>
             <span className={`mt-1 block font-extrabold ${review.shown ? "text-brand" : "text-muted"}`}>{review.shown ? "On the home page" : "Hidden"}</span>
           </span>
@@ -90,8 +95,8 @@ function ReviewForm({ review, saved }: { review?: StaffReview; saved: () => void
         <textarea name="words" required maxLength={600} rows={4} defaultValue={review?.words} className={`${input} py-3`} />
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
-        <label className={label}>First name<input name="name" required maxLength={60} autoComplete="off" defaultValue={review?.name} className={input} /></label>
-        <label className={label}>City<input name="place" maxLength={60} autoComplete="off" defaultValue={review?.place} className={input} /></label>
+        <label className={label}>Name (optional)<input name="name" maxLength={60} autoComplete="off" defaultValue={review?.name} className={input} /></label>
+        <label className={label}>City (optional)<input name="place" maxLength={60} autoComplete="off" defaultValue={review?.place} className={input} /></label>
         <label className={label}>Where they said it
           <select name="source" defaultValue={review?.source ?? "whatsapp"} className={input}>
             {(Object.keys(sourceText) as ReviewSource[]).map((id) => <option key={id} value={id}>{sourceText[id]}</option>)}
@@ -130,7 +135,7 @@ function DeleteReview({ review }: { review: StaffReview }) {
   }
   return (
     <div className="mt-4 rounded-xl bg-accent-soft p-4">
-      <p className="text-lg font-extrabold">Delete what {review.name} said for good?</p>
+      <p className="text-lg font-extrabold">Delete this review for good?</p>
       <div className="mt-3 grid gap-2 min-[26rem]:grid-cols-2">
         <button type="button" disabled={busy} onClick={() => start(async () => setError((await deleteReview(review.id).catch(() => offline)).error))} className={button.main}>
           <BinIcon className="h-6 w-6 shrink-0" />{busy ? "Deleting…" : "Delete review"}

@@ -153,7 +153,7 @@ export async function saveReview(form: FormData): Promise<Result> {
   const place = field(form, "place");
   const words = field(form, "words");
   const source = field(form, "source") as ReviewSource;
-  if (name.length < 2 || name.length > 60) return { error: "Enter their first name." };
+  if (name.length > 60) return { error: "Keep the name short." };
   if (place.length > 60) return { error: "Keep the city short." };
   if (words.length < 2) return { error: "Paste what they said." };
   if (words.length > 600) return { error: "That’s too long to show. Keep it under 600 letters." };

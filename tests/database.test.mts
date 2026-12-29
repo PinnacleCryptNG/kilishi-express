@@ -225,9 +225,11 @@ test("only reviews chosen by an owner or manager reach the shop", async () => {
   await owner("staff_save_review", { ...review, id: saved.id, productId: "", shown: true });
   const shown = await shop("shop_reviews");
   assert.deepEqual([shown.length, shown[0].id, shown[0].productId], [1, saved.id, null]);
-  for (const bad of [{ name: "" }, { words: "" }, { words: "x".repeat(601) }, { source: "invented" }, { productId: "nope" }, { id: randomUUID() }]) {
+  for (const bad of [{ name: "x".repeat(61) }, { words: "" }, { words: "x".repeat(601) }, { source: "invented" }, { productId: "nope" }, { id: randomUUID() }]) {
     await assert.rejects(owner("staff_save_review", { ...review, ...bad }), JSON.stringify(bad).slice(0, 60));
   }
+  await owner("staff_save_review", { id: saved.id, words: "No name given", source: "whatsapp", shown: true });
+  assert.deepEqual((await shop("shop_reviews")).map((r: any) => [r.name, r.words]), [["", "No name given"]]);
   await owner("staff_delete_review", { id: saved.id });
   assert.deepEqual(await shop("shop_reviews"), []);
 });
@@ -236,8 +238,9 @@ test("the reviews update can be run on the live database", async () => {
   const { readFileSync } = await import("node:fs");
   const update = readFileSync("supabase/updates/2026-12-29-reviews-and-tens.sql", "utf8");
   await db.exec("drop table public.reviews cascade; drop function public.shop_reviews, public.staff_reviews, public.staff_save_review, public.staff_delete_review");
-  await db.exec(update + update);
-  await owner("staff_save_review", { name: "Ada", words: "Test words", source: "shop", shown: true });
+  const names = readFileSync("supabase/updates/2026-12-29-reviews-without-names.sql", "utf8");
+  await db.exec(update + update + names + names);
+  await owner("staff_save_review", { words: "Test words", source: "shop", shown: true });
   assert.equal((await shop("shop_reviews")).length, 1);
   await assert.rejects(staff("staff_reviews"), /not_allowed/);
   await assert.rejects(db.transaction(async (tx) => { await tx.exec("set local role anon"); await tx.query("select public.shop_reviews('{}'::jsonb)"); }), /permission denied/);
