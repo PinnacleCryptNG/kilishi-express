@@ -1,11 +1,11 @@
 export const brand = {
   name: "Kilishi Express",
-  legalName: "kXPFOODS.NG®",
+  legalName: "KXPFOODS.NG®",
   motto: "Fresh and Delightful",
   attributes: ["100% Natural", "Halal Certified"] as const,
   ceo: "Muhammad Kabir Adam",
-  address: "S4, by Jos Road, Ahmadu Bello Way, Kakuri, Kaduna 800283, Kaduna State, Nigeria",
-  shortAddress: "S4, by Jos Road, Ahmadu Bello Way, Kakuri, Kaduna",
+  address: "No. S4 Jos Road by Ahmadu Bello Way, Kaduna, Kaduna State, Nigeria",
+  shortAddress: "No. S4 Jos Road by Ahmadu Bello Way, Kaduna",
   /** The shop's own Google Maps listing, so directions never land on a similar address. */
   mapUrl: "https://www.google.com/maps?cid=160452147896736573",
   hours: {

@@ -5,7 +5,7 @@ export type Me = { userId: string; name: string; email: string; role: Role };
 
 export const roleText: Record<Role, { label: string; can: string }> = {
   owner: { label: "Owner", can: "Everything, including who has access" },
-  manager: { label: "Manager", can: "Orders, stock, prices, photos and sales" },
+  manager: { label: "Manager", can: "Orders, stock, prices, photos, sales and reviews" },
   staff: { label: "Staff", can: "Orders and stock only" },
 };
 

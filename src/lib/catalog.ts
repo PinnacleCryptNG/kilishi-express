@@ -137,12 +137,6 @@ const studio = {
     width: 500,
     height: 500,
   },
-  honeyShelf: {
-    src: "/images/honey-pouches-shelf.jpg",
-    alt: "Honey kilishi pouches on the shop shelf",
-    width: 810,
-    height: 1080,
-  },
   unbranded: {
     src: "/images/unbranded-packs.jpg",
     alt: "Clear bag of gold kilishi packs with no label",
@@ -303,7 +297,7 @@ export const products: Product[] = [
   {
     id: "bundle-spicy-10",
     category: "bundles",
-    name: "10-in-1 Kilishi",
+    name: "10-in-1 Spicy Kilishi",
     summary: "Ten wrapped packs of spicy kilishi in one bag.",
     ingredients: spicyIngredients,
     image: studio.tenInOne,
@@ -315,9 +309,9 @@ export const products: Product[] = [
   {
     id: "bundle-other-10",
     category: "bundles",
-    name: "Wholesale 10-in-1 Other Flavours",
-    summary: "Ten-pack bundle. Choose Honey or Tiger-nut.",
-    image: studio.honeyShelf,
+    name: "10-in-1 Honey or Tiger Nut Kilishi",
+    summary: "Ten wrapped packs in one bag. Choose honey or tiger nut.",
+    image: studio.tenInOne,
     basePrice: 18000,
     optionGroups: [
       {
@@ -325,12 +319,12 @@ export const products: Product[] = [
         label: "Flavour",
         choices: [
           { id: "honey", label: "Honey" },
-          { id: "tigernut", label: "Tiger-nut" },
+          { id: "tigernut", label: "Tiger nut" },
         ],
       },
     ],
     tags: ["Bulk", "Halal"],
-    featuredRank: 18,
+    featuredRank: 5,
   },
   {
     id: "unbranded-dozen",
@@ -342,7 +336,7 @@ export const products: Product[] = [
     basePrice: 27500,
     optionGroups: [],
     tags: ["Bulk"],
-    featuredRank: 5,
+    featuredRank: 6,
   },
   {
     id: "ram-mutton",

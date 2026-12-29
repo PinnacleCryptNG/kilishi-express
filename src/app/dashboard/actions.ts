@@ -8,6 +8,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import sharp from "sharp";
 import type { Person, Result, Role, ShopSettings, SignInResult } from "@/lib/dashboard";
+import { sourceText, type ReviewSource, type StaffReview } from "@/lib/reviews";
 import { CATALOGUE_TAG } from "@/lib/server/catalogue";
 import { adminClient, LOCAL_COOKIE, localMode, sessionClient, staffCall, supabaseReady } from "@/lib/server/db";
 import { plainError } from "@/lib/server/staff";
@@ -104,15 +105,8 @@ export async function setPrice(productId: string, choiceId: string, price: numbe
   return change("staff_set_price", { productId, choiceId, price });
 }
 
-export async function setPhoto(productId: string, form: FormData | null): Promise<Result> {
-  if (!form) return change("staff_set_photo", { productId, photo: null });
-  try {
-    // Checks permission and the product before anything is stored.
-    await staffCall("staff_set_photo", { productId });
-  } catch (error) {
-    return { error: plainError(error) };
-  }
-  const file = form.get("photo");
+/** Only call this after checking the person may change things. */
+async function storePhoto(file: FormDataEntryValue | null): Promise<{ photo?: string; error?: string }> {
   if (!(file instanceof File) || file.size === 0) return { error: "Choose a photo." };
   let picture: Buffer;
   try {
@@ -126,19 +120,66 @@ export async function setPhoto(productId: string, form: FormData | null): Promis
     return { error: "That file isn’t a photo we can read. Try a JPG or PNG." };
   }
   const name = `${randomUUID()}.webp`;
-  let photo: string;
   if (localMode) {
     const folder = path.join(process.cwd(), "public/uploads");
     await mkdir(folder, { recursive: true });
     await writeFile(path.join(folder, name), picture);
-    photo = `/uploads/${name}`;
-  } else {
-    const bucket = adminClient().storage.from("products");
-    const { error } = await bucket.upload(name, picture, { contentType: "image/webp", cacheControl: "31536000" });
-    if (error) return { error: plainError(error) };
-    photo = bucket.getPublicUrl(name).data.publicUrl;
+    return { photo: `/uploads/${name}` };
   }
-  return change("staff_set_photo", { productId, photo });
+  const bucket = adminClient().storage.from("products");
+  const { error } = await bucket.upload(name, picture, { contentType: "image/webp", cacheControl: "31536000" });
+  if (error) return { error: plainError(error) };
+  return { photo: bucket.getPublicUrl(name).data.publicUrl };
+}
+
+export async function setPhoto(productId: string, form: FormData | null): Promise<Result> {
+  if (!form) return change("staff_set_photo", { productId, photo: null });
+  try {
+    // Checks permission and the product before anything is stored.
+    await staffCall("staff_set_photo", { productId });
+  } catch (error) {
+    return { error: plainError(error) };
+  }
+  const stored = await storePhoto(form.get("photo"));
+  if (!stored.photo) return { error: stored.error };
+  return change("staff_set_photo", { productId, photo: stored.photo });
+}
+
+// Reviews -------------------------------------------------------------------------
+
+export async function saveReview(form: FormData): Promise<Result> {
+  const id = field(form, "id") || null;
+  const name = field(form, "name");
+  const place = field(form, "place");
+  const words = field(form, "words");
+  const source = field(form, "source") as ReviewSource;
+  if (name.length < 2 || name.length > 60) return { error: "Enter their first name." };
+  if (place.length > 60) return { error: "Keep the city short." };
+  if (words.length < 2) return { error: "Paste what they said." };
+  if (words.length > 600) return { error: "That’s too long to show. Keep it under 600 letters." };
+  if (!Object.hasOwn(sourceText, source)) return { error: "Choose where they said it." };
+  let photo: string | null;
+  try {
+    // Checks permission before anything is stored, and keeps the photo already there.
+    const reviews = await staffCall<StaffReview[]>("staff_reviews");
+    photo = reviews.find((review) => review.id === id)?.photo ?? null;
+  } catch (error) {
+    return { error: plainError(error) };
+  }
+  if (form.get("removePhoto")) photo = null;
+  const file = form.get("photo");
+  if (file instanceof File && file.size > 0) {
+    const stored = await storePhoto(file);
+    if (!stored.photo) return { error: stored.error };
+    photo = stored.photo;
+  }
+  return change("staff_save_review", {
+    id, name, place, words, source, productId: field(form, "productId"), photo, shown: form.get("shown") === "on",
+  });
+}
+
+export async function deleteReview(id: string): Promise<Result> {
+  return change("staff_delete_review", { id });
 }
 
 // Bank details and the Kaduna fee ---------------------------------------------------

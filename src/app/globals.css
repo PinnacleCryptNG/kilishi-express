@@ -1275,33 +1275,6 @@ select {
 /* ------------------------------------------------------------------ */
 /* Sealed packs, lined up as on the shop shelf                         */
 /* ------------------------------------------------------------------ */
-.ten-shelf {
-  position: absolute;
-  inset: 0;
-}
-
-.ten-back,
-.ten-front {
-  position: absolute;
-  bottom: 0;
-  width: 25%;
-  left: calc(2% + var(--i) * 17.7%);
-  transition: transform 350ms var(--out);
-  animation: ten-in 420ms var(--out) calc(var(--n) * 35ms) backwards;
-}
-
-.ten-back {
-  bottom: 24%;
-  left: calc(4% + var(--i) * 16.8%);
-}
-
-.ten-back img,
-.ten-front img {
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 6px 6px rgb(42 15 10 / 0.35));
-}
-
 @keyframes ten-in {
   from {
     opacity: 0;
@@ -1799,11 +1772,10 @@ select {
   inset: auto 0 0;
   z-index: 30;
   display: flex;
-  gap: 0.25rem;
   background: var(--bg);
   box-shadow: 0 -2px 0 var(--line);
-  padding: 0.375rem max(0.5rem, env(safe-area-inset-right)) max(0.375rem, env(safe-area-inset-bottom))
-    max(0.5rem, env(safe-area-inset-left));
+  padding: 0.375rem max(0.25rem, env(safe-area-inset-right)) max(0.375rem, env(safe-area-inset-bottom))
+    max(0.25rem, env(safe-area-inset-left));
 }
 
 @media (min-width: 640px) {
@@ -1830,6 +1802,13 @@ select {
 /* Labels under four-across controls, so the longest still fits a small phone. */
 .dash-label {
   font-size: clamp(0.84rem, 0.62rem + 1.55vw, 1.125rem);
+}
+
+/* Six places share the bar, so its labels run a little smaller on a phone. */
+@media (max-width: 27rem) {
+  .dash-dock .dash-label {
+    font-size: clamp(0.7rem, 0.12rem + 2.9vw, 0.8rem);
+  }
 }
 
 /* An order is a counter ticket: notched and perforated above its stub. */
@@ -2090,5 +2069,90 @@ select {
 
   .item-big {
     font-size: clamp(3.5rem, 6.2vw, 5.75rem);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Reviews: pieces torn off the label of the pack each person bought   */
+/* ------------------------------------------------------------------ */
+.reviews {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  margin: 2rem -1rem 0;
+  padding: 0 1rem 0.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 1rem;
+}
+
+.reviews > li {
+  flex: 0 0 84%;
+  max-width: 26rem;
+  scroll-snap-align: start;
+}
+
+.reviews[data-count="1"] > li {
+  flex-basis: 100%;
+}
+
+.review {
+  overflow: hidden;
+  border-radius: 0.75rem 0.75rem 0 0;
+  background: var(--sheet);
+  color: var(--on-sheet);
+}
+
+.review-photo {
+  width: 100%;
+  height: auto;
+  max-height: 26rem;
+  object-fit: cover;
+}
+
+.review-short {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-style: italic;
+  font-size: clamp(2rem, 1.6rem + 1.2vw, 2.625rem);
+  line-height: 1.08;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.review-long {
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+  .reviews {
+    display: block;
+    columns: 2;
+    column-gap: 1.25rem;
+    margin-inline: 0;
+    padding-inline: 0;
+    overflow: visible;
+  }
+
+  .reviews[data-count="1"] {
+    columns: 1;
+    max-width: 36rem;
+  }
+
+  .reviews > li,
+  .reviews[data-count="1"] > li {
+    max-width: none;
+    break-inside: avoid;
+    padding-bottom: 1.25rem;
+  }
+}
+
+@media (min-width: 1100px) {
+  .reviews[data-count="3"] {
+    columns: 3;
   }
 }

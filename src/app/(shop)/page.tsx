@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { Hero } from "@/components/hero";
 import { ProductGrid } from "@/components/product-grid";
 import { WholesaleBanner } from "@/components/wholesale-banner";
+import { Reviews } from "@/components/reviews";
 import { Story } from "@/components/story";
 import { brand } from "@/lib/brand";
+import { getReviews } from "@/lib/server/reviews";
 import { jsonLd, siteUrl } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -16,7 +18,7 @@ const shop = {
       "@type": "GroceryStore",
       "@id": `${siteUrl}/#shop-front`,
       name: brand.name,
-      legalName: "kXPFOODS.NG",
+      legalName: "KXPFOODS.NG",
       url: `${siteUrl}/`,
       logo: `${siteUrl}/images/studio/logo-clean.png`,
       image: `${siteUrl}/images/studio/hero-editorial.jpg`,
@@ -24,10 +26,9 @@ const shop = {
       email: brand.email,
       address: {
         "@type": "PostalAddress",
-        streetAddress: "S4, by Jos Road, Ahmadu Bello Way, Kakuri",
+        streetAddress: "No. S4 Jos Road by Ahmadu Bello Way",
         addressLocality: "Kaduna",
         addressRegion: "Kaduna State",
-        postalCode: "800283",
         addressCountry: "NG",
       },
       geo: { "@type": "GeoCoordinates", latitude: 10.5141677, longitude: 7.4284905 },
@@ -45,14 +46,16 @@ const shop = {
   ],
 };
 
-export default function Home() {
+export default async function Home() {
+  const reviews = await getReviews();
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(shop)} />
       <Hero />
       <ProductGrid />
       <WholesaleBanner />
-      <Story />
+      <Story next={reviews.length ? "text-bg" : "text-accent"} />
+      {reviews.length ? <Reviews reviews={reviews} /> : null}
     </>
   );
 }

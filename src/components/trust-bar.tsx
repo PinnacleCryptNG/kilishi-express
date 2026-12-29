@@ -1,7 +1,7 @@
 const facts = [
   { title: "Halal-certified", detail: "On every labelled pack" },
   { title: "Order at any hour", detail: "We confirm on WhatsApp" },
-  { title: "Pickup every day", detail: "10am to 7pm, Ahmadu Bello Way, Kaduna" },
+  { title: "Pickup every day", detail: "10am to 7pm, S4 Jos Road, Kaduna" },
   { title: "Delivered worldwide", detail: "Sent out Monday to Saturday" },
 ];
 

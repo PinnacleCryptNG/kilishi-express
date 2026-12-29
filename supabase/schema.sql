@@ -107,6 +107,21 @@ create table if not exists public.shop_settings (
 );
 insert into public.shop_settings default values on conflict do nothing;
 
+-- What customers said, in their own words. Only "shown" ones reach the shop.
+create table if not exists public.reviews (
+  id         uuid primary key default gen_random_uuid(),
+  name       text not null check (length(name) between 2 and 60),
+  place      text not null default '' check (length(place) <= 60),
+  words      text not null check (length(words) between 2 and 600),
+  source     text not null check (source in ('whatsapp', 'instagram', 'tiktok', 'google', 'shop')),
+  product_id text references public.products (id),
+  photo_url  text,
+  shown      boolean not null default false,
+  created_at timestamptz not null default now()
+);
+alter table public.reviews enable row level security;
+revoke all on public.reviews from anon, authenticated;
+
 alter table public.shop_settings enable row level security;
 alter table public.staff       enable row level security;
 alter table public.products    enable row level security;
@@ -189,6 +204,13 @@ returns jsonb language sql stable security definer set search_path = '' as $$
     where s.account_number <> '' and o.payment = 'bank-transfer' and o.paid_at is null and o.status <> 'cancelled'
       and (o.fulfilment = 'pickup' or o.delivery_fee is not null)))
   from public.orders o where o.token = p ->> 'token'
+$$;
+
+create or replace function public.shop_reviews(p jsonb default '{}')
+returns jsonb language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('id', r.id, 'name', r.name, 'place', r.place, 'words', r.words,
+    'source', r.source, 'productId', r.product_id, 'photo', r.photo_url) order by r.created_at desc), '[]'::jsonb)
+  from (select * from public.reviews where shown order by created_at desc limit 12) r
 $$;
 
 -- Prices come from the tables, never from the browser.
@@ -519,6 +541,47 @@ begin
           sum(i.quantity) as quantity, sum(i.quantity * i.unit_price::bigint) as total
         from here join public.order_items i on i.order_id = here.id
         group by i.variant_id, i.product_id, i.name, i.label, i.unit order by 7 desc limit 10) x)));
+end $$;
+
+create or replace function public.staff_reviews(p jsonb default '{}')
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare me public.staff := private.require_role(array['owner', 'manager']);
+begin
+  return (select coalesce(jsonb_agg(jsonb_build_object('id', id, 'name', name, 'place', place, 'words', words,
+    'source', source, 'productId', product_id, 'photo', photo_url, 'shown', shown) order by created_at desc), '[]'::jsonb)
+    from public.reviews);
+end $$;
+
+-- Without an id it adds a review; with one it changes that review.
+create or replace function public.staff_save_review(p jsonb)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare
+  me public.staff := private.require_role(array['owner', 'manager']);
+  v_id uuid := coalesce((p ->> 'id')::uuid, gen_random_uuid());
+begin
+  if p ->> 'id' is not null and not exists (select 1 from public.reviews where id = v_id) then
+    raise exception 'not_found';
+  end if;
+  insert into public.reviews as r (id, name, place, words, source, product_id, photo_url, shown)
+    values (v_id, trim(p ->> 'name'), trim(coalesce(p ->> 'place', '')), trim(p ->> 'words'), p ->> 'source',
+      nullif(p ->> 'productId', ''), p ->> 'photo', coalesce((p ->> 'shown')::boolean, false))
+  on conflict (id) do update set name = excluded.name, place = excluded.place, words = excluded.words,
+    source = excluded.source, product_id = excluded.product_id, photo_url = excluded.photo_url, shown = excluded.shown;
+  insert into public.activity (who, what) values (me.name, 'Review saved from ' || trim(p ->> 'name'));
+  return '{"ok": true}';
+end $$;
+
+create or replace function public.staff_delete_review(p jsonb)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare
+  me public.staff := private.require_role(array['owner', 'manager']);
+  v_name text;
+begin
+  delete from public.reviews where id = (p ->> 'id')::uuid returning name into v_name;
+  if v_name is not null then
+    insert into public.activity (who, what) values (me.name, 'Review deleted from ' || v_name);
+  end if;
+  return '{"ok": true}';
 end $$;
 
 create or replace function public.staff_settings(p jsonb default '{}')

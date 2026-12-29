@@ -76,12 +76,12 @@ test("the invoice hides the phone number and needs the exact link", async () => 
 });
 
 test("visitors and strangers reach nothing", async () => {
-  const tables = ["orders", "order_items", "staff", "prices", "products", "variants", "activity", "shop_settings"];
+  const tables = ["orders", "order_items", "staff", "prices", "products", "variants", "activity", "shop_settings", "reviews"];
   for (const role of ["anon", "authenticated"]) {
     for (const table of tables) {
       await assert.rejects(db.transaction(async (tx) => { await tx.exec(`set local role ${role}`); await tx.query(`select * from public.${table}`); }), /permission denied/);
     }
-    for (const name of ["shop_create_order", "shop_invoice", "shop_catalogue"]) {
+    for (const name of ["shop_create_order", "shop_invoice", "shop_catalogue", "shop_reviews"]) {
       await assert.rejects(db.transaction(async (tx) => { await tx.exec(`set local role ${role}`); await tx.query(`select public.${name}('{}'::jsonb)`); }), /permission denied/);
     }
   }
@@ -98,6 +98,7 @@ test("visitors and strangers reach nothing", async () => {
 
 test("staff cannot see sales, change prices or manage people", async () => {
   for (const [name, args] of [
+    ["staff_reviews", {}], ["staff_save_review", { name: "Ada", words: "Nice", source: "shop" }], ["staff_delete_review", { id: randomUUID() }],
     ["staff_sales", {}], ["staff_people", {}], ["staff_settings", {}], ["staff_save_settings", { bankName: "", kadunaFee: 0 }], ["staff_set_price", { productId: "suya-spice", choiceId: "1kg", price: 5 }],
     ["staff_set_photo", { productId: "suya-spice", photo: "x" }], ["staff_save_person", { userId: localPeople.staff.id, role: "manager" }],
   ] as const) await assert.rejects(staff(name, args), /not_allowed/, name);
@@ -213,6 +214,33 @@ test("a new price reaches the shop but not old invoices", async () => {
   assert.equal((await shop("shop_create_order", order())).error, "price_changed");
   assert.equal((await place({ expectedTotal: 11500 })).total, 11500);
   await assert.rejects(owner("staff_set_price", { productId: "honey-regular", choiceId: "250g", price: 0 }));
+});
+
+test("only reviews chosen by an owner or manager reach the shop", async () => {
+  const review = { name: " Ada ", place: "Kano", words: "Test words", source: "whatsapp", productId: "honey-regular" };
+  await owner("staff_save_review", review);
+  assert.deepEqual(await shop("shop_reviews"), []);
+  const [saved] = await owner("staff_reviews");
+  assert.deepEqual([saved.name, saved.shown, saved.productId], ["Ada", false, "honey-regular"]);
+  await owner("staff_save_review", { ...review, id: saved.id, productId: "", shown: true });
+  const shown = await shop("shop_reviews");
+  assert.deepEqual([shown.length, shown[0].id, shown[0].productId], [1, saved.id, null]);
+  for (const bad of [{ name: "" }, { words: "" }, { words: "x".repeat(601) }, { source: "invented" }, { productId: "nope" }, { id: randomUUID() }]) {
+    await assert.rejects(owner("staff_save_review", { ...review, ...bad }), JSON.stringify(bad).slice(0, 60));
+  }
+  await owner("staff_delete_review", { id: saved.id });
+  assert.deepEqual(await shop("shop_reviews"), []);
+});
+
+test("the reviews update can be run on the live database", async () => {
+  const { readFileSync } = await import("node:fs");
+  const update = readFileSync("supabase/updates/2026-12-29-reviews-and-tens.sql", "utf8");
+  await db.exec("drop table public.reviews cascade; drop function public.shop_reviews, public.staff_reviews, public.staff_save_review, public.staff_delete_review");
+  await db.exec(update + update);
+  await owner("staff_save_review", { name: "Ada", words: "Test words", source: "shop", shown: true });
+  assert.equal((await shop("shop_reviews")).length, 1);
+  await assert.rejects(staff("staff_reviews"), /not_allowed/);
+  await assert.rejects(db.transaction(async (tx) => { await tx.exec("set local role anon"); await tx.query("select public.shop_reviews('{}'::jsonb)"); }), /permission denied/);
 });
 
 test("search finds an order by reference, name or phone", async () => {

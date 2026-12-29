@@ -112,12 +112,12 @@ export const productPages: ProductPage[] = [
   {
     slug: "10-in-1-kilishi",
     productId: "bundle-spicy-10",
-    heading: "10-in-1 kilishi",
+    heading: "10-in-1 spicy kilishi",
     word: "10-in-1",
     wordSize: 27,
     intro: "Ten thin packs of spicy kilishi, each wrapped on its own, in one bag. Share them out or sell them on.",
     unit: "10 packs",
-    title: "10-in-1 kilishi, ten wrapped packs from Kaduna",
+    title: "10-in-1 spicy kilishi, ten wrapped packs from Kaduna",
     description:
       "Order ten wrapped packs of spicy beef kilishi in one bag from Kilishi Express in Kaduna. Hot or extra hot, halal-certified, delivered across Nigeria and worldwide.",
     big: { title: "What goes in", text: "Beef, water, sugar, nut, salt and all spices.", note: "The same spicy kilishi we sell in our labelled packs." },
@@ -130,9 +130,36 @@ export const productPages: ProductPage[] = [
     questions: [
       {
         ask: "Can I get ten in honey or tiger nut?",
-        answer: "Yes. Go to Wholesale on the home page and choose By the pack. The price is a little higher.",
+        answer: "Yes. That’s our 10-in-1 honey or tiger nut kilishi. You’ll find it in the shop, next to this one.",
       },
       hasNut,
+      store,
+    ],
+  },
+  {
+    slug: "10-in-1-honey-or-tiger-nut-kilishi",
+    productId: "bundle-other-10",
+    heading: "10-in-1 honey or tiger nut kilishi",
+    word: "10-in-1",
+    wordSize: 27,
+    intro: "Ten thin packs, each wrapped on its own, in one bag. Choose honey or tiger nut.",
+    unit: "10 packs",
+    title: "10-in-1 honey or tiger nut kilishi, ten wrapped packs",
+    description:
+      "Order ten wrapped packs of honey or tiger nut beef kilishi in one bag from Kilishi Express in Kaduna. Halal-certified, delivered across Nigeria and worldwide.",
+    big: {
+      title: "Two flavours",
+      text: "Finished with honey, or made with tiger nut and date palm.",
+      note: "The same kilishi we sell in our labelled honey and tiger nut packs.",
+    },
+    photo: {
+      src: "/images/ten-in-one-packs.jpg",
+      alt: "A hand holding up clear bags filled with thin wrapped packs of kilishi",
+      width: 600,
+      height: 800,
+    },
+    questions: [
+      askUs,
       store,
     ],
   },

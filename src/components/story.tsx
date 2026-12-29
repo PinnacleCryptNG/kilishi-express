@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { useStorefront } from "@/components/storefront-context";
 import { Tear } from "@/components/tear";
 
-export function Story() {
+/** `next` is the paper colour of the section that follows. */
+export function Story({ next = "text-accent" }: { next?: "text-accent" | "text-bg" }) {
   const { browseCollection } = useStorefront();
   const sheet = useRef<HTMLButtonElement>(null);
   const [torn, setTorn] = useState(false);
@@ -68,7 +69,7 @@ export function Story() {
           ))}
         </button>
       </div>
-      <Tear side="bottom" seed={17} fibre={false} className="text-accent" />
+      <Tear side="bottom" seed={17} fibre={false} className={next} />
     </section>
   );
 }

@@ -40,8 +40,30 @@ export async function openLocalDb(folder?: string, root = process.cwd()): Promis
       [person.id, person.email, person.name, role],
     );
   }
-  if (folder) await addPracticeOrders(db);
+  if (folder) {
+    await addPracticeOrders(db);
+    await addPracticeReviews(db);
+  }
   return db;
+}
+
+/** Clearly marked examples, so the reviews section can be seen before real ones arrive. Local only. */
+async function addPracticeReviews(db: PGlite) {
+  const { rows } = await db.query<{ n: number }>("select count(*)::int as n from public.reviews");
+  if (rows[0].n > 0) return;
+  const examples = [
+    ["spicy-regular", "whatsapp", "Example. A short message looks like this."],
+    ["honey-regular", "instagram", "Example. This one shows how a longer message will look. The customer’s own words go here exactly as they sent them, with nothing added, so a few sentences still read well on a phone."],
+    ["tigernut-regular", "whatsapp", "Example. The colour follows the pack they bought."],
+    ["bundle-spicy-10", "google", "Example. A medium message sits here, about the size of one or two lines typed in a chat after dinner."],
+    [null, "shop", "Example. No product picked."],
+  ] as const;
+  for (const [productId, source, words] of examples) {
+    await db.query(
+      "insert into public.reviews (name, place, words, source, product_id, shown) values ('Customer', 'City', $1, $2, $3, true)",
+      [words, source, productId],
+    );
+  }
 }
 
 /** Made-up orders so the practice dashboard has something in it. Local only. */

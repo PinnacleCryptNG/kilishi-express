@@ -1,13 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { resolvePrice } from "@/lib/catalog";
 import { flavours, type FlavourId } from "@/lib/flavours";
 import { formatNaira } from "@/lib/format";
 import { useCatalogue } from "@/components/catalogue-context";
 import { OrderButton } from "@/components/order-button";
 import { Tear } from "@/components/tear";
+import { WholeWords } from "@/components/whole-words";
 
 const kiloFlavours: { id: string; label: string; flavour: FlavourId; productId: string; heat?: string }[] = [
   { id: "hot", label: "Spicy, hot", flavour: "spicy", productId: "spicy-wholesale", heat: "hot" },
@@ -24,10 +25,10 @@ const packSets: {
   productId: string;
   selections: Record<string, string>;
 }[] = [
-  { id: "hot", count: 10, label: "Spicy, hot", flavour: "spicy", productId: "bundle-spicy-10", selections: { heat: "hot" } },
-  { id: "extra", count: 10, label: "Spicy, extra hot", flavour: "spicy", productId: "bundle-spicy-10", selections: { heat: "extra-hot" } },
-  { id: "honey", count: 10, label: "Honey", flavour: "honey", productId: "bundle-other-10", selections: { flavor: "honey" } },
-  { id: "tigernut", count: 10, label: "Tiger nut", flavour: "tigernut", productId: "bundle-other-10", selections: { flavor: "tigernut" } },
+  { id: "hot", count: 10, label: "10-in-1 spicy, hot", flavour: "spicy", productId: "bundle-spicy-10", selections: { heat: "hot" } },
+  { id: "extra", count: 10, label: "10-in-1 spicy, extra hot", flavour: "spicy", productId: "bundle-spicy-10", selections: { heat: "extra-hot" } },
+  { id: "honey", count: 10, label: "10-in-1 honey", flavour: "honey", productId: "bundle-other-10", selections: { flavor: "honey" } },
+  { id: "tigernut", count: 10, label: "10-in-1 tiger nut", flavour: "tigernut", productId: "bundle-other-10", selections: { flavor: "tigernut" } },
   { id: "plain", count: 12, label: "Plain, no label", flavour: null, productId: "unbranded-dozen", selections: {} },
 ];
 
@@ -181,30 +182,15 @@ function ByThePack({ start, onFlavour }: Choosing) {
   const [setId, setSetId] = useState((packSets.find((entry) => entry.flavour === start) ?? packSets[0]).id);
   const chosen = packSets.find((entry) => entry.id === setId)!;
   const product = getProduct(chosen.productId)!;
-  const pouch = flavours.find((entry) => entry.id === chosen.flavour)?.pouch;
-  const clearBag = chosen.productId === "bundle-spicy-10";
 
   return (
     <div data-fly-scope className="bulk">
       <div className="heap" aria-hidden="true">
         <span key={chosen.count} className="heap-word heap-word-packs">
-          {chosen.count} packs
+          {chosen.count === 10 ? "10-in-1" : "12 packs"}
         </span>
-        {clearBag ? (
+        {chosen.count === 10 ? (
           <Image data-fly src="/images/cutout/ten-in-one.webp" alt="" width={900} height={426} sizes="640px" className="clear-bag" />
-        ) : pouch ? (
-          <div key={pouch} className="ten-shelf">
-            {Array.from({ length: 10 }, (_, index) => (
-              <span
-                key={index}
-                data-fly={index === 7 ? "" : undefined}
-                className={index < 5 ? "ten-back" : "ten-front"}
-                style={{ "--i": index % 5, "--n": index } as CSSProperties}
-              >
-                <Image src={pouch} alt="" width={180} height={276} sizes="180px" />
-              </span>
-            ))}
-          </div>
         ) : (
           <div className="plain">
             {[0, 1].map((bag) => (
@@ -236,9 +222,9 @@ function ByThePack({ start, onFlavour }: Choosing) {
               className="bulk-row"
             >
               <span className="text-left leading-tight">
-                <span className="block font-display text-2xl">{entry.label}</span>
+                <span className="block font-display text-2xl"><WholeWords>{entry.label}</WholeWords></span>
                 <span className="text-lg">
-                  {entry.count === 12 ? "12 packs of 100g" : `${entry.count} packs`}
+                  {entry.count === 12 ? "12 packs of 100g" : "10 packs in one bag"}
                 </span>
               </span>
               <span className="tabular-nums font-extrabold">

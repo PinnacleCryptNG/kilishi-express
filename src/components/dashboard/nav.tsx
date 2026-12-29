@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CashIcon, OrdersIcon, PeopleIcon, PouchIcon, SalesIcon } from "@/components/icons";
+import { CashIcon, OrdersIcon, PeopleIcon, PouchIcon, ReviewIcon, SalesIcon } from "@/components/icons";
 import type { Role } from "@/lib/dashboard";
 
 const places = [
   { href: "/dashboard", tone: "yellow", label: "Orders", icon: OrdersIcon, roles: ["owner", "manager", "staff"] },
   { href: "/dashboard/products", tone: "green", label: "Products", icon: PouchIcon, roles: ["owner", "manager", "staff"] },
   { href: "/dashboard/sales", tone: "red", label: "Sales", icon: SalesIcon, roles: ["owner", "manager"] },
+  { href: "/dashboard/reviews", tone: "yellow", label: "Reviews", icon: ReviewIcon, roles: ["owner", "manager"] },
   { href: "/dashboard/payment", tone: "roast", label: "Payment", icon: CashIcon, roles: ["owner"] },
   { href: "/dashboard/staff", tone: "orange", label: "Staff", icon: PeopleIcon, roles: ["owner"] },
 ];
@@ -30,7 +31,7 @@ export function DashboardNav({ role, place }: { role: Role; place: "side" | "doc
             className={`${
               side
                 ? "flex min-h-14 items-center gap-3.5 rounded-xl px-4 text-xl"
-                : "flex min-h-15 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl dash-label max-[23rem]:text-[0.8rem] max-[23rem]:tracking-tight sm:flex-row sm:gap-2.5 sm:text-lg"
+                : "flex min-h-15 min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl dash-label max-[23rem]:tracking-tight sm:flex-row sm:gap-2.5 sm:text-lg"
             } leading-none font-extrabold transition-colors ${current ? "bg-sheet text-on-sheet" : "text-ink hover:bg-surface"}`}
           >
             <Icon className={`${side ? "h-7 w-7" : "h-6.5 w-6.5"} shrink-0`} />

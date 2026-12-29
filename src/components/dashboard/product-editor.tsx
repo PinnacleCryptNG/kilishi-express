@@ -7,6 +7,7 @@ import { PackTile } from "@/components/pack-tile";
 import { CameraIcon, ChevronIcon } from "@/components/icons";
 import type { Result, StockProduct } from "@/lib/dashboard";
 import { formatNaira } from "@/lib/format";
+import { shrinkPhoto } from "@/lib/shrink-photo";
 
 const offline = { error: "That didn’t save. Check your connection and try again." };
 
@@ -128,28 +129,6 @@ function NumberRow({
   );
 }
 
-/** Phone photos are often 5MB or more, so they're shrunk before sending. */
-async function shrink(file: File): Promise<Blob> {
-  const picture = await createImageBitmap(file);
-  const scale = Math.min(1, 1600 / Math.max(picture.width, picture.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(picture.width * scale);
-  canvas.height = Math.round(picture.height * scale);
-  const pen = canvas.getContext("2d")!;
-  pen.drawImage(picture, 0, 0, canvas.width, canvas.height);
-  const save = (type: string) =>
-    new Promise<Blob>((resolve, reject) =>
-      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("empty"))), type, 0.88),
-    );
-  const small = await save("image/webp");
-  // Safari can't write WebP and hands back a PNG, which can be too big to send.
-  if (small.type === "image/webp" || small.size < 2_500_000) return small;
-  pen.globalCompositeOperation = "destination-over";
-  pen.fillStyle = "#fff";
-  pen.fillRect(0, 0, canvas.width, canvas.height);
-  return save("image/jpeg");
-}
-
 function Photo({ product }: { product: StockProduct }) {
   const input = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string>();
@@ -158,7 +137,7 @@ function Photo({ product }: { product: StockProduct }) {
   const upload = (file: File | undefined) => {
     if (!file) return;
     start(async () => {
-      const small = await shrink(file).catch(() => null);
+      const small = await shrinkPhoto(file).catch(() => null);
       if (!small) return setError("That file isn’t a photo we can read. Try a JPG or PNG.");
       const form = new FormData();
       form.set("photo", new File([small], "photo", { type: small.type }));

@@ -1,6 +1,6 @@
 # Kilishi Express
 
-The online shop and staff dashboard for Kilishi Express (kXPFOODS.NG®) in Kaduna, Nigeria.
+The online shop and staff dashboard for Kilishi Express (KXPFOODS.NG®) in Kaduna, Nigeria.
 
 Live at **https://www.kilishiexpress.ng**
 
@@ -18,7 +18,7 @@ Live at **https://www.kilishiexpress.ng**
 **For the shop**
 
 - An email for every new order.
-- A dashboard at `/dashboard` for orders, products, prices, stock and sales.
+- A dashboard at `/dashboard` for orders, products, prices, stock, sales and customer reviews.
 - Three kinds of access: staff, managers and owners. Only owners see the **Payment** and **Staff** pages, or can delete a cancelled order that was never paid.
 
 There is no online card payment yet. Customers pay by bank transfer or at pickup.
