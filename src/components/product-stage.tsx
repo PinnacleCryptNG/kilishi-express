@@ -8,6 +8,7 @@ import { useCatalogue } from "@/components/catalogue-context";
 import { OptionPills } from "@/components/option-pills";
 import { OrderButton } from "@/components/order-button";
 import { ShareButton } from "@/components/share-button";
+import { WholeWords } from "@/components/whole-words";
 import { Tear } from "@/components/tear";
 import { defaultSelections, resolvePrice } from "@/lib/catalog";
 import { flavourFor } from "@/lib/flavours";
@@ -120,7 +121,7 @@ export function ProductStage({ page }: { page: ProductPage }) {
             <BackIcon className="h-5 w-5" />
             All products
           </Link>
-          <h1 className="mt-1 text-5xl sm:text-6xl">{page.heading}</h1>
+          <h1 className="mt-1 text-5xl sm:text-6xl"><WholeWords>{page.heading}</WholeWords></h1>
           </div>
           <p className="relative z-3 max-w-sm text-xl max-lg:order-3 lg:mt-4 lg:max-w-72">{page.intro}</p>
         </div>
@@ -143,7 +144,7 @@ export function ProductStage({ page }: { page: ProductPage }) {
             </div>
           ) : (
             <p className="flex items-baseline justify-between gap-4 px-1">
-              <span className="font-display text-3xl">1kg</span>
+              <span className="font-display text-3xl">{page.unit ?? "1kg"}</span>
               <span className="text-2xl font-extrabold tabular-nums">
                 {formatNaira(resolvePrice(product, selections))}
               </span>

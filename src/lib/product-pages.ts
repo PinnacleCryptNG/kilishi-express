@@ -9,6 +9,8 @@ export type ProductPage = {
   /** Percent of the screen width per line of type, so any word fills the width. */
   wordSize: number;
   intro: string;
+  /** What one is, for things sold in a single size. A kilo if left out. */
+  unit?: string;
   /** What Google shows. */
   title: string;
   description: string;
@@ -34,7 +36,7 @@ const askUs = {
 };
 const onTheLabel = "That’s everything in it, as printed on the pack.";
 
-/** One page per thing on the shelf. Bulk sizes live on their flavour's page. */
+/** One page per thing on the shelf. Kilo sizes live on their flavour's page. */
 export const productPages: ProductPage[] = [
   {
     slug: "spicy-kilishi",
@@ -106,6 +108,57 @@ export const productPages: ProductPage[] = [
       store,
     ],
     bulk: "tigernut",
+  },
+  {
+    slug: "10-in-1-kilishi",
+    productId: "bundle-spicy-10",
+    heading: "10-in-1 kilishi",
+    word: "10-in-1",
+    wordSize: 27,
+    intro: "Ten thin packs of spicy kilishi, each wrapped on its own, in one bag. Share them out or sell them on.",
+    unit: "10 packs",
+    title: "10-in-1 kilishi, ten wrapped packs from Kaduna",
+    description:
+      "Order ten wrapped packs of spicy beef kilishi in one bag from Kilishi Express in Kaduna. Hot or extra hot, halal-certified, delivered across Nigeria and worldwide.",
+    big: { title: "What goes in", text: "Beef, water, sugar, nut, salt and all spices.", note: "The same spicy kilishi we sell in our labelled packs." },
+    photo: {
+      src: "/images/ten-in-one-packs.jpg",
+      alt: "A hand holding up clear bags filled with thin wrapped packs of kilishi",
+      width: 600,
+      height: 800,
+    },
+    questions: [
+      {
+        ask: "Can I get ten in honey or tiger nut?",
+        answer: "Yes. Go to Wholesale on the home page and choose By the pack. The price is a little higher.",
+      },
+      hasNut,
+      store,
+    ],
+  },
+  {
+    slug: "unbranded-kilishi",
+    productId: "unbranded-dozen",
+    heading: "Unbranded kilishi",
+    word: "Dozen",
+    wordSize: 31,
+    intro: "Twelve 100g packs in plain gold pouches with no label on them. Made for people who resell.",
+    unit: "12 packs of 100g",
+    title: "Unbranded kilishi, twelve 100g packs",
+    description:
+      "Order a dozen 100g packs of kilishi in plain gold pouches with no label, from Kilishi Express in Kaduna. Halal-certified, delivered across Nigeria and worldwide.",
+    big: {
+      title: "No name on it",
+      text: "Twelve gold pouches, sealed and ready for your shelf.",
+      note: "Each pouch holds 100g. The price is for all twelve.",
+    },
+    photo: {
+      src: "/images/unbranded-packs.jpg",
+      alt: "Clear bags of gold kilishi pouches with no label, on top of sheets of kilishi",
+      width: 600,
+      height: 800,
+    },
+    questions: [askUs, store],
   },
   {
     slug: "ram-and-mutton-kilishi",
@@ -212,6 +265,8 @@ export const productPages: ProductPage[] = [
 ];
 
 export const pageBySlug = (slug: string) => productPages.find((page) => page.slug === slug);
+
+export const hasOwnPage = (productId: string) => productPages.some((page) => page.productId === productId);
 
 /** Where a product can be read about and ordered. */
 export function productHref(productId: string): string {

@@ -13,6 +13,7 @@ import {
 import { useCatalogue } from "@/components/catalogue-context";
 import { ProductCard } from "@/components/product-card";
 import { ProductCarousel } from "@/components/product-carousel";
+import { hasOwnPage } from "@/lib/product-pages";
 import { useStorefront } from "@/components/storefront-context";
 
 type SortId = "featured" | "price-asc" | "price-desc";
@@ -34,9 +35,8 @@ export function ProductGrid() {
   const visible = useMemo(() => {
     const filtered = products.filter((product) => {
       const inCategory = productInFilter(product, filter);
-      // Bulk packs live on the wholesale price board; search still finds them.
-      const bulk = product.category === "wholesale" || product.category === "bundles";
-      if (bulk && !query.trim()) return false;
+      // Things without a page of their own live on the wholesale price board; search still finds them.
+      if (!hasOwnPage(product.id) && !query.trim()) return false;
       const inSearch = !query.trim() || productMatchesQuery(product, query);
       return inCategory && inSearch;
     });

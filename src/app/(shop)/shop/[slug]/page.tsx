@@ -98,7 +98,7 @@ function structured(page: ProductPage, product: Product) {
           ? sizes.choices.map((choice) =>
               offer(`${page.heading}, ${choice.label}`, choice.price!, gone(`${sizes.id}=${choice.id}`)),
             )
-          : offer(`${page.heading}, 1kg`, product.basePrice!, soldOut.length > 0),
+          : offer(`${page.heading}, ${page.unit ?? "1kg"}`, product.basePrice!, soldOut.length >= heats),
       },
       {
         "@type": "BreadcrumbList",

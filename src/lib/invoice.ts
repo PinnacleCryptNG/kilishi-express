@@ -107,7 +107,6 @@ export const spacedNumber = (number: string) => number.replace(/^(\d{4})(\d{3})(
 export function pictureFor(item: { productId: string; variantId: string }): string {
   const look = looks[item.productId];
   if (look) return look.src;
-  if (item.productId === "unbranded-dozen") return "/images/cutout/plain-six.webp";
   const flavour = flavours.find((entry) => item.variantId.includes(entry.id)) ?? flavours[0];
   return flavour.pouch;
 }

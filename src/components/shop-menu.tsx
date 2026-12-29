@@ -11,6 +11,7 @@ import { useStorefront } from "@/components/storefront-context";
 import { Tear } from "@/components/tear";
 
 const more: { label: string; filter: FilterId; src: string; width: number; height: number }[] = [
+  { label: "Tens and dozens", filter: "bundles", src: "/images/cutout/plain-six.webp", width: 559, height: 701 },
   { label: "Ram and mutton", filter: "ram", src: "/images/cutout/ram.webp", width: 793, height: 724 },
   { label: "Meat floss", filter: "floss", src: "/images/cutout/beef-floss.webp", width: 604, height: 798 },
   { label: "Kuli kuli and spice", filter: "pantry", src: "/images/cutout/kuli-kuli.webp", width: 515, height: 404 },

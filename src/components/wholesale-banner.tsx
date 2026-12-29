@@ -182,6 +182,7 @@ function ByThePack({ start, onFlavour }: Choosing) {
   const chosen = packSets.find((entry) => entry.id === setId)!;
   const product = getProduct(chosen.productId)!;
   const pouch = flavours.find((entry) => entry.id === chosen.flavour)?.pouch;
+  const clearBag = chosen.productId === "bundle-spicy-10";
 
   return (
     <div data-fly-scope className="bulk">
@@ -189,7 +190,9 @@ function ByThePack({ start, onFlavour }: Choosing) {
         <span key={chosen.count} className="heap-word heap-word-packs">
           {chosen.count} packs
         </span>
-        {pouch ? (
+        {clearBag ? (
+          <Image data-fly src="/images/cutout/ten-in-one.webp" alt="" width={900} height={426} sizes="640px" className="clear-bag" />
+        ) : pouch ? (
           <div key={pouch} className="ten-shelf">
             {Array.from({ length: 10 }, (_, index) => (
               <span

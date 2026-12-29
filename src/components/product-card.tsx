@@ -14,6 +14,7 @@ import { looks } from "@/lib/looks";
 import { formatNaira } from "@/lib/format";
 import { OptionPills } from "@/components/option-pills";
 import { OrderButton } from "@/components/order-button";
+import { WholeWords } from "@/components/whole-words";
 import { productHref } from "@/lib/product-pages";
 
 export type CardShape = "tall" | "show";
@@ -119,7 +120,7 @@ export function ProductCard({
         <div className="flex items-start justify-between gap-x-3">
           <h3 className="pack-name">
             <Link href={href} prefetch className="-my-1.5 inline-block py-1.5 underline-offset-4 hover:underline">
-              {product.name}
+              <WholeWords>{product.name}</WholeWords>
             </Link>
           </h3>
           <p className="pack-price tabular-nums">

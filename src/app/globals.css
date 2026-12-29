@@ -1354,6 +1354,16 @@ select {
   animation-delay: 110ms;
 }
 
+.clear-bag {
+  position: absolute;
+  bottom: 0;
+  left: 2%;
+  width: 96%;
+  height: auto;
+  filter: drop-shadow(0 12px 9px rgb(42 15 10 / 0.35));
+  animation: ten-in 420ms var(--out) backwards;
+}
+
 .bulk {
   display: grid;
   align-items: end;
