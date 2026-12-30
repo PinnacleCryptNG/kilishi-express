@@ -183,7 +183,7 @@ export default async function InvoicePage({ params }: Props) {
 
         <footer className="mt-8 text-muted">
           <p>
-            {brand.legalName}, {brand.shortAddress}
+            {brand.legalName}, {brand.address}
           </p>
           <p>
             Call {brand.callLocal} or WhatsApp {brand.whatsappLocal}

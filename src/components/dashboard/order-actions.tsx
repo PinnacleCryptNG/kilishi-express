@@ -23,7 +23,7 @@ function messageFor(order: StaffOrder, link: string): string {
   if (order.status === "cancelled") return `${hello} It has been cancelled.`;
   if (order.status === "ready") {
     return order.fulfilment === "pickup"
-      ? `${hello} It’s ready for pickup at ${brand.shortAddress}, ${brand.hours.pickupShort}. ${link}`
+      ? `${hello} It’s ready for pickup at ${brand.address}, ${brand.hours.pickupShort}. ${link}`
       : `${hello} It’s on its way to you. ${link}`;
   }
   if (order.paidAt) return `${hello} We’ve received your payment of ${formatNaira(order.total)}. Thank you. Your paid invoice: ${link}`;

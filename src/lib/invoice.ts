@@ -93,7 +93,7 @@ export function paymentText(invoice: Invoice): { title: string; detail: string }
 
 export function handoverText(invoice: Invoice): { title: string; lines: string[] } {
   return invoice.fulfilment === "pickup"
-    ? { title: "Pickup", lines: [brand.shortAddress, brand.hours.pickupShort] }
+    ? { title: "Pickup", lines: [brand.address, brand.hours.pickupShort] }
     : {
         title: "Delivery",
         lines: [invoice.address, `${invoice.cityState}, ${invoice.country}`, brand.hours.deliveryShort],

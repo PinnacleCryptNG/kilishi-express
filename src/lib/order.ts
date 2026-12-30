@@ -118,7 +118,7 @@ export function buildOrderSummary(
 
   if (details.fulfillment === "pickup") {
     lines.push(
-      `Pickup address: ${brand.shortAddress}`,
+      `Pickup address: ${brand.address}`,
       `Pickup hours: ${brand.hours.pickupShort}`,
       details.payment === "pay-at-pickup"
         ? "Payment: Pay at pickup"

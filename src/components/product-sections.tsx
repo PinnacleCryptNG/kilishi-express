@@ -68,7 +68,7 @@ const shared: ProductPage["questions"] = [
   },
   {
     ask: "Where do I pick it up?",
-    answer: `${brand.shortAddress}. We’re open for pickup ${brand.hours.pickupShort}.`,
+    answer: `${brand.address}. We’re open for pickup ${brand.hours.pickupShort}.`,
   },
 ];
 

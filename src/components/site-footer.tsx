@@ -40,7 +40,7 @@ export function SiteFooter() {
             <PickupStatus />
           </h2>
           <address className="mt-6 max-w-md text-2xl font-extrabold not-italic">
-            {brand.shortAddress}
+            {brand.address}
           </address>
           <p className="mt-3 text-xl">
             WhatsApp open 24/7
