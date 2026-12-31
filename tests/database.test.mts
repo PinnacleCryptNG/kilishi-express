@@ -66,6 +66,14 @@ test("one phone number cannot flood the shop", async () => {
   assert.equal((await shop("shop_create_order", order({ phone }))).error, "too_many");
 });
 
+test("customers sharing a phone network can all order, but a flood is stopped", async () => {
+  const clientHash = "shared-network";
+  for (let i = 0; i < 30; i++) await place({ clientHash });
+  await db.query("insert into orders (ref, token, request_id, client_hash, name, phone, fulfilment, payment, subtotal) select 'FLOOD-' || n, 'flood-' || n, gen_random_uuid(), $1, 'Flood', '08000000000', 'pickup', 'pay-at-pickup', 1 from generate_series(1, 170) n", [clientHash]);
+  assert.equal((await shop("shop_create_order", order({ clientHash }))).error, "too_many");
+  await db.query("delete from orders where client_hash = $1", [clientHash]);
+});
+
 test("the invoice hides the phone number and needs the exact link", async () => {
   const made = await place();
   const invoice = await shop("shop_invoice", { token: made.token });
@@ -244,6 +252,61 @@ test("the reviews update can be run on the live database", async () => {
   assert.equal((await shop("shop_reviews")).length, 1);
   await assert.rejects(staff("staff_reviews"), /not_allowed/);
   await assert.rejects(db.transaction(async (tx) => { await tx.exec("set local role anon"); await tx.query("select public.shop_reviews('{}'::jsonb)"); }), /permission denied/);
+});
+
+test("a discount is worked out by the database, only between its dates, and stays on its own invoices", async () => {
+  const days = async (first: number, last: number) =>
+    (await db.query<{ a: string; b: string }>(
+      "select ((now() at time zone 'Africa/Lagos')::date + $1::int)::text a, ((now() at time zone 'Africa/Lagos')::date + $2::int)::text b", [first, last])).rows[0];
+  const set = async (percent: number, first: number, last: number) => {
+    const { a, b } = await days(first, last);
+    return owner("staff_save_sale", { percent, firstDay: a, lastDay: b });
+  };
+  const full = await place({ expectedTotal: 11500 });
+  assert.deepEqual([(await shop("shop_catalogue")).sale, full.salePercent, full.items[0].listPrice], [null, 0, null]);
+
+  await set(10, 1, 5); // tomorrow: announced to the site, but not taken off yet
+  assert.deepEqual([(await shop("shop_catalogue")).sale.on, (await owner("staff_sale")).on], [false, false]);
+  await place({ expectedTotal: 11500 });
+
+  await set(10, 0, 4);
+  const { a, b } = await days(0, 4);
+  const now = await owner("staff_sale");
+  assert.deepEqual([now.percent, now.on, now.firstDay, now.lastDay, now.today], [10, true, a, b, a]);
+  assert.equal((await shop("shop_catalogue")).sale.on, true);
+  assert.equal((await shop("shop_create_order", order({ expectedTotal: 11500 }))).error, "price_changed");
+  const made = await place({ expectedTotal: 10350, fulfilment: "delivery", area: "kaduna", expectedFee: 2000, address: "1 Test Street", cityState: "Kaduna State", country: "Nigeria" });
+  assert.deepEqual([made.subtotal, made.total, made.salePercent], [10350, 12350, 10]); // the delivery fee keeps its price
+  assert.deepEqual(made.items.map((i: any) => [i.unitPrice, i.listPrice]), [[4500, 5000], [5850, 6500]]);
+
+  // Every price in the shop, rounded the way the site rounds it.
+  const { rows } = await db.query<{ price: number; percent: number; cut: number }>(
+    "select price, percent, private.sale_price(price, percent) cut from (select distinct price from prices union select 999 union select 1) x, generate_series(1, 70) percent");
+  for (const row of rows) assert.equal(row.cut, Math.floor((row.price * (100 - row.percent) + 50) / 100));
+
+  await db.exec("update shop_settings set sale_starts = now() - interval '5 days', sale_ends = now() - interval '1 second'"); // it ends by itself
+  assert.deepEqual([(await shop("shop_catalogue")).sale, (await owner("staff_sale")).percent], [null, 0]);
+  await place({ expectedTotal: 11500 });
+
+  await set(10, 0, 4);
+  await owner("staff_save_sale", { percent: 0 });
+  assert.equal((await shop("shop_catalogue")).sale, null);
+  assert.equal((await shop("shop_invoice", { token: made.token })).total, 12350);
+  for (const [percent, first, last] of [[71, 0, 4], [-1, 0, 4], [10, 4, 0], [10, -5, -1], [10, 0, 90]]) await assert.rejects(set(percent, first, last), /invalid/);
+  await assert.rejects(staff("staff_sale"), /not_allowed/);
+  await assert.rejects(staff("staff_save_sale", { percent: 50 }), /not_allowed/);
+});
+
+test("the discount update can be run on the live database", async () => {
+  const { readFileSync } = await import("node:fs");
+  const before = await place({ expectedTotal: 11500 });
+  await db.exec("alter table shop_settings drop column sale_percent, drop column sale_starts, drop column sale_ends; alter table orders drop column sale_percent; alter table order_items drop column list_price; drop function public.staff_sale, public.staff_save_sale, private.sale_percent, private.sale_price");
+  const update = readFileSync("supabase/updates/2026-12-31-website-discount.sql", "utf8");
+  await db.exec(update + update);
+  assert.equal((await shop("shop_invoice", { token: before.token })).total, 11500);
+  assert.equal((await place({ expectedTotal: 11500 })).salePercent, 0);
+  assert.equal((await owner("staff_sale")).percent, 0);
+  await assert.rejects(db.transaction(async (tx) => { await tx.exec("set local role anon"); await tx.query("select public.staff_save_sale('{}'::jsonb)"); }), /permission denied/);
 });
 
 test("search finds an order by reference, name or phone", async () => {

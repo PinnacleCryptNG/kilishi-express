@@ -13,6 +13,8 @@ export type InvoiceItem = {
   label: string;
   unit: "pack" | "kg";
   unitPrice: number;
+  /** The usual price, when the order was placed during a discount. */
+  listPrice?: number | null;
   quantity: number;
 };
 
@@ -31,6 +33,8 @@ export type Invoice = {
   subtotal: number;
   deliveryFee: number | null;
   total: number;
+  /** The website discount when the order was placed, or 0. */
+  salePercent?: number;
   status: OrderStatus;
   paidAt: string | null;
   createdAt: string;
@@ -63,6 +67,11 @@ export function shopWhen(iso: string): string {
 
 export function quantityText(item: Pick<InvoiceItem, "unit" | "quantity">): string {
   return item.unit === "kg" ? `${item.quantity}kg` : `${item.quantity}`;
+}
+
+/** What the website discount took off, in naira. */
+export function savedOn(invoice: Pick<Invoice, "items">): number {
+  return invoice.items.reduce((sum, item) => sum + ((item.listPrice ?? item.unitPrice) - item.unitPrice) * item.quantity, 0);
 }
 
 export function awaitingFee(invoice: Invoice): boolean {

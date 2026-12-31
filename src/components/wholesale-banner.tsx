@@ -2,11 +2,12 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { resolvePrice } from "@/lib/catalog";
+import { resolvePrice, resolveWas } from "@/lib/catalog";
 import { flavours, type FlavourId } from "@/lib/flavours";
 import { formatNaira } from "@/lib/format";
 import { useCatalogue } from "@/components/catalogue-context";
 import { OrderButton } from "@/components/order-button";
+import { WasPrice } from "@/components/price";
 import { Tear } from "@/components/tear";
 import { WholeWords } from "@/components/whole-words";
 
@@ -159,6 +160,7 @@ export function ByTheKilo({ only, start, onFlavour }: { only?: FlavourId } & Cho
             >
               <span className="font-display text-2xl">{amount}kg</span>
               <span className="tabular-nums font-extrabold">
+                <WasPrice was={resolveWas(product, forWeight(`${amount}kg`))} now={resolvePrice(product, forWeight(`${amount}kg`))} className="mr-2" />
                 {formatNaira(resolvePrice(product, forWeight(`${amount}kg`)))}
               </span>
             </button>
@@ -227,7 +229,8 @@ function ByThePack({ start, onFlavour }: Choosing) {
                   {entry.count === 12 ? "12 packs of 100g" : "10 packs in one bag"}
                 </span>
               </span>
-              <span className="tabular-nums font-extrabold">
+              <span className="text-right tabular-nums font-extrabold">
+                <WasPrice was={getProduct(entry.productId)!.baseWas} now={getProduct(entry.productId)!.basePrice!} className="block" />
                 {formatNaira(getProduct(entry.productId)!.basePrice!)}
               </span>
             </button>

@@ -6,6 +6,8 @@ export type CartItem = {
   imageAlt?: string;
   variantLabel: string;
   unitPrice: number;
+  /** The usual price, while a discount is running. */
+  wasPrice?: number;
   quantity: number;
   quantityUnit: "pack" | "kg";
 };

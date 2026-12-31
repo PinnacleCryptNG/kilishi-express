@@ -5,10 +5,11 @@ import { notFound } from "next/navigation";
 import { DownloadIcon, SealIcon, WhatsAppIcon } from "@/components/icons";
 import { PackRow, PackTile } from "@/components/pack-tile";
 import { PayCard } from "@/components/pay-card";
+import { WasPrice } from "@/components/price";
 import { Tear } from "@/components/tear";
 import { brand } from "@/lib/brand";
 import { formatNaira } from "@/lib/format";
-import { awaitingFee, handoverText, paymentText, pictureFor, quantityText, shopDate } from "@/lib/invoice";
+import { awaitingFee, handoverText, paymentText, pictureFor, quantityText, savedOn, shopDate } from "@/lib/invoice";
 import { buildOrderMessage, whatsappOrderUrl } from "@/lib/order";
 import { getInvoice } from "@/lib/server/invoice";
 import { siteUrl } from "@/lib/site";
@@ -119,7 +120,8 @@ export default async function InvoicePage({ params }: Props) {
                   {quantityText(item)} × {formatNaira(item.unitPrice)}
                 </p>
               </div>
-              <p className="figure text-2xl sm:text-3xl">
+              <p className="figure text-right text-2xl sm:text-3xl">
+                <WasPrice was={item.listPrice && item.listPrice * item.quantity} now={item.unitPrice * item.quantity} className="block" />
                 {formatNaira(item.unitPrice * item.quantity)}
               </p>
             </li>
@@ -127,6 +129,12 @@ export default async function InvoicePage({ params }: Props) {
         </ul>
 
         <dl className="mt-6 grid grid-cols-[1fr_auto] gap-y-1.5 border-t-3 border-dotted border-line-strong pt-5 text-lg">
+          {invoice.salePercent ? (
+            <>
+              <dt>{invoice.salePercent}% website discount</dt>
+              <dd className="text-right font-extrabold tabular-nums">You saved {formatNaira(savedOn(invoice))}</dd>
+            </>
+          ) : null}
           {invoice.fulfilment === "delivery" ? (
             <>
               <dt>Packs</dt>

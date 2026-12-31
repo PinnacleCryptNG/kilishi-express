@@ -2,6 +2,7 @@ import {
   describeSelections,
   lineId,
   resolvePrice,
+  resolveWas,
   soldBy,
   type Product,
 } from "@/lib/catalog";
@@ -19,6 +20,7 @@ export function toCartItem(
     imageAlt: product.image.alt,
     variantLabel: describeSelections(product, selections),
     unitPrice: resolvePrice(product, selections),
+    wasPrice: resolveWas(product, selections),
     quantityUnit: soldBy(product),
   };
 }

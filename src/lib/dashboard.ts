@@ -20,7 +20,7 @@ export type OrderRow = {
   createdAt: string;
   needsFee: boolean;
   total: number;
-  items: Omit<InvoiceItem, "unitPrice">[];
+  items: Omit<InvoiceItem, "unitPrice" | "listPrice">[];
 };
 export type OrderList = { counts: Partial<Record<OrderStatus, number>>; orders: OrderRow[] };
 export type StaffOrder = Invoice & {
@@ -43,11 +43,14 @@ export type Sales = {
   delivery: number;
   unpaid: number;
   days: { day: string; total: number }[];
-  products: (Omit<InvoiceItem, "unitPrice"> & { total: number })[];
+  products: (Omit<InvoiceItem, "unitPrice" | "listPrice"> & { total: number })[];
 };
 export type Person = { userId: string; name: string; email: string; role: Role; active: boolean; me: boolean };
 
 export type ShopSettings = BankDetails & { kadunaFee: number };
+
+/** Days are Kaduna dates such as 2027-01-04. Percent is 0 when there is no discount. */
+export type SaleSettings = { today: string; percent: number; on: boolean; firstDay: string | null; lastDay: string | null };
 
 export type Result = { error?: string };
 export type SignInResult = Result & { signedIn?: boolean; checked?: boolean };

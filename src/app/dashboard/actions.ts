@@ -197,6 +197,20 @@ export async function saveSettings(settings: ShopSettings): Promise<Result> {
   return change("staff_save_settings", { bankName, accountName, accountNumber, kadunaFee: settings.kadunaFee });
 }
 
+// The website discount --------------------------------------------------------------
+
+export async function saveSale(sale: { percent: number; firstDay: string; lastDay: string }): Promise<Result> {
+  if (sale.percent === 0) return change("staff_save_sale", { percent: 0 });
+  const day = /^\d{4}-\d{2}-\d{2}$/;
+  if (!wholeNumber(sale.percent, 70) || sale.percent < 1) return { error: "Enter a discount from 1 to 70 percent." };
+  if (!day.test(sale.firstDay) || !day.test(sale.lastDay)) return { error: "Choose the first and last day." };
+  if (sale.lastDay < sale.firstDay) return { error: "The last day is before the first day." };
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Lagos" }).format(new Date());
+  if (sale.lastDay < today) return { error: "The last day has already passed." };
+  if (Date.parse(sale.lastDay) - Date.parse(sale.firstDay) > 60 * 86_400_000) return { error: "A discount can run for up to 60 days." };
+  return change("staff_save_sale", { percent: sale.percent, firstDay: sale.firstDay, lastDay: sale.lastDay });
+}
+
 // People --------------------------------------------------------------------------
 
 export type PersonResult = Result & { link?: string; name?: string };

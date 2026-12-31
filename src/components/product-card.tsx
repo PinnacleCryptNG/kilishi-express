@@ -7,10 +7,14 @@ import {
   cardPriceLabel,
   defaultSelections,
   resolvePrice,
+  resolveWas,
+  startingPrice,
+  startingWas,
   type Product,
 } from "@/lib/catalog";
 import { flavourFor } from "@/lib/flavours";
 import { looks } from "@/lib/looks";
+import { WasPrice } from "@/components/price";
 import { formatNaira } from "@/lib/format";
 import { OptionPills } from "@/components/option-pills";
 import { OrderButton } from "@/components/order-button";
@@ -124,6 +128,11 @@ export function ProductCard({
             </Link>
           </h3>
           <p className="pack-price tabular-nums">
+            <WasPrice
+              was={inline ? resolveWas(product, selections) : startingWas(product)}
+              now={inline ? resolvePrice(product, selections) : startingPrice(product)}
+              className="block"
+            />
             {inline && product.optionGroups.length > 0
               ? formatNaira(resolvePrice(product, selections))
               : cardPriceLabel(product, formatNaira)}

@@ -9,6 +9,7 @@ import { StorefrontProvider } from "@/components/storefront-context";
 import { Header } from "@/components/header";
 import { CartDrawer } from "@/components/cart-drawer";
 import { MobileCartBar } from "@/components/mobile-cart-bar";
+import { SaleBar } from "@/components/sale-bar";
 import { SiteFooter } from "@/components/site-footer";
 
 function ChromeInner({ children }: { children: ReactNode }) {
@@ -20,6 +21,7 @@ function ChromeInner({ children }: { children: ReactNode }) {
       <a href="#main" className="skip-link">
         Skip to content
       </a>
+      <SaleBar />
       <Header />
       <main id="main" className={padForBar ? "pb-24 md:pb-0" : undefined}>
         {children}

@@ -3,7 +3,8 @@
 import { useRef } from "react";
 import { MinusIcon, PlusIcon } from "@/components/icons";
 import { useCart } from "@/components/cart-context";
-import { resolvePrice, type Product } from "@/lib/catalog";
+import { resolvePrice, resolveWas, type Product } from "@/lib/catalog";
+import { WasPrice } from "@/components/price";
 import { toCartItem } from "@/lib/cart-item";
 import { formatNaira } from "@/lib/format";
 
@@ -84,8 +85,13 @@ export function OrderButton({
           onClick={add}
           className={`order-add ${showPrice ? "justify-between" : "justify-center"}`}
         >
-          <span>Add to order</span>
-          {showPrice ? <span className="tabular-nums">{price}</span> : null}
+          <span className="whitespace-nowrap">Add to order</span>
+          {showPrice ? (
+            <span className="text-right leading-tight tabular-nums">
+              <WasPrice was={resolveWas(product, selections)} now={resolvePrice(product, selections)} className="block" />
+              {price}
+            </span>
+          ) : null}
         </button>
       ) : (
         <>

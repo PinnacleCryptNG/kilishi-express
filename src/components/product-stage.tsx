@@ -7,10 +7,11 @@ import { BackIcon, BikeIcon, ShopIcon } from "@/components/icons";
 import { useCatalogue } from "@/components/catalogue-context";
 import { OptionPills } from "@/components/option-pills";
 import { OrderButton } from "@/components/order-button";
+import { WasPrice } from "@/components/price";
 import { ShareButton } from "@/components/share-button";
 import { WholeWords } from "@/components/whole-words";
 import { Tear } from "@/components/tear";
-import { defaultSelections, resolvePrice } from "@/lib/catalog";
+import { defaultSelections, resolvePrice, resolveWas } from "@/lib/catalog";
 import { flavourFor } from "@/lib/flavours";
 import { formatNaira } from "@/lib/format";
 import { looks } from "@/lib/looks";
@@ -138,7 +139,10 @@ export function ProductStage({ page }: { page: ProductPage }) {
                   className="size-tile"
                 >
                   <span className="font-display text-[1.75rem] leading-none">{choice.label}</span>
-                  <span className="font-extrabold tabular-nums">{formatNaira(choice.price!)}</span>
+                  <span className="grid justify-items-center font-extrabold tabular-nums">
+                    <WasPrice was={choice.was} now={choice.price!} />
+                    {formatNaira(choice.price!)}
+                  </span>
                 </button>
               ))}
             </div>
@@ -146,6 +150,7 @@ export function ProductStage({ page }: { page: ProductPage }) {
             <p className="flex items-baseline justify-between gap-4 px-1">
               <span className="font-display text-3xl">{page.unit ?? "1kg"}</span>
               <span className="text-2xl font-extrabold tabular-nums">
+                <WasPrice was={resolveWas(product, selections)} now={resolvePrice(product, selections)} className="mr-2" />
                 {formatNaira(resolvePrice(product, selections))}
               </span>
             </p>

@@ -9,7 +9,7 @@ import {
   handoverText,
   paymentText,
   pictureFor,
-  quantityText,
+  quantityText, savedOn,
   shopDate,
   toneFor,
   type Invoice,
@@ -182,13 +182,22 @@ export async function renderInvoicePdf(invoice: Invoice): Promise<Buffer> {
               {item.label ? <Text style={s.muted}>{item.label}</Text> : null}
               <Text style={s.muted}>{`${quantityText(item)} × ${formatNaira(item.unitPrice)}`}</Text>
             </View>
-            <Text style={[s.big, { fontSize: 25 }]}>{formatNaira(item.unitPrice * item.quantity)}</Text>
+            <View style={{ alignItems: "flex-end" }}>
+              {item.listPrice ? <Text style={[s.muted, { textDecoration: "line-through" }]}>{formatNaira(item.listPrice * item.quantity)}</Text> : null}
+              <Text style={[s.big, { fontSize: 25 }]}>{formatNaira(item.unitPrice * item.quantity)}</Text>
+            </View>
           </View>
         ))}
 
         {/* Kept together, so an address never lands on a page by itself. */}
         <View wrap={false}>
           <View style={s.rule}>
+            {invoice.salePercent ? (
+              <View style={[s.row, { marginBottom: invoice.fulfilment === "delivery" ? 0 : 8 }]}>
+                <Text>{`${invoice.salePercent}% website discount`}</Text>
+                <Text>{`You saved ${formatNaira(savedOn(invoice))}`}</Text>
+              </View>
+            ) : null}
             {invoice.fulfilment === "delivery" ? (
               <>
                 <View style={s.row}>

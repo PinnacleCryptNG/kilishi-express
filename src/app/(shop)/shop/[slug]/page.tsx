@@ -8,6 +8,7 @@ import { ProductStage } from "@/components/product-stage";
 import { KADUNA_FEE, mergeCatalogue, type Product } from "@/lib/catalog";
 import { brand } from "@/lib/brand";
 import { pageBySlug, productPages, type ProductPage } from "@/lib/product-pages";
+import { runningSale } from "@/lib/sale";
 import { getLiveCatalogue } from "@/lib/server/catalogue";
 import { jsonLd, siteUrl } from "@/lib/site";
 
@@ -51,7 +52,7 @@ async function ProductPageContent({ params }: Pick<PageProps<"/shop/[slug]">, "p
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structured(page, product))} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(structured(page, product, runningSale(live.sale)?.endsAt))} />
       <ProductStage page={page} />
       <ProductIngredients page={page} />
       {page.bulk ? <ProductBulk flavour={page.bulk} /> : null}
@@ -62,7 +63,7 @@ async function ProductPageContent({ params }: Pick<PageProps<"/shop/[slug]">, "p
 }
 
 /** What Google reads: the product, each size with its live price, and where it sits in the shop. */
-function structured(page: ProductPage, product: Product) {
+function structured(page: ProductPage, product: Product, priceUntil?: string) {
   const url = `${siteUrl}/shop/${page.slug}`;
   const sizes = product.optionGroups.find((group) => group.choices.some((choice) => choice.price != null));
   const soldOut = product.soldOut ?? [];
@@ -76,6 +77,7 @@ function structured(page: ProductPage, product: Product) {
     name,
     price,
     priceCurrency: "NGN",
+    ...(priceUntil ? { priceValidUntil: priceUntil } : {}),
     availability: `https://schema.org/${out ? "OutOfStock" : "InStock"}`,
     itemCondition: "https://schema.org/NewCondition",
     url,

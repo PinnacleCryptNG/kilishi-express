@@ -51,6 +51,11 @@ export function cartSubtotal(items: CartItem[]): number {
   return items.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
 }
 
+/** What the discount takes off this order. */
+export function cartSaved(items: CartItem[]): number {
+  return items.reduce((sum, item) => sum + ((item.wasPrice ?? item.unitPrice) - item.unitPrice) * item.quantity, 0);
+}
+
 export function cartCount(items: CartItem[]): number {
   return items.reduce((sum, item) => sum + item.quantity, 0);
 }
@@ -83,6 +88,7 @@ export function buildOrderMessage(invoice: Invoice, invoiceUrl: string): string 
         ? `${total} before delivery to ${invoice.cityState}`
         : `${total} with delivery to ${invoice.cityState}, paying by transfer`
       : `${total}, pickup, ${invoice.payment === "pay-at-pickup" ? "paying at the shop" : "paying by transfer"}`,
+    ...(invoice.salePercent ? [`${invoice.salePercent}% website discount taken off`] : []),
     "",
     invoiceUrl,
   ].join("\n");
@@ -110,6 +116,7 @@ export function buildOrderSummary(
     }),
     "",
     `Subtotal: ${formatNaira(cartSubtotal(items))}`,
+    ...(cartSaved(items) ? [`Website discount already taken off: ${formatNaira(cartSaved(items))}`] : []),
     "",
     details.fulfillment === "pickup"
       ? "Pickup in Kaduna"

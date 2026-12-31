@@ -20,6 +20,7 @@ import {
   WhatsAppIcon,
 } from "@/components/icons";
 import { PackRow, PackTile } from "@/components/pack-tile";
+import { WasPrice } from "@/components/price";
 import { Tear } from "@/components/tear";
 import { brand } from "@/lib/brand";
 import { flavours } from "@/lib/flavours";
@@ -41,6 +42,7 @@ import {
   emptyBagQuickAdds,
   lineId,
   resolvePrice,
+  resolveWas,
 } from "@/lib/catalog";
 
 type FieldErrors = Partial<
@@ -64,6 +66,7 @@ export function CartDrawer() {
     items,
     itemCount,
     subtotal,
+    saved,
     drawerOpen,
     closeDrawer,
     setQuantity,
@@ -75,7 +78,7 @@ export function CartDrawer() {
   const closeRef = useRef<HTMLButtonElement>(null);
   const [details, setDetails] = useState<CheckoutDetails>(emptyDetails);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const { getProduct, kadunaFee } = useCatalogue();
+  const { getProduct, kadunaFee, sale, recheckSale } = useCatalogue();
   const router = useRouter();
   const [orderRef, setOrderRef] = useState<string | null>(null);
   const [chatUrl, setChatUrl] = useState<string | null>(null);
@@ -177,7 +180,10 @@ export function CartDrawer() {
               ? `That’s a lot of orders in one hour. Call us on ${brand.callLocal} and we’ll sort it out.`
               : "Something in this order isn’t right. Check your details and the number of packs.",
       );
-      if (result.reason === "price_changed" || result.reason === "sold_out") router.refresh();
+      if (result.reason === "price_changed" || result.reason === "sold_out") {
+        recheckSale();
+        router.refresh();
+      }
       return;
     }
 
@@ -244,7 +250,7 @@ export function CartDrawer() {
             role="dialog"
             aria-modal="true"
             aria-labelledby={titleId}
-            className="absolute inset-y-0 right-0 flex h-dvh w-full max-w-lg flex-col bg-bg pb-[env(safe-area-inset-bottom)]"
+            className="order-sheet absolute inset-y-0 right-0 flex h-dvh w-full max-w-lg flex-col bg-bg pb-[env(safe-area-inset-bottom)]"
             initial={reduceMotion ? { opacity: 0 } : { x: "100%" }}
             animate={{ opacity: 1, x: 0 }}
             exit={reduceMotion ? { opacity: 0 } : { x: "100%" }}
@@ -265,7 +271,7 @@ export function CartDrawer() {
             </button>
 
             {/* A new key opens the saved order from the top, not where the form was left. */}
-            <div key={placed ? "saved" : "order"} className="flex-1 overflow-y-auto overscroll-contain">
+            <div key={placed ? "saved" : "order"} className="order-scroll">
               <header data-tone={tone} className="order-head printed bg-sheet text-on-sheet">
                 <h2 id={titleId} className="order-head-title">
                   {done ? "Order saved" : "Your order"}
@@ -302,7 +308,8 @@ export function CartDrawer() {
                                   <p className="text-muted">{plainChoice(item.variantLabel)}</p>
                                 ) : null}
                               </div>
-                              <p className="figure shrink-0 pt-0.5 text-2xl text-ink">
+                              <p className="figure shrink-0 pt-0.5 text-right text-2xl text-ink">
+                                <WasPrice was={item.wasPrice && item.wasPrice * item.quantity} now={item.unitPrice * item.quantity} className="block" />
                                 {formatNaira(item.unitPrice * item.quantity)}
                               </p>
                             </div>
@@ -513,6 +520,12 @@ export function CartDrawer() {
                 <div className="absolute inset-x-0 bottom-full">
                   <Tear side="bottom" seed={12} fibre={false} className="text-field" />
                 </div>
+                {sale && saved ? (
+                  <p className="mb-2 flex justify-between gap-4 rounded-xl bg-bg px-3 py-2 leading-tight font-extrabold tabular-nums sm:text-lg">
+                    <span>{sale.percent}% off</span>
+                    <span>You save {formatNaira(saved)}</span>
+                  </p>
+                ) : null}
                 <p className="flex items-end justify-between gap-4">
                   <span className="text-lg leading-tight font-extrabold">
                     Total
@@ -629,6 +642,7 @@ function EmptyBag() {
                     imageAlt: product.image.alt,
                     variantLabel: describeSelections(product, selections),
                     unitPrice: price,
+                    wasPrice: resolveWas(product, selections),
                     quantityUnit: "pack",
                   })
                 }
@@ -636,7 +650,7 @@ function EmptyBag() {
                 <PackRow srcs={[pictureFor({ productId: product.id, variantId: id })]} />
                 <span className="min-w-0 flex-1">
                   <span className="figure block text-3xl uppercase">{product.name.replace(" Kilishi", "")}</span>
-                  <span className="mt-1 block text-lg font-extrabold">{soldOut ? "Sold out" : formatNaira(price)}</span>
+                  <span className="mt-1 block text-lg font-extrabold">{soldOut ? "Sold out" : <><WasPrice was={resolveWas(product, selections)} now={price} className="mr-2" />{formatNaira(price)}</>}</span>
                 </span>
                 <span className="quick-add-plus">
                   <PlusIcon className="h-5 w-5" aria-hidden="true" />

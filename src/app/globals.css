@@ -27,6 +27,65 @@
   --sheet: var(--label-red);
   --on-sheet: #ffffff;
   --header: 4.5rem;
+  --bar: 0rem;
+  --svh: 1vh; /* phones from before 2022 only know this one */
+}
+
+@supports (height: 1svh) {
+  :root {
+    --svh: 1svh;
+  }
+}
+
+/* The discount bar sits above the header, so what is measured from the top moves down. */
+:root:has(.sale-bar) {
+  --bar: 5rem;
+}
+
+.sale-bar {
+  display: flex;
+  min-height: 5rem; /* not --bar: older phones lack :has() */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  background: var(--field);
+  padding: 0 0.75rem;
+  color: var(--text);
+  text-align: center;
+}
+
+.sale-bar-cut {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.sale-bar-text {
+  font-size: clamp(0.875rem, 0.6rem + 1.2vw, 1.0625rem);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+@media (min-width: 768px) {
+  :root:has(.sale-bar) {
+    --bar: 3.25rem;
+  }
+
+  .sale-bar {
+    min-height: 3.25rem;
+    flex-direction: row;
+    gap: 1rem;
+  }
+}
+
+.was-price {
+  font-family: var(--font-sans);
+  font-size: 0.8em;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.2;
+  opacity: 0.9;
+  text-decoration-thickness: 2px;
 }
 
 /* Each flavour owns a sheet colour, the ink that sits on it, and its big word. */
@@ -234,7 +293,7 @@ select {
   --open-part: 620ms; /* halves separate */
   --open-at: calc(var(--open-hold) + var(--open-rip));
   --rise-delay: calc(var(--open-at) + 120ms);
-  --seam: 56svh;
+  --seam: calc(56 * var(--svh));
   --out: cubic-bezier(0.16, 1, 0.3, 1);
   --drop: cubic-bezier(0.55, 0, 0.85, 0.4);
 }
@@ -346,13 +405,13 @@ select {
 
 @keyframes band-up {
   to {
-    transform: translateY(calc(var(--header) - var(--seam)));
+    transform: translateY(calc(var(--bar) + var(--header) - var(--seam)));
   }
 }
 
 @keyframes logo-home {
   to {
-    transform: translate(-50%, -50%) scale(var(--logo-scale));
+    transform: translate(-50%, calc(-50% + var(--bar))) scale(var(--logo-scale));
   }
 }
 
@@ -466,7 +525,7 @@ select {
 .stage-shelf {
   position: relative;
   z-index: 2;
-  height: clamp(16rem, 36svh, 28rem);
+  height: clamp(16rem, calc(36 * var(--svh)), 28rem);
   margin-top: calc(2rem + 26vw);
   perspective: 1200px;
   touch-action: pan-y;
@@ -575,14 +634,14 @@ select {
 @media (min-width: 560px) and (max-width: 1023px) and (max-height: 520px) {
   .sheet-word {
     inset: 2.25rem 48% auto 0;
-    font-size: min(calc(var(--word-size) * 0.5), 44svh);
+    font-size: min(calc(var(--word-size) * 0.5), calc(44 * var(--svh)));
   }
 
   .stage-shelf {
     position: absolute;
     inset: 4rem 48% 2.5rem 0;
     height: auto;
-    max-height: calc(100svh - 7rem);
+    max-height: calc(calc(100 * var(--svh)) - 7rem);
     margin: 0;
   }
 
@@ -594,12 +653,12 @@ select {
 
 @media (min-width: 1024px) {
   .stage {
-    height: clamp(38rem, calc(100svh - var(--header)), 54rem);
+    height: clamp(38rem, calc(calc(100 * var(--svh)) - var(--header) - var(--bar)), 54rem);
   }
 
   .sheet-word {
     inset: 2.5rem 0 auto;
-    font-size: min(19vw, 36svh);
+    font-size: min(19vw, calc(36 * var(--svh)));
   }
 
   .stage-shelf {
@@ -650,6 +709,7 @@ select {
 /* Header                                                              */
 /* ------------------------------------------------------------------ */
 .nav-link {
+  white-space: nowrap;
   position: relative;
   isolation: isolate;
   display: inline-flex;
@@ -1877,7 +1937,7 @@ select {
 /* Short enough that the order button shows without scrolling. */
 @media (max-width: 559px) {
   .item-stage .stage-shelf {
-    height: clamp(14rem, 32svh, 26rem);
+    height: clamp(14rem, calc(32 * var(--svh)), 26rem);
     margin-top: calc(1.25rem + 24vw);
   }
 
@@ -1940,7 +2000,7 @@ select {
 
 /* Shown for the moment it takes a page to arrive on a slow connection. */
 .item-wait {
-  min-height: 100svh;
+  min-height: calc(100 * var(--svh));
   background: var(--sheet);
 }
 
@@ -2064,7 +2124,7 @@ select {
   /* Keeps the big word clear of the order card. */
   .item-stage .sheet-word {
     inset: 2rem calc(max(0px, 50vw - 40rem) + 23rem) auto max(0px, 50vw - 40rem);
-    font-size: min(calc(var(--word-n) * min(0.58vw, 7.9px)), 36svh);
+    font-size: min(calc(var(--word-n) * min(0.58vw, 7.9px)), calc(36 * var(--svh)));
   }
 
   .item-big {
@@ -2189,5 +2249,24 @@ select {
 @media (min-width: 1100px) {
   .reviews[data-count="3"] {
     columns: 3;
+  }
+}
+
+.order-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Sideways, or with the keyboard up, the order and its total scroll as one page. */
+@media (max-height: 30rem) {
+  .order-sheet {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .order-scroll {
+    flex: none;
+    overflow: visible;
   }
 }

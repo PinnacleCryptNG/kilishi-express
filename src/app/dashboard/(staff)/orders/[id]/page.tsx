@@ -5,8 +5,9 @@ import { Band, card, type Tone } from "@/components/dashboard/ui";
 import { PackTile } from "@/components/pack-tile";
 import { BackIcon, BikeIcon, OrdersIcon, PackIcon, SealIcon, ShopIcon } from "@/components/icons";
 import { statusText, type StaffOrder } from "@/lib/dashboard";
+import { WasPrice } from "@/components/price";
 import { formatNaira } from "@/lib/format";
-import { awaitingFee, pictureFor, quantityText, shopDate, shopWhen, type OrderStatus } from "@/lib/invoice";
+import { awaitingFee, pictureFor, quantityText, savedOn, shopDate, shopWhen, type OrderStatus } from "@/lib/invoice";
 import { staffPage } from "@/lib/server/staff";
 
 export const instant = false;
@@ -53,11 +54,20 @@ export default async function OrderPage({ params }: PageProps<"/dashboard/orders
                     <span className="block text-xl leading-tight font-extrabold sm:text-2xl">{quantityText(item)}{item.unit === "kg" ? "" : " ×"} {item.name}</span>
                     {item.label ? <span className="block text-muted">{item.label}</span> : null}
                   </p>
-                  <p className="figure text-2xl sm:text-3xl">{formatNaira(item.unitPrice * item.quantity)}</p>
+                  <p className="figure text-right text-2xl sm:text-3xl">
+                    <WasPrice was={item.listPrice && item.listPrice * item.quantity} now={item.unitPrice * item.quantity} className="block" />
+                    {formatNaira(item.unitPrice * item.quantity)}
+                  </p>
                 </li>
               ))}
             </ul>
             <dl className="mt-5 grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-4 gap-y-1.5 border-t-3 border-dotted border-line-strong pt-4 text-lg">
+              {order.salePercent ? (
+                <>
+                  <dt>{order.salePercent}% website discount</dt>
+                  <dd className="text-right tabular-nums">{formatNaira(savedOn(order))} off</dd>
+                </>
+              ) : null}
               {pickup ? null : (
                 <>
                   <dt>Packs</dt>

@@ -135,8 +135,8 @@ export function Hero() {
               Kilishi worth hiding
             </h1>
             <p className="mt-4 max-w-sm text-xl">
-              Thin beef, dried, spiced and roasted. Pick a flavour, send your
-              order on WhatsApp and we’ll get it to you, wherever you are.
+              Thin beef, dried, spiced and roasted. Pick a flavour, order here
+              and we’ll get it to you, wherever you are.
             </p>
           </div>
 

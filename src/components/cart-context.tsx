@@ -14,13 +14,15 @@ import { toCartItem } from "@/lib/cart-item";
 import { currentLineId, selectionsFrom } from "@/lib/catalog";
 import { CART_STORAGE_KEY } from "@/lib/brand";
 import type { CartItem } from "@/lib/cart-types";
-import { cartCount, cartSubtotal } from "@/lib/order";
+import { cartCount, cartSaved, cartSubtotal } from "@/lib/order";
 
 type CartContextValue = {
   items: CartItem[];
   ready: boolean;
   itemCount: number;
   subtotal: number;
+  /** What the discount takes off. */
+  saved: number;
   drawerOpen: boolean;
   lastAddedAt: number;
   openDrawer: () => void;
@@ -161,6 +163,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       ready,
       itemCount: cartCount(items),
       subtotal: cartSubtotal(items),
+      saved: cartSaved(items),
       drawerOpen,
       lastAddedAt,
       openDrawer: () => setDrawerOpen(true),

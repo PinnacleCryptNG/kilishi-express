@@ -1,3 +1,5 @@
+import { runningSale, salePrice, type LiveSale } from "./sale.ts";
+
 export type CategoryId =
   | "regular"
   | "wholesale"
@@ -17,6 +19,8 @@ export type Choice = {
   id: string;
   label: string;
   price?: number;
+  /** The usual price, while a discount is running. */
+  was?: number;
 };
 
 export type OptionGroup = {
@@ -36,6 +40,7 @@ export type Product = {
   unitNote?: string;
   image: ProductImage;
   basePrice?: number;
+  baseWas?: number;
   optionGroups: OptionGroup[];
   tags: ProductTag[];
   featuredRank: number;
@@ -52,6 +57,8 @@ export type LiveCatalogue = {
   photos: Record<string, string>;
   /** What delivery costs anywhere inside Kaduna. */
   kadunaFee?: number;
+  /** The website discount, running or about to. */
+  sale?: LiveSale | null;
 };
 
 export const KADUNA_FEE = 2500;
@@ -431,23 +438,26 @@ export const products: Product[] = [
   },
 ];
 
-export function mergeCatalogue(live: LiveCatalogue): Product[] {
+export function mergeCatalogue(live: LiveCatalogue, percent = runningSale(live.sale)?.percent ?? 0): Product[] {
   const priceOf = new Map(live.prices.map((row) => [`${row.productId}|${row.choiceId}`, row.price]));
+  const cut = (price: number) => (percent ? { now: salePrice(price, percent), was: price } : { now: price, was: undefined });
   return products.map((product) => {
+    const base =
+      product.basePrice == null ? undefined : cut(priceOf.get(`${product.id}|`) ?? product.basePrice);
     const photo = live.photos[product.id];
     return {
       ...product,
       photo,
       image: photo ? { ...product.image, src: photo } : product.image,
-      basePrice:
-        product.basePrice == null ? undefined : (priceOf.get(`${product.id}|`) ?? product.basePrice),
+      basePrice: base?.now,
+      baseWas: base?.was,
       optionGroups: product.optionGroups.map((group) => ({
         ...group,
-        choices: group.choices.map((choice) =>
-          choice.price == null
-            ? choice
-            : { ...choice, price: priceOf.get(`${product.id}|${choice.id}`) ?? choice.price },
-        ),
+        choices: group.choices.map((choice) => {
+          if (choice.price == null) return choice;
+          const { now, was } = cut(priceOf.get(`${product.id}|${choice.id}`) ?? choice.price);
+          return { ...choice, price: now, was };
+        }),
       })),
       soldOut: live.soldOut.filter((id) => id === product.id || id.startsWith(`${product.id}|`)),
     };
@@ -495,6 +505,15 @@ export function resolvePrice(
     if (choice?.price != null) return choice.price;
   }
   return product.basePrice ?? 0;
+}
+
+/** The usual price of the same choice, while a discount is running. */
+export function resolveWas(product: Product, selections: Record<string, string>): number | undefined {
+  for (const group of product.optionGroups) {
+    const choice = group.choices.find((item) => item.id === selections[group.id]);
+    if (choice?.price != null) return choice.was;
+  }
+  return product.baseWas;
 }
 
 export function describeSelections(
@@ -563,6 +582,12 @@ export function startingPrice(product: Product): number {
     .filter((price): price is number => price != null);
   if (priced.length > 0) return Math.min(...priced);
   return product.basePrice ?? 0;
+}
+
+export function startingWas(product: Product): number | undefined {
+  const start = startingPrice(product);
+  const choice = product.optionGroups.flatMap((group) => group.choices).find((entry) => entry.price === start);
+  return choice ? choice.was : product.baseWas;
 }
 
 export function productMatchesQuery(product: Product, query: string): boolean {
