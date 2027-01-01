@@ -36,6 +36,7 @@ import {
   type PickupPayment,
 } from "@/lib/order";
 import { useCart } from "@/components/cart-context";
+import { visitSource } from "@/components/visit-steps";
 import {
   defaultSelections,
   describeSelections,
@@ -164,6 +165,7 @@ export function CartDrawer() {
       area: delivery ? details.area : "",
       expectedTotal: subtotal,
       expectedFee: fee,
+      source: visitSource(),
       items: lines,
     }).catch(() => ({ ok: false, reason: "offline" }) as const);
     setSaving(false);

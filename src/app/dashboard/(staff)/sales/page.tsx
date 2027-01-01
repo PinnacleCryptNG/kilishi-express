@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PeriodPicker, SalesSwitch } from "@/components/dashboard/period";
 import { SalesChart, type Bar } from "@/components/dashboard/sales-chart";
 import { Band, card } from "@/components/dashboard/ui";
 import { PackTile } from "@/components/pack-tile";
@@ -42,23 +42,13 @@ export default async function SalesPage({ searchParams }: PageProps<"/dashboard/
 
   return (
     <>
+      <SalesSwitch here="sales" />
       <Band
         tone="red"
         title="Sales"
         art={sales.products.map(pictureFor)}
         aside={
-          <nav aria-label="Period" className="grid w-full grid-cols-3 gap-1.5 sm:w-auto">
-            {ranges.map((range) => (
-              <Link
-                key={range}
-                href={`/dashboard/sales?days=${range}`}
-                aria-current={range === days ? "page" : undefined}
-                className={`inline-flex min-h-13 items-center justify-center rounded-xl px-2 text-lg font-extrabold transition-colors sm:px-5 ${range === days ? "bg-ink text-white" : "bg-bg text-ink hover:bg-accent-soft"}`}
-              >
-                {range === 91 ? "3 months" : `${range} days`}
-              </Link>
-            ))}
-          </nav>
+          <PeriodPicker path="/dashboard/sales" days={days} ranges={[{ days: 7, label: "7 days" }, { days: 30, label: "30 days" }, { days: 91, label: "3 months" }]} />
         }
       />
 

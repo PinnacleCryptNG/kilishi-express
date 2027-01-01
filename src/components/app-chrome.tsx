@@ -11,6 +11,7 @@ import { CartDrawer } from "@/components/cart-drawer";
 import { MobileCartBar } from "@/components/mobile-cart-bar";
 import { SaleBar } from "@/components/sale-bar";
 import { SiteFooter } from "@/components/site-footer";
+import { VisitSteps } from "@/components/visit-steps";
 
 function ChromeInner({ children }: { children: ReactNode }) {
   const { itemCount, ready, drawerOpen } = useCart();
@@ -29,6 +30,7 @@ function ChromeInner({ children }: { children: ReactNode }) {
       <SiteFooter />
       <CartDrawer />
       <MobileCartBar />
+      <VisitSteps />
     </>
   );
 }

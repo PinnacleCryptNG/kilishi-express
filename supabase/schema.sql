@@ -130,6 +130,20 @@ create table if not exists public.reviews (
 alter table public.reviews enable row level security;
 revoke all on public.reviews from anon, authenticated;
 
+-- How many visits reached each step, by day and by where they came from.
+-- Only totals: nothing here says who a visitor was.
+create table if not exists public.visit_counts (
+  day    date not null,
+  source text not null,
+  step   text not null check (step in ('visit', 'looked', 'added', 'opened')),
+  total  integer not null default 0 check (total >= 0),
+  primary key (day, source, step)
+);
+alter table public.visit_counts enable row level security;
+revoke all on public.visit_counts from anon, authenticated;
+-- Where the customer came from. Empty on orders from before this was counted.
+alter table public.orders add column if not exists source text;
+
 alter table public.shop_settings enable row level security;
 alter table public.staff       enable row level security;
 alter table public.products    enable row level security;
@@ -154,6 +168,12 @@ begin
   end if;
   return me;
 end $$;
+
+-- The places a visit can come from, or nothing for anything else. src/lib/visit.ts has the same list.
+create or replace function private.known_source(said text)
+returns text language sql immutable set search_path = '' as $$
+  select case when said in ('instagram', 'tiktok', 'whatsapp', 'video', 'facebook', 'google', 'other', 'direct') then said end
+$$;
 
 -- The discount running at this moment, or 0.
 create or replace function private.sale_percent()
@@ -312,7 +332,7 @@ begin
   loop
     begin
       insert into public.orders (ref, token, request_id, client_hash, name, phone,
-        fulfilment, payment, note, address, city_state, country, subtotal, delivery_fee, sale_percent)
+        fulfilment, payment, note, address, city_state, country, subtotal, delivery_fee, sale_percent, source)
       values (private.new_ref(), replace(gen_random_uuid()::text, '-', ''),
         (p ->> 'requestId')::uuid, v_hash, v_name, v_phone, p ->> 'fulfilment',
         case when p ->> 'fulfilment' = 'pickup' and p ->> 'payment' = 'pay-at-pickup'
@@ -321,7 +341,7 @@ begin
         case when p ->> 'fulfilment' = 'delivery' then trim(p ->> 'address') else '' end,
         case when p ->> 'fulfilment' = 'delivery' then case when v_kaduna then 'Kaduna State' else trim(p ->> 'cityState') end else '' end,
         case when p ->> 'fulfilment' = 'delivery' then case when v_kaduna then 'Nigeria' else trim(p ->> 'country') end else '' end,
-        total, v_fee, v_sale)
+        total, v_fee, v_sale, private.known_source(p ->> 'source'))
       returning * into o;
       exit;
     exception when unique_violation then
@@ -343,6 +363,23 @@ begin
 
   insert into public.activity (who, order_id, what) values ('Website', o.id, 'Order placed');
   return private.order_json(o);
+end $$;
+
+-- Adds one to each step a visit has just reached. Takes no name, number or address.
+create or replace function public.shop_visit(p jsonb)
+returns jsonb language plpgsql volatile security definer set search_path = '' as $$
+declare v_source text := private.known_source(p ->> 'source');
+begin
+  if v_source is null or jsonb_typeof(p -> 'steps') is distinct from 'array' then
+    return jsonb_build_object('error', 'invalid');
+  end if;
+  -- Always in the same order, so two visits at once never wait on each other.
+  insert into public.visit_counts as c (day, source, step, total)
+  select distinct (now() at time zone 'Africa/Lagos')::date, v_source, e, 1
+  from jsonb_array_elements_text(p -> 'steps') e
+  where e in ('visit', 'looked', 'added', 'opened') order by 3
+  on conflict (day, source, step) do update set total = c.total + 1;
+  return '{"ok": true}';
 end $$;
 
 -- Staff functions --------------------------------------------------------------
@@ -568,6 +605,44 @@ begin
           sum(i.quantity) as quantity, sum(i.quantity * i.unit_price::bigint) as total
         from here join public.order_items i on i.order_id = here.id
         group by i.variant_id, i.product_id, i.name, i.label, i.unit order by 7 desc limit 10) x)));
+end $$;
+
+create or replace function public.staff_visits(p jsonb default '{}')
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+declare
+  me public.staff := private.require_role(array['owner', 'manager']);
+  span integer := least(greatest(coalesce((p ->> 'days')::integer, 7), 1), 366);
+  today date := (now() at time zone 'Africa/Lagos')::date;
+  since date := (select min(day) from public.visit_counts);
+begin
+  return (
+    with seen as (select * from public.visit_counts where day > today - span),
+    bought as (
+      select o.source, count(*) as orders, sum(o.subtotal) as value from public.orders o
+      where o.source is not null and o.status <> 'cancelled'
+        and (o.created_at at time zone 'Africa/Lagos')::date > today - span
+      group by o.source),
+    places as (
+      select source, coalesce(sum(total) filter (where step = 'visit'), 0) as visits
+      from seen group by source)
+    select jsonb_build_object(
+      'since', since,
+      -- Only when the whole period before was counted, so the two can be compared.
+      'before', case when since <= today - span * 2 + 1 then (select coalesce(sum(total), 0) from public.visit_counts
+        where step = 'visit' and day > today - span * 2 and day <= today - span) end,
+      'steps', (select jsonb_build_object(
+          'visit', coalesce(sum(total) filter (where step = 'visit'), 0),
+          'looked', coalesce(sum(total) filter (where step = 'looked'), 0),
+          'added', coalesce(sum(total) filter (where step = 'added'), 0),
+          'opened', coalesce(sum(total) filter (where step = 'opened'), 0),
+          'ordered', (select coalesce(sum(orders), 0) from bought)) from seen),
+      'sources', (select coalesce(jsonb_agg(jsonb_build_object('source', source,
+          'visits', coalesce(v.visits, 0), 'orders', coalesce(b.orders, 0), 'value', coalesce(b.value, 0))
+          order by coalesce(v.visits, 0) desc, coalesce(b.orders, 0) desc, source), '[]'::jsonb)
+        from places v full join bought b using (source)),
+      'days', (select jsonb_agg(jsonb_build_object('day', to_char(d, 'YYYY-MM-DD'),
+          'total', (select coalesce(sum(total), 0) from seen where step = 'visit' and day = d::date)) order by d)
+        from generate_series((today - span + 1)::timestamp, today::timestamp, interval '1 day') d)));
 end $$;
 
 create or replace function public.staff_reviews(p jsonb default '{}')

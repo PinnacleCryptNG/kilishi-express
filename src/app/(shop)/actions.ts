@@ -44,6 +44,7 @@ export async function placeOrder(input: OrderRequest): Promise<PlacedOrder> {
       cityState: text(input.cityState),
       country: text(input.country),
       area: text(input.area),
+      source: text(input.source),
       expectedTotal: Number(input.expectedTotal),
       expectedFee: Math.trunc(Number(input.expectedFee)) || 0,
       items: (Array.isArray(input.items) ? input.items : []).slice(0, 60).map((item) => ({

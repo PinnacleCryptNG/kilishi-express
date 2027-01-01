@@ -1,4 +1,5 @@
 import type { BankDetails, Invoice, InvoiceItem, OrderStatus } from "@/lib/invoice";
+import type { VisitSource } from "@/lib/visit";
 
 export type Role = "owner" | "manager" | "staff";
 export type Me = { userId: string; name: string; email: string; role: Role };
@@ -44,6 +45,15 @@ export type Sales = {
   unpaid: number;
   days: { day: string; total: number }[];
   products: (Omit<InvoiceItem, "unitPrice" | "listPrice"> & { total: number })[];
+};
+/** Counted once per phone or browser each day, so nobody is identified. */
+export type Visits = {
+  /** The first day anything was counted, or null before the first visit. */
+  since: string | null;
+  before: number | null;
+  steps: { visit: number; looked: number; added: number; opened: number; ordered: number };
+  sources: { source: VisitSource; visits: number; orders: number; value: number }[];
+  days: { day: string; total: number }[];
 };
 export type Person = { userId: string; name: string; email: string; role: Role; active: boolean; me: boolean };
 

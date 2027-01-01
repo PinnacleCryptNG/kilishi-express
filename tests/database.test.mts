@@ -84,12 +84,12 @@ test("the invoice hides the phone number and needs the exact link", async () => 
 });
 
 test("visitors and strangers reach nothing", async () => {
-  const tables = ["orders", "order_items", "staff", "prices", "products", "variants", "activity", "shop_settings", "reviews"];
+  const tables = ["orders", "order_items", "staff", "prices", "products", "variants", "activity", "shop_settings", "reviews", "visit_counts"];
   for (const role of ["anon", "authenticated"]) {
     for (const table of tables) {
       await assert.rejects(db.transaction(async (tx) => { await tx.exec(`set local role ${role}`); await tx.query(`select * from public.${table}`); }), /permission denied/);
     }
-    for (const name of ["shop_create_order", "shop_invoice", "shop_catalogue", "shop_reviews"]) {
+    for (const name of ["shop_create_order", "shop_invoice", "shop_catalogue", "shop_reviews", "shop_visit"]) {
       await assert.rejects(db.transaction(async (tx) => { await tx.exec(`set local role ${role}`); await tx.query(`select public.${name}('{}'::jsonb)`); }), /permission denied/);
     }
   }
@@ -107,7 +107,7 @@ test("visitors and strangers reach nothing", async () => {
 test("staff cannot see sales, change prices or manage people", async () => {
   for (const [name, args] of [
     ["staff_reviews", {}], ["staff_save_review", { name: "Ada", words: "Nice", source: "shop" }], ["staff_delete_review", { id: randomUUID() }],
-    ["staff_sales", {}], ["staff_people", {}], ["staff_settings", {}], ["staff_save_settings", { bankName: "", kadunaFee: 0 }], ["staff_set_price", { productId: "suya-spice", choiceId: "1kg", price: 5 }],
+    ["staff_sales", {}], ["staff_visits", {}], ["staff_people", {}], ["staff_settings", {}], ["staff_save_settings", { bankName: "", kadunaFee: 0 }], ["staff_set_price", { productId: "suya-spice", choiceId: "1kg", price: 5 }],
     ["staff_set_photo", { productId: "suya-spice", photo: "x" }], ["staff_save_person", { userId: localPeople.staff.id, role: "manager" }],
   ] as const) await assert.rejects(staff(name, args), /not_allowed/, name);
   assert.ok((await staff("staff_orders")).orders.length > 0);
@@ -307,6 +307,45 @@ test("the discount update can be run on the live database", async () => {
   assert.equal((await place({ expectedTotal: 11500 })).salePercent, 0);
   assert.equal((await owner("staff_sale")).percent, 0);
   await assert.rejects(db.transaction(async (tx) => { await tx.exec("set local role anon"); await tx.query("select public.staff_save_sale('{}'::jsonb)"); }), /permission denied/);
+});
+
+test("the visitors update can be run on the live database", async () => {
+  const { readFileSync } = await import("node:fs");
+  const before = await place({ expectedTotal: 11500 });
+  await db.exec("drop table visit_counts; alter table orders drop column source; drop function public.staff_visits, public.shop_visit, private.known_source");
+  const update = readFileSync("supabase/updates/2027-01-01-visitors.sql", "utf8");
+  await db.exec(update + update);
+  assert.equal((await shop("shop_invoice", { token: before.token })).total, 11500);
+  await place({ source: "video", expectedTotal: 11500 });
+  await shop("shop_visit", { source: "video", steps: ["visit"] });
+  assert.deepEqual((await owner("staff_visits")).sources, [{ source: "video", visits: 1, orders: 1, value: 11500 }]);
+  await assert.rejects(db.transaction(async (tx) => { await tx.exec("set local role anon"); await tx.query("select public.shop_visit('{}'::jsonb)"); }), /permission denied/);
+});
+
+test("visits are counted by step and source, and orders are credited to where they came from", async () => {
+  await db.exec("delete from visit_counts; update orders set source = null");
+  const empty = await owner("staff_visits", { days: 7 });
+  assert.deepEqual([empty.since, empty.before, empty.steps.visit, empty.days.length], [null, null, 0, 7]);
+  await shop("shop_visit", { source: "instagram", steps: ["visit", "looked", "looked"] });
+  await Promise.all([1, 2].map(() => shop("shop_visit", { source: "instagram", steps: ["visit"] })));
+  await shop("shop_visit", { source: "tiktok", steps: ["visit", "looked", "added", "opened", "made-up"] });
+  for (const bad of [{}, { source: "<script>", steps: ["visit"] }, { source: "tiktok", steps: "visit" }])
+    assert.equal((await shop("shop_visit", bad)).error, "invalid");
+  await place({ source: "instagram", expectedTotal: 11500 });
+  const gone = await place({ source: "instagram", expectedTotal: 11500 });
+  await owner("staff_update_order", { id: gone.id, change: "status", value: "cancelled" });
+  await place({ source: "nonsense", expectedTotal: 11500 }); // Still an order, just not credited.
+  const seen = await owner("staff_visits", { days: 7 });
+  assert.deepEqual(seen.steps, { visit: 4, looked: 2, added: 1, opened: 1, ordered: 1 });
+  assert.deepEqual(seen.sources, [
+    { source: "instagram", visits: 3, orders: 1, value: 11500 },
+    { source: "tiktok", visits: 1, orders: 0, value: 0 },
+  ]);
+  assert.equal(seen.days.at(-1).total, 4);
+  assert.equal(seen.before, null, "a period that was not counted is not compared");
+  await db.exec("update visit_counts set day = day - 1 where source = 'tiktok'");
+  const today = await owner("staff_visits", { days: 1 });
+  assert.deepEqual([today.steps.visit, today.before], [3, 1]);
 });
 
 test("search finds an order by reference, name or phone", async () => {

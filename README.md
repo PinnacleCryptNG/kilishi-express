@@ -18,7 +18,7 @@ Live at **https://www.kilishiexpress.ng**
 **For the shop**
 
 - An email for every new order.
-- A dashboard at `/dashboard` for orders, products, prices, stock, sales and customer reviews.
+- A dashboard at `/dashboard` for orders, products, prices, stock, sales, visitors and customer reviews.
 - Three kinds of access: staff, managers and owners. Only owners see the **Payment** and **Staff** pages, or can delete a cancelled order that was never paid.
 
 There is no online card payment yet. Customers pay by bank transfer or at pickup.

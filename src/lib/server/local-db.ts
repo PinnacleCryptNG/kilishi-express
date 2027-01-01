@@ -43,6 +43,7 @@ export async function openLocalDb(folder?: string, root = process.cwd()): Promis
   if (folder) {
     await addPracticeOrders(db);
     await addPracticeReviews(db);
+    await addPracticeVisits(db);
   }
   return db;
 }
@@ -105,6 +106,23 @@ async function addPracticeOrders(db: PGlite) {
       [made.token, days, i % 5, i < 4 ? "new" : i < 6 ? "confirmed" : "done", delivery && i > 3],
     );
   }
+}
+
+/** Made-up visits, so the practice Visitors page has something in it. Local only. */
+async function addPracticeVisits(db: PGlite) {
+  const { rows } = await db.query<{ n: number }>("select count(*)::int as n from public.visit_counts");
+  if (rows[0].n > 0) return;
+  await db.exec(`
+    insert into public.visit_counts (day, source, step, total)
+    select (now() at time zone 'Africa/Lagos')::date - back, source, step,
+      ceil(busy * part * (1 + (back * 7 % 5) / 4.0) / (1 + back / 25.0))::int
+    from generate_series(0, 44) back,
+      (values ('instagram', 21), ('tiktok', 13), ('whatsapp', 9), ('video', 17), ('direct', 11), ('google', 4), ('other', 1)) s (source, busy),
+      (values ('visit', 1.0), ('looked', 0.55), ('added', 0.2), ('opened', 0.13)) t (step, part)
+    where source <> 'video' or back < 5;
+    update public.orders o set source = (array['whatsapp', 'instagram', 'video', 'instagram', 'whatsapp', 'direct', 'tiktok'])[1 + n % 7]
+    from (select id, row_number() over (order by created_at desc) as n from public.orders) r where r.id = o.id and o.source is null;
+  `);
 }
 
 export async function callLocal(db: PGlite, caller: LocalCaller, name: string, args: object): Promise<unknown> {

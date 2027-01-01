@@ -33,6 +33,8 @@ export type OrderRequest = {
   area: DeliveryArea | "";
   expectedTotal: number;
   expectedFee: number;
+  /** Where this customer came from, such as "instagram". */
+  source: string;
   items: { variantId: string; quantity: number }[];
 };
 
